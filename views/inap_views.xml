@@ -235,6 +235,95 @@
         </field>
     </record>
 
+    <!-- Detail kamar untuk front desk (hanya baca; data kamar diubah di Konfigurasi -> Kamar) -->
+    <record id="view_stayloka_kamar_status_form" model="ir.ui.view">
+        <field name="name">stayloka.kamar.status.form</field>
+        <field name="model">stayloka.kamar</field>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <form class="o_stayloka" create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_checkin" type="object" string="Check-in" class="btn-primary"
+                            invisible="status_hunian == 'terisi'"
+                            groups="stayloka.group_staf,stayloka.group_admin_properti"/>
+                    <button name="action_checkout" type="object" string="Check-out" class="btn-primary"
+                            invisible="status_hunian != 'terisi'"
+                            groups="stayloka.group_staf,stayloka.group_admin_properti"
+                            confirm="Tamu check-out dan data tamu dihapus dari TV kamar. Lanjutkan?"/>
+                    <button name="action_kirim_ulang" type="object" string="Kirim Ulang Perintah Hapus"
+                            invisible="not perlu_dicek" groups="stayloka.group_staf,stayloka.group_admin_properti"/>
+                    <button name="action_tandai_dicek" type="object" string="Sudah Dicek"
+                            invisible="not perlu_dicek" groups="stayloka.group_staf,stayloka.group_admin_properti"
+                            confirm="Pastikan nama tamu sudah tidak tampil di TV kamar. Tandai sudah dicek?"/>
+                    <field name="status_hunian" widget="statusbar"/>
+                </header>
+                <div class="alert alert-danger mb-0 text-center" role="alert" invisible="not perlu_dicek">
+                    TV belum memastikan data tamu terhapus. Periksa TV kamar ini.
+                </div>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="nomor"/>
+                        <h1><field name="nomor"/></h1>
+                    </div>
+                    <field name="perlu_dicek" invisible="1"/>
+                    <group>
+                        <group>
+                            <field name="properti_id" groups="stayloka.group_pengelola"/>
+                            <field name="tipe_id"/>
+                            <field name="lantai"/>
+                            <field name="keterangan" invisible="not keterangan"/>
+                        </group>
+                        <group>
+                            <field name="nama_tamu" invisible="status_hunian != 'terisi'"/>
+                            <field name="status_tv"/>
+                            <field name="tv_id" invisible="not tv_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Riwayat Tamu" name="riwayat">
+                            <field name="inap_ids">
+                                <list create="0" delete="0" edit="0" default_order="waktu_checkin desc"
+                                      decoration-danger="perlu_dicek">
+                                    <field name="nama_tamu"/>
+                                    <field name="waktu_checkin"/>
+                                    <field name="waktu_checkout"/>
+                                    <field name="status"/>
+                                    <field name="status_hapus_tv"/>
+                                    <field name="perlu_dicek" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Grafik dan pivot hunian: pengelola per properti, mitra per tipe kamar -->
+    <record id="view_stayloka_kamar_status_graph" model="ir.ui.view">
+        <field name="name">stayloka.kamar.status.graph</field>
+        <field name="model">stayloka.kamar</field>
+        <field name="arch" type="xml">
+            <graph string="Hunian Kamar" type="bar" stacked="1" sample="0">
+                <field name="properti_id" groups="stayloka.group_pengelola"/>
+                <field name="tipe_id" groups="stayloka.group_staf,stayloka.group_admin_properti"/>
+                <field name="status_hunian"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_stayloka_kamar_status_pivot" model="ir.ui.view">
+        <field name="name">stayloka.kamar.status.pivot</field>
+        <field name="model">stayloka.kamar</field>
+        <field name="arch" type="xml">
+            <pivot string="Hunian Kamar" sample="0">
+                <field name="properti_id" type="row" groups="stayloka.group_pengelola"/>
+                <field name="tipe_id" type="row" groups="stayloka.group_staf,stayloka.group_admin_properti"/>
+                <field name="status_hunian" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
     <record id="view_stayloka_kamar_status_search" model="ir.ui.view">
         <field name="name">stayloka.kamar.status.search</field>
         <field name="model">stayloka.kamar</field>
@@ -249,6 +338,7 @@
                 <separator/>
                 <filter name="f_perlu_dicek" string="Perlu Dicek" domain="[('perlu_dicek', '=', True)]"/>
                 <group>
+                    <filter name="g_hunian" string="Hunian" context="{'group_by': 'status_hunian'}"/>
                     <filter name="g_lantai" string="Lantai" context="{'group_by': 'lantai'}"/>
                     <filter name="g_tipe" string="Tipe" context="{'group_by': 'tipe_id'}"/>
                     <filter name="g_properti" string="Properti" context="{'group_by': 'properti_id'}"
@@ -261,10 +351,13 @@
     <record id="action_stayloka_status_kamar" model="ir.actions.act_window">
         <field name="name">Status Kamar</field>
         <field name="res_model">stayloka.kamar</field>
-        <field name="view_mode">kanban,list</field>
+        <field name="view_mode">kanban,list,graph,pivot,form</field>
         <field name="view_ids" eval="[(5, 0, 0),
             (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_stayloka_kamar_kanban')}),
-            (0, 0, {'view_mode': 'list', 'view_id': ref('view_stayloka_kamar_status_list')})]"/>
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_stayloka_kamar_status_list')}),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('view_stayloka_kamar_status_graph')}),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_stayloka_kamar_status_pivot')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_stayloka_kamar_status_form')})]"/>
         <field name="search_view_id" ref="view_stayloka_kamar_status_search"/>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Belum ada kamar</p>

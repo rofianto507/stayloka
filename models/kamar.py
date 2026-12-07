@@ -44,8 +44,9 @@ class Kamar(models.Model):
     inap_ids = fields.One2many('stayloka.inap', 'kamar_id', string='Riwayat Tamu')
     inap_aktif_id = fields.Many2one('stayloka.inap', string='Tamu Sekarang', compute='_compute_hunian')
     nama_tamu = fields.Char('Nama Tamu', compute='_compute_hunian')
+    # Disimpan supaya bisa dikelompokkan, digrafikkan, dan dipivot
     status_hunian = fields.Selection([('kosong', 'Kosong'), ('terisi', 'Terisi')], string='Hunian',
-                                     compute='_compute_hunian', search='_search_status_hunian')
+                                     compute='_compute_status_hunian', store=True)
     perlu_dicek = fields.Boolean('Perlu Dicek', compute='_compute_hunian', search='_search_perlu_dicek',
                                  help='Data tamu sebelumnya belum dipastikan terhapus dari TV.')
 
@@ -59,6 +60,11 @@ class Kamar(models.Model):
             rec.tv_id = tv
             rec.status_tv = ('online' if tv.online else 'offline') if tv else 'tanpa'
 
+    @api.depends('inap_ids.status')
+    def _compute_status_hunian(self):
+        for rec in self:
+            rec.status_hunian = 'terisi' if any(i.status == 'menginap' for i in rec.inap_ids) else 'kosong'
+
     @api.depends('inap_ids.status', 'inap_ids.nama_tamu', 'inap_ids.status_hapus_tv', 'inap_ids.hapus_diminta')
     def _compute_hunian(self):
         for rec in self:
@@ -66,18 +72,7 @@ class Kamar(models.Model):
             aktif = inap.filtered(lambda i: i.status == 'menginap')[:1]
             rec.inap_aktif_id = aktif
             rec.nama_tamu = aktif.nama_tamu
-            rec.status_hunian = 'terisi' if aktif else 'kosong'
             rec.perlu_dicek = any(inap.mapped('perlu_dicek'))
-
-    def _search_status_hunian(self, operator, value):
-        if operator != 'in':
-            return NotImplemented
-        terisi = [('inap_ids', 'any', [('status', '=', 'menginap')])]
-        if set(value) == {'terisi'}:
-            return terisi
-        if set(value) == {'kosong'}:
-            return ['!', *terisi]
-        return NotImplemented
 
     def _search_perlu_dicek(self, operator, value):
         if operator != 'in':
