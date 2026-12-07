@@ -29,18 +29,6 @@ WARNA_STATUS = {'aktif': 'baik', 'tenggang': 'waspada', 'ditangguhkan': 'bahaya'
                 'berhenti': 'berhenti'}
 
 
-def sejak(nilai, sekarang):
-    """'5 menit lalu', '3 jam lalu', '2 hari lalu', atau 'belum pernah'."""
-    if not nilai:
-        return 'belum pernah'
-    detik = max(int((sekarang - nilai).total_seconds()), 0)
-    if detik < 3600:
-        return '%d menit lalu' % max(detik // 60, 1)
-    if detik < 86400:
-        return '%d jam lalu' % (detik // 3600)
-    return '%d hari lalu' % (detik // 86400)
-
-
 def label_tanggal(hari):
     return '%d %s' % (hari.day, BULAN[hari.month - 1])
 

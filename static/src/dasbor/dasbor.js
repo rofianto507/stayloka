@@ -414,7 +414,8 @@ export class StaylokaDasbor extends Component {
     }
 
     kelasKartu(kartu) {
-        return "card h-100 stayloka-kartu stayloka-nada-" + kartu.nada + (kartu.aksi ? " stayloka-bisa-klik" : "");
+        return "card h-100 stayloka-kartu stayloka-nada-" + kartu.nada + (kartu.aksi ? " stayloka-bisa-klik" : "") +
+            (kartu.sorot ? " stayloka-sorot" : "");
     }
 }
 
