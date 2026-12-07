@@ -1,0 +1,61 @@
+// Dasbor Stayloka: warna brand kit (lihat ../scss/stayloka.scss)
+$dasbor-malam: #17224D;
+$dasbor-sambut: #FF6B4A;
+$dasbor-bata: #B93A1F;
+$dasbor-pelita: #FFC857;
+$dasbor-kabut: #F4F5FA;
+$dasbor-batu: #4A5272;
+$dasbor-hijau: #2E7D5B;
+
+.stayloka-dasbor {
+    background-color: $dasbor-kabut;
+
+    .stayloka-dasbor-judul {
+        color: $dasbor-malam;
+    }
+    .stayloka-dasbor-bagian {
+        color: $dasbor-batu;
+        font-weight: 600;
+    }
+
+    .stayloka-kartu {
+        border: 0;
+        border-left: 4px solid $dasbor-malam;
+        box-shadow: 0 1px 2px rgba($dasbor-malam, 0.08);
+
+        .stayloka-kartu-nilai {
+            font-size: 1.9rem;
+            font-weight: 700;
+            line-height: 1.1;
+            color: $dasbor-malam;
+        }
+        .stayloka-kartu-label {
+            color: $dasbor-batu;
+            font-weight: 500;
+        }
+    }
+    .stayloka-nada-baik {
+        border-left-color: $dasbor-hijau;
+    }
+    .stayloka-nada-waspada {
+        border-left-color: $dasbor-pelita;
+    }
+    .stayloka-nada-bahaya {
+        border-left-color: $dasbor-bata;
+
+        .stayloka-kartu-nilai {
+            color: $dasbor-bata;
+        }
+    }
+
+    .stayloka-bisa-klik {
+        cursor: pointer;
+    }
+    .stayloka-kartu.stayloka-bisa-klik:hover {
+        box-shadow: 0 2px 8px rgba($dasbor-malam, 0.18);
+    }
+    thead th {
+        color: $dasbor-batu;
+        font-weight: 600;
+    }
+}

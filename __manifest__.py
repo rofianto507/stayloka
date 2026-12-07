@@ -15,6 +15,8 @@ Tahap C1: branding properti, tipe kamar, kamar, dan owner mengelola akun staf.
 Tahap C2: kanal TV, konten info, dan terbit ke TV (snapshot berversi).
 Tahap D: perangkat TV, pemasangan lewat kode di layar TV, kuota TV, dan status online.
 Tahap E: front desk (status kamar, check-in, check-out), perintah ke TV, dan tanda "Perlu dicek".
+Tahap F: API konfigurasi dan media untuk aplikasi TV, muat ulang TV (docs/API_TV.md).
+Tahap G: dasbor pengelola dan dasbor owner/staf.
 """,
     'category': 'Services',
     'author': 'Cv Sel Studio',
@@ -36,6 +38,7 @@ Tahap E: front desk (status kamar, check-in, check-out), perintah ke TV, dan tan
         'views/konten_views.xml',
         'views/tv_views.xml',
         'views/inap_views.xml',
+        'views/dasbor_views.xml',
         'views/buat_akun_views.xml',
         'views/res_users_views.xml',
         'views/menu.xml',
@@ -43,6 +46,9 @@ Tahap E: front desk (status kamar, check-in, check-out), perintah ke TV, dan tan
     'assets': {
         'web.assets_backend': [
             'stayloka/static/src/scss/stayloka.scss',
+            'stayloka/static/src/dasbor/dasbor.scss',
+            'stayloka/static/src/dasbor/dasbor.js',
+            'stayloka/static/src/dasbor/dasbor.xml',
         ],
     },
     'installable': True,

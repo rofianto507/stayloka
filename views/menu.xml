@@ -6,6 +6,11 @@
               web_icon="stayloka,static/description/icon.png"
               groups="stayloka.group_user"/>
 
+    <!-- ─── Dasbor: menu pertama, jadi aplikasi Stayloka dibuka di sini ─── -->
+    <menuitem id="menu_stayloka_dasbor" name="Dasbor" parent="menu_stayloka_root" sequence="5"
+              action="action_stayloka_dasbor"
+              groups="stayloka.group_staf,stayloka.group_admin_properti,stayloka.group_pengelola"/>
+
     <!-- ─── Front Desk ─── -->
     <menuitem id="menu_stayloka_front_desk" name="Front Desk" parent="menu_stayloka_root" sequence="10"
               groups="stayloka.group_staf,stayloka.group_admin_properti,stayloka.group_pengelola"/>

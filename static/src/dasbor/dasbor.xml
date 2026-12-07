@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="stayloka.Dasbor">
+        <div class="o_action o_stayloka stayloka-dasbor h-100 overflow-auto">
+            <div class="container-fluid py-3 px-4" t-if="state.data">
+                <div class="d-flex align-items-center mb-2">
+                    <div>
+                        <h2 class="stayloka-dasbor-judul mb-0" t-esc="state.data.judul"/>
+                        <div class="text-muted" t-esc="state.data.subjudul"/>
+                    </div>
+                    <button class="btn btn-secondary ms-auto" t-on-click="() => this.muat()"
+                            t-att-disabled="state.memuat" title="Muat ulang angka">
+                        <i t-attf-class="fa fa-refresh {{ state.memuat ? 'fa-spin' : '' }}"/> Muat ulang
+                    </button>
+                </div>
+
+                <t t-foreach="state.data.bagian" t-as="bagian" t-key="bagian_index">
+                    <h5 class="stayloka-dasbor-bagian mt-4 mb-2" t-esc="bagian.judul"/>
+                    <div class="row g-3">
+                        <div class="col-6 col-md-4 col-xl-3" t-foreach="bagian.kartu" t-as="kartu" t-key="kartu_index">
+                            <div t-att-class="kelasKartu(kartu)" t-on-click="() => this.buka(kartu.aksi)">
+                                <div class="card-body">
+                                    <div class="stayloka-kartu-nilai" t-esc="kartu.nilai"/>
+                                    <div class="stayloka-kartu-label" t-esc="kartu.label"/>
+                                    <div t-if="kartu.keterangan" class="small text-muted mt-1" t-esc="kartu.keterangan"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+
+                <div class="row g-3 mt-2">
+                    <div class="col-12 col-xl-6" t-foreach="state.data.daftar" t-as="daftar" t-key="daftar_index">
+                        <h5 class="stayloka-dasbor-bagian mt-3 mb-2" t-esc="daftar.judul"/>
+                        <div class="card">
+                            <div t-if="!daftar.baris.length" class="card-body text-muted" t-esc="daftar.kosong"/>
+                            <table t-else="" class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th t-foreach="daftar.kolom" t-as="kolom" t-key="kolom_index" t-esc="kolom"/>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="daftar.baris" t-as="baris" t-key="baris_index"
+                                        class="stayloka-bisa-klik" t-on-click="() => this.buka(baris.aksi)">
+                                        <td t-foreach="baris.sel" t-as="sel" t-key="sel_index" t-esc="sel"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

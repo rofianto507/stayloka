@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_stayloka_dasbor" model="ir.actions.client">
+        <field name="name">Dasbor</field>
+        <field name="tag">stayloka_dasbor</field>
+    </record>
+
+    <!-- Daftar perintah ke TV (dibuka dari kartu "Perintah TV Gagal" di dasbor) -->
+    <record id="view_stayloka_tv_perintah_list" model="ir.ui.view">
+        <field name="name">stayloka.tv.perintah.list</field>
+        <field name="model">stayloka.tv.perintah</field>
+        <field name="arch" type="xml">
+            <list class="o_stayloka" create="0" delete="0" edit="0" decoration-danger="status == 'gagal'"
+                  decoration-muted="status == 'batal'">
+                <field name="create_date" string="Dibuat"/>
+                <field name="properti_id" groups="stayloka.group_pengelola"/>
+                <field name="tv_id"/>
+                <field name="jenis"/>
+                <field name="inap_id"/>
+                <field name="status" widget="badge" decoration-success="status == 'selesai'"
+                       decoration-danger="status == 'gagal'"/>
+                <field name="waktu_selesai"/>
+                <field name="hasil"/>
+            </list>
+        </field>
+    </record>
+</odoo>

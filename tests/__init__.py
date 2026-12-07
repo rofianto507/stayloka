@@ -6,3 +6,4 @@ from . import test_cms_c2
 from . import test_tv_d
 from . import test_front_desk_e
 from . import test_api_f
+from . import test_dasbor_g
