@@ -77,6 +77,10 @@ class PasangTv(models.TransientModel):
             raise UserError('Kuota TV %s sudah penuh (%d TV). Lepas TV yang tidak dipakai, atau hubungi Stayloka '
                             'untuk menambah kuota.' % (p.name, p.kuota_tv))
         tv._pasang(p, kamar)
+        # Kamar yang sedang ditempati: TV pengganti langsung menyambut tamunya
+        tamu = kamar.inap_aktif_id
+        if tamu:
+            tamu._kirim_sambut(tv)
         p.message_post(body='TV kamar %s dipasang oleh %s.' % (kamar.nomor, self.env.user.name))
         return {
             'type': 'ir.actions.client',

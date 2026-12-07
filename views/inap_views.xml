@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ─── dialog check-in (dibuka dari kartu kamar) ─── -->
+    <record id="view_stayloka_inap_checkin_form" model="ir.ui.view">
+        <field name="name">stayloka.inap.checkin.form</field>
+        <field name="model">stayloka.inap</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <form class="o_stayloka">
+                <group>
+                    <field name="properti_id" invisible="1"/>
+                    <field name="kamar_id" readonly="1"/>
+                    <field name="nama_tamu" placeholder="Nama yang tampil di sambutan TV"/>
+                </group>
+                <footer>
+                    <button string="Check-in" special="save" class="btn-primary"/>
+                    <button string="Batal" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ─── riwayat tamu ─── -->
+    <record id="view_stayloka_inap_list" model="ir.ui.view">
+        <field name="name">stayloka.inap.list</field>
+        <field name="model">stayloka.inap</field>
+        <field name="arch" type="xml">
+            <list class="o_stayloka" create="0" delete="0" decoration-danger="perlu_dicek"
+                  decoration-muted="status == 'selesai' and not perlu_dicek">
+                <field name="properti_id" groups="stayloka.group_pengelola"/>
+                <field name="kamar_id"/>
+                <field name="nama_tamu"/>
+                <field name="waktu_checkin"/>
+                <field name="waktu_checkout"/>
+                <field name="status" widget="badge" decoration-info="status == 'menginap'"/>
+                <field name="status_hapus_tv" widget="badge" decoration-success="status_hapus_tv in ('berhasil', 'dicek')"
+                       decoration-warning="status_hapus_tv == 'menunggu'" decoration-danger="status_hapus_tv == 'gagal'"/>
+                <field name="perlu_dicek" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stayloka_inap_form" model="ir.ui.view">
+        <field name="name">stayloka.inap.form</field>
+        <field name="model">stayloka.inap</field>
+        <field name="arch" type="xml">
+            <form class="o_stayloka" create="0" delete="0">
+                <header>
+                    <button name="action_checkout" type="object" string="Check-out" class="btn-primary"
+                            invisible="status != 'menginap'"
+                            groups="stayloka.group_staf,stayloka.group_admin_properti"
+                            confirm="Tamu check-out dan data tamu dihapus dari TV kamar. Lanjutkan?"/>
+                    <button name="action_kirim_ulang" type="object" string="Kirim Ulang Perintah Hapus"
+                            invisible="not perlu_dicek"
+                            groups="stayloka.group_staf,stayloka.group_admin_properti"/>
+                    <button name="action_tandai_dicek" type="object" string="Sudah Dicek"
+                            invisible="not perlu_dicek"
+                            groups="stayloka.group_staf,stayloka.group_admin_properti"
+                            confirm="Pastikan nama tamu sudah tidak tampil di TV kamar. Tandai sudah dicek?"/>
+                    <field name="status" widget="statusbar"/>
+                </header>
+                <div class="alert alert-danger mb-0 text-center" role="alert" invisible="not perlu_dicek">
+                    TV belum memastikan data tamu terhapus. Periksa TV kamar ini.
+                </div>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="nama_tamu"/>
+                        <h1><field name="nama_tamu" readonly="status != 'menginap'"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="properti_id" groups="stayloka.group_pengelola" readonly="1"/>
+                            <field name="kamar_id" readonly="1"/>
+                            <field name="waktu_checkin"/>
+                            <field name="create_uid" string="Check-in Oleh" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="waktu_checkout" invisible="status != 'selesai'"/>
+                            <field name="checkout_oleh" invisible="status != 'selesai'"/>
+                            <field name="status_hapus_tv" invisible="not status_hapus_tv"/>
+                            <field name="perlu_dicek" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Perintah ke TV" name="perintah">
+                            <field name="perintah_ids" readonly="1">
+                                <list decoration-danger="status == 'gagal'" decoration-muted="status == 'batal'">
+                                    <field name="create_date" string="Dibuat"/>
+                                    <field name="jenis"/>
+                                    <field name="tv_id"/>
+                                    <field name="status" widget="badge" decoration-success="status == 'selesai'"
+                                           decoration-danger="status == 'gagal'"/>
+                                    <field name="waktu_kirim"/>
+                                    <field name="waktu_selesai"/>
+                                    <field name="hasil"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_stayloka_inap_search" model="ir.ui.view">
+        <field name="name">stayloka.inap.search</field>
+        <field name="model">stayloka.inap</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="nama_tamu"/>
+                <field name="kamar_id"/>
+                <field name="properti_id" groups="stayloka.group_pengelola"/>
+                <filter name="f_menginap" string="Menginap" domain="[('status', '=', 'menginap')]"/>
+                <filter name="f_selesai" string="Sudah Check-out" domain="[('status', '=', 'selesai')]"/>
+                <separator/>
+                <filter name="f_perlu_dicek" string="Perlu Dicek" domain="[('perlu_dicek', '=', True)]"/>
+                <separator/>
+                <filter name="f_checkin" string="Tanggal Check-in" date="waktu_checkin"/>
+                <group>
+                    <filter name="g_properti" string="Properti" context="{'group_by': 'properti_id'}"
+                            groups="stayloka.group_pengelola"/>
+                    <filter name="g_status" string="Status" context="{'group_by': 'status'}"/>
+                    <filter name="g_hari" string="Hari Check-in" context="{'group_by': 'waktu_checkin:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_stayloka_inap" model="ir.actions.act_window">
+        <field name="name">Riwayat Tamu</field>
+        <field name="res_model">stayloka.inap</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_stayloka_inap_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_stayloka_inap_form')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Belum ada tamu</p>
+            <p>Check-in dilakukan dari menu <strong>Front Desk → Status Kamar</strong>.</p>
+        </field>
+    </record>
+
+    <!-- ─── status kamar (kanban front desk) ─── -->
+    <record id="view_stayloka_kamar_kanban" model="ir.ui.view">
+        <field name="name">stayloka.kamar.kanban</field>
+        <field name="model">stayloka.kamar</field>
+        <field name="arch" type="xml">
+            <kanban class="o_stayloka" create="0" delete="0" group_create="0" quick_create="0" sample="0">
+                <field name="lantai"/>
+                <field name="nama_tamu"/>
+                <field name="perlu_dicek"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <field name="nomor" class="fw-bold fs-3"/>
+                            <field name="status_hunian" widget="badge"
+                                   decoration-success="status_hunian == 'kosong'"
+                                   decoration-warning="status_hunian == 'terisi'"/>
+                        </div>
+                        <div class="text-muted small">
+                            <field name="tipe_id"/>
+                            <span t-if="record.lantai.raw_value"> · Lantai <t t-esc="record.lantai.value"/></span>
+                        </div>
+                        <div t-if="record.nama_tamu.raw_value" class="fw-semibold mt-1">
+                            <i class="fa fa-user me-1" title="Tamu"/><t t-esc="record.nama_tamu.value"/>
+                        </div>
+                        <div class="d-flex flex-wrap gap-1 mt-1">
+                            <field name="status_tv" widget="badge" decoration-success="status_tv == 'online'"
+                                   decoration-danger="status_tv == 'offline'" decoration-muted="status_tv == 'tanpa'"/>
+                            <span t-if="record.perlu_dicek.raw_value" class="badge text-bg-danger">Perlu dicek</span>
+                        </div>
+                        <footer class="mt-2 pt-1" groups="stayloka.group_staf,stayloka.group_admin_properti">
+                            <button name="action_checkin" type="object" string="Check-in"
+                                    class="btn btn-sm btn-primary" invisible="status_hunian == 'terisi'"/>
+                            <button name="action_checkout" type="object" string="Check-out"
+                                    class="btn btn-sm btn-secondary" invisible="status_hunian != 'terisi'"
+                                    confirm="Tamu check-out dan data tamu dihapus dari TV kamar. Lanjutkan?"/>
+                            <button name="action_kirim_ulang" type="object" string="Kirim Ulang"
+                                    class="btn btn-sm btn-link" invisible="not perlu_dicek"/>
+                            <button name="action_tandai_dicek" type="object" string="Sudah Dicek"
+                                    class="btn btn-sm btn-link" invisible="not perlu_dicek"
+                                    confirm="Pastikan nama tamu sudah tidak tampil di TV kamar. Tandai sudah dicek?"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_stayloka_kamar_status_search" model="ir.ui.view">
+        <field name="name">stayloka.kamar.status.search</field>
+        <field name="model">stayloka.kamar</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="nomor"/>
+                <field name="nama_tamu"/>
+                <field name="properti_id" groups="stayloka.group_pengelola"/>
+                <filter name="f_kosong" string="Kosong" domain="[('status_hunian', '=', 'kosong')]"/>
+                <filter name="f_terisi" string="Terisi" domain="[('status_hunian', '=', 'terisi')]"/>
+                <separator/>
+                <filter name="f_perlu_dicek" string="Perlu Dicek" domain="[('perlu_dicek', '=', True)]"/>
+                <group>
+                    <filter name="g_lantai" string="Lantai" context="{'group_by': 'lantai'}"/>
+                    <filter name="g_tipe" string="Tipe" context="{'group_by': 'tipe_id'}"/>
+                    <filter name="g_properti" string="Properti" context="{'group_by': 'properti_id'}"
+                            groups="stayloka.group_pengelola"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_stayloka_status_kamar" model="ir.actions.act_window">
+        <field name="name">Status Kamar</field>
+        <field name="res_model">stayloka.kamar</field>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="view_stayloka_kamar_kanban"/>
+        <field name="search_view_id" ref="view_stayloka_kamar_status_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Belum ada kamar</p>
+            <p>Owner menambahkan kamar di <strong>Konfigurasi → Kamar</strong>.</p>
+        </field>
+    </record>
+</odoo>

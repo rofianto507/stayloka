@@ -23,6 +23,12 @@ access_stayloka_publikasi_pengelola,stayloka.publikasi pengelola,model_stayloka_
 access_stayloka_tv_staf,stayloka.tv staf,model_stayloka_tv,stayloka.group_staf,1,0,0,0
 access_stayloka_tv_admin,stayloka.tv owner,model_stayloka_tv,stayloka.group_admin_properti,1,0,0,0
 access_stayloka_tv_pengelola,stayloka.tv pengelola,model_stayloka_tv,stayloka.group_pengelola,1,0,0,0
+access_stayloka_inap_staf,stayloka.inap staf,model_stayloka_inap,stayloka.group_staf,1,1,1,0
+access_stayloka_inap_admin,stayloka.inap owner,model_stayloka_inap,stayloka.group_admin_properti,1,1,1,0
+access_stayloka_inap_pengelola,stayloka.inap pengelola,model_stayloka_inap,stayloka.group_pengelola,1,0,0,0
+access_stayloka_tv_perintah_staf,stayloka.tv.perintah staf,model_stayloka_tv_perintah,stayloka.group_staf,1,0,0,0
+access_stayloka_tv_perintah_admin,stayloka.tv.perintah owner,model_stayloka_tv_perintah,stayloka.group_admin_properti,1,0,0,0
+access_stayloka_tv_perintah_pengelola,stayloka.tv.perintah pengelola,model_stayloka_tv_perintah,stayloka.group_pengelola,1,0,0,0
 access_stayloka_pasang_tv_admin,stayloka.pasang.tv owner,model_stayloka_pasang_tv,stayloka.group_admin_properti,1,1,1,1
 access_stayloka_pasang_tv_pengelola,stayloka.pasang.tv pengelola,model_stayloka_pasang_tv,stayloka.group_pengelola,1,1,1,1
 access_stayloka_buat_akun_admin,stayloka.buat.akun owner,model_stayloka_buat_akun,stayloka.group_admin_properti,1,1,1,1

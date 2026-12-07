@@ -9,8 +9,9 @@ import secrets
 from datetime import timedelta
 
 from odoo import api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import MissingError, UserError
 
+from .perintah import HASIL_MAKS, STATUS_TERBUKA
 from .tv import KODE_BERLAKU, hash_token
 
 # Pendaftaran baru per alamat IP dalam jendela waktu (satu hotel bisa memasang banyak TV sekaligus)
@@ -95,6 +96,10 @@ class Api(models.AbstractModel):
             tv._perbarui_kode()
             return {'status_pasang': 'menunggu', 'kode_pasangan': tv.kode_pasangan,
                     'kode_berlaku': waktu(tv.kode_berlaku)}
+        return self._data_terpasang(tv)
+
+    @api.model
+    def _data_terpasang(self, tv):
         properti = tv.properti_id
         return {
             'status_pasang': 'terpasang',
@@ -103,3 +108,39 @@ class Api(models.AbstractModel):
             'layanan': LAYANAN[properti.status],
             'versi_terbit': properti._publikasi_terakhir().versi or 0,
         }
+
+    @api.model
+    def detak(self, token, ip, isian):
+        """Sinyal berkala TV (mis. tiap 60 detik). Sama dengan status, ditambah perintah yang belum selesai."""
+        isian = isian if isinstance(isian, dict) else {}
+        hasil = self.status(token, ip, isian.get('versi_app'))
+        if hasil['status_pasang'] != 'terpasang':
+            return hasil
+        perintah = self.env['stayloka.tv.perintah'].sudo().search(
+            [('tv_id', '=', self._tv(token).id), ('status', 'in', STATUS_TERBUKA)], order='id')
+        perintah.filtered(lambda p: p.status == 'antre').write(
+            {'status': 'terkirim', 'waktu_kirim': fields.Datetime.now()})
+        return dict(hasil, perintah=perintah._data_api())
+
+    @api.model
+    def lapor_perintah(self, token, perintah_id, isian):
+        """Hasil perintah dari TV. Laporan ulang atas perintah yang sudah ditutup diabaikan."""
+        tv = self._tv(token)
+        isian = isian if isinstance(isian, dict) else {}
+        berhasil = isian.get('berhasil')
+        if not isinstance(berhasil, bool):
+            raise UserError('Isian berhasil harus true atau false.')
+        pesan = isian.get('pesan')
+        if pesan is not None and not isinstance(pesan, str):
+            raise UserError('Isian pesan harus berupa teks.')
+        perintah = self.env['stayloka.tv.perintah'].sudo().search(
+            [('id', '=', perintah_id), ('tv_id', '=', tv.id)])
+        if not perintah or tv.status_pasang != 'terpasang':
+            raise MissingError('Perintah tidak ditemukan.')
+        if perintah.status in STATUS_TERBUKA:
+            perintah.write({'status': 'selesai' if berhasil else 'gagal',
+                            'waktu_selesai': fields.Datetime.now(),
+                            'hasil': (pesan or '').strip()[:HASIL_MAKS] or False})
+            if perintah.inap_id:
+                perintah.inap_id._terima_laporan(perintah, berhasil)
+        return {'id': perintah.id, 'status': perintah.status}

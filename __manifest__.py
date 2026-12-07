@@ -14,6 +14,7 @@ Tahap B: riwayat langganan, perpanjangan, masa tenggang, penangguhan otomatis, d
 Tahap C1: branding properti, tipe kamar, kamar, dan owner mengelola akun staf.
 Tahap C2: kanal TV, konten info, dan terbit ke TV (snapshot berversi).
 Tahap D: perangkat TV, pemasangan lewat kode di layar TV, kuota TV, dan status online.
+Tahap E: front desk (status kamar, check-in, check-out), perintah ke TV, dan tanda "Perlu dicek".
 """,
     'category': 'Services',
     'author': 'Cv Sel Studio',
@@ -34,6 +35,7 @@ Tahap D: perangkat TV, pemasangan lewat kode di layar TV, kuota TV, dan status o
         'views/kanal_views.xml',
         'views/konten_views.xml',
         'views/tv_views.xml',
+        'views/inap_views.xml',
         'views/buat_akun_views.xml',
         'views/res_users_views.xml',
         'views/menu.xml',

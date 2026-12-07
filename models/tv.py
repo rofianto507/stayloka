@@ -14,6 +14,8 @@ from datetime import timedelta
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
+from .perintah import STATUS_TERBUKA
+
 # Tanpa I, O, 0, 1 supaya tidak tertukar saat dibaca dari layar TV
 KODE_HURUF = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 KODE_PANJANG = 6
@@ -141,6 +143,9 @@ class Tv(models.Model):
         })
 
     def _lepas(self):
+        # Perintah yang belum diambil TV ini tidak akan pernah sampai
+        self.env['stayloka.tv.perintah'].sudo().search(
+            [('tv_id', 'in', self.ids), ('status', 'in', STATUS_TERBUKA)])._batalkan()
         for rec in self.sudo():
             kamar = rec.kamar_id.nomor
             rec.write({'status_pasang': 'dilepas', 'kode_pasangan': False, 'kode_berlaku': False,

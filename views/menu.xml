@@ -1,37 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- Empat kelompok: kerja harian (Front Desk), isi TV (Tampilan TV), properti dan perangkat (Properti),
+         data induk (Konfigurasi). Menu hilang sendiri bila semua sub-menunya tidak boleh dibuka. -->
     <menuitem id="menu_stayloka_root" name="Stayloka" sequence="1"
               web_icon="stayloka,static/description/icon.png"
               groups="stayloka.group_user"/>
 
-    <menuitem id="menu_stayloka_properti" name="Properti" parent="menu_stayloka_root" sequence="10"
-              action="action_stayloka_properti"/>
-
-    <menuitem id="menu_stayloka_kamar" name="Kamar" parent="menu_stayloka_root" sequence="20"
-              action="action_stayloka_kamar"
+    <!-- ─── Front Desk ─── -->
+    <menuitem id="menu_stayloka_front_desk" name="Front Desk" parent="menu_stayloka_root" sequence="10"
               groups="stayloka.group_staf,stayloka.group_admin_properti,stayloka.group_pengelola"/>
+    <menuitem id="menu_stayloka_status_kamar" name="Status Kamar" parent="menu_stayloka_front_desk" sequence="10"
+              action="action_stayloka_status_kamar"/>
+    <menuitem id="menu_stayloka_inap" name="Riwayat Tamu" parent="menu_stayloka_front_desk" sequence="20"
+              action="action_stayloka_inap"/>
 
-    <menuitem id="menu_stayloka_tv" name="TV" parent="menu_stayloka_root" sequence="22"
+    <!-- ─── Tampilan TV ─── -->
+    <menuitem id="menu_stayloka_tampilan" name="Tampilan TV" parent="menu_stayloka_root" sequence="20"
+              groups="stayloka.group_admin_properti,stayloka.group_pengelola"/>
+    <menuitem id="menu_stayloka_konten" name="Konten" parent="menu_stayloka_tampilan" sequence="10"
+              action="action_stayloka_konten"/>
+    <menuitem id="menu_stayloka_kanal" name="Kanal TV" parent="menu_stayloka_tampilan" sequence="20"
+              action="action_stayloka_kanal"/>
+    <menuitem id="menu_stayloka_branding" name="Branding" parent="menu_stayloka_tampilan" sequence="30"
+              action="action_stayloka_branding"/>
+
+    <!-- ─── Properti ─── -->
+    <menuitem id="menu_stayloka_properti_grup" name="Properti" parent="menu_stayloka_root" sequence="30"/>
+    <menuitem id="menu_stayloka_properti" name="Properti" parent="menu_stayloka_properti_grup" sequence="10"
+              action="action_stayloka_properti"/>
+    <menuitem id="menu_stayloka_tv" name="TV" parent="menu_stayloka_properti_grup" sequence="20"
               action="action_stayloka_tv"
               groups="stayloka.group_staf,stayloka.group_admin_properti,stayloka.group_pengelola"/>
-
-    <menuitem id="menu_stayloka_kanal" name="Kanal TV" parent="menu_stayloka_root" sequence="25"
-              action="action_stayloka_kanal"
-              groups="stayloka.group_admin_properti,stayloka.group_pengelola"/>
-
-    <menuitem id="menu_stayloka_konten" name="Konten" parent="menu_stayloka_root" sequence="27"
-              action="action_stayloka_konten"
-              groups="stayloka.group_admin_properti,stayloka.group_pengelola"/>
-
-    <menuitem id="menu_stayloka_branding" name="Branding" parent="menu_stayloka_root" sequence="30"
-              action="action_stayloka_branding"
-              groups="stayloka.group_admin_properti,stayloka.group_pengelola"/>
-
-    <menuitem id="menu_stayloka_langganan" name="Langganan" parent="menu_stayloka_root" sequence="40"
+    <menuitem id="menu_stayloka_langganan" name="Langganan" parent="menu_stayloka_properti_grup" sequence="30"
               action="action_stayloka_langganan" groups="stayloka.group_pengelola"/>
 
+    <!-- ─── Konfigurasi ─── -->
     <menuitem id="menu_stayloka_konfigurasi" name="Konfigurasi" parent="menu_stayloka_root" sequence="90"
               groups="stayloka.group_admin_properti,stayloka.group_pengelola"/>
+    <menuitem id="menu_stayloka_kamar" name="Kamar" parent="menu_stayloka_konfigurasi" sequence="5"
+              action="action_stayloka_kamar"/>
     <menuitem id="menu_stayloka_kamar_tipe" name="Tipe Kamar" parent="menu_stayloka_konfigurasi" sequence="10"
               action="action_stayloka_kamar_tipe"/>
     <menuitem id="menu_stayloka_konten_kategori" name="Kategori Konten" parent="menu_stayloka_konfigurasi"

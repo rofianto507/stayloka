@@ -8,7 +8,9 @@ from . import kamar
 from . import kanal
 from . import konten
 from . import publikasi
+from . import perintah
 from . import tv
+from . import inap
 from . import pasang_tv
 from . import api
 from . import buat_akun

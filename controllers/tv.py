@@ -78,3 +78,13 @@ class TvApi(http.Controller):
                 save_session=False)
     def status(self, versi_app=None, **_lain):
         return jalankan(lambda api, ip: api.status(token(), ip, versi_app))
+
+    @http.route('/stayloka/api/tv/detak', type='http', auth='public', methods=['POST'], csrf=False,
+                save_session=False)
+    def detak(self):
+        return jalankan(lambda api, ip: api.detak(token(), ip, baca_isian()))
+
+    @http.route('/stayloka/api/tv/perintah/<int:perintah_id>/selesai', type='http', auth='public',
+                methods=['POST'], csrf=False, save_session=False)
+    def perintah_selesai(self, perintah_id):
+        return jalankan(lambda api, ip: api.lapor_perintah(token(), perintah_id, baca_isian()))
