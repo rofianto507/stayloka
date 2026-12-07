@@ -162,7 +162,9 @@ Isi `konfigurasi` (skema 1):
     "salam_sambutan": "Selamat datang, {nama_tamu}", "bahasa": "id", "zona_waktu": "WIB",
     "wifi_nama": "Contoh-Guest", "wifi_sandi": "…",
     "logo": {"sha1": "…40 heksadesimal…", "url": "/stayloka/api/tv/media/…"},
-    "gambar_latar": null
+    "gambar_latar": {"sha1": "…", "url": "…"},
+    "latar_jenis": "gambar",
+    "latar_video": null
   },
   "kamar": [{"id": 5, "nomor": "101", "lantai": "1", "tipe": "Deluxe"}],
   "kanal": [{"id": 9, "nomor": 1, "nama": "Info Hotel", "sumber": "aplikasi", "nilai": "id.contoh.info",
@@ -183,6 +185,12 @@ Isi `konfigurasi` (skema 1):
   | `hdmi` | Nomor input HDMI `1`–`4` |
   | `aplikasi` | Nama paket Android (mis. `com.google.android.youtube.tv`) |
 
+- **Latar belakang layar** (`branding`):
+  - `latar_jenis` bernilai `gambar` atau `video`. Pada `gambar`, tampilkan `gambar_latar` dan abaikan `latar_video` (selalu `null`).
+  - Pada `video`, `latar_video` berisi `{sha1, url}`: **MP4 (H.264), paling besar 25 MB**, selalu `video/mp4`. Putar berulang (loop) **tanpa suara**, dengan lapisan gelap tipis agar teks tetap terbaca.
+  - `gambar_latar` **selalu ada** bila `latar_jenis` = `video`. Tampilkan sebagai cadangan selama video belum selesai diunduh dan bila video gagal diunduh atau diputar. Sediakan juga pengaturan di aplikasi untuk mematikan video pada TV yang lemah.
+  - Unduh video lewat `/media` seperti gambar. Berkas dikirim utuh (tanpa dukungan `Range`) dan disimpan per `sha1`, jadi hanya diunduh ulang bila video diganti. Periksa `sha1` sebelum memutar.
+  - Aplikasi lama yang tidak mengenal `latar_jenis` tetap berjalan: ia hanya memakai `gambar_latar`. Penambahan ini tidak mengubah `skema`.
 - `konten.isi` adalah **teks biasa**, bukan HTML.
 - `tayang_mulai` / `tayang_selesai` (tanggal, zona waktu properti): **TV yang menyaring** konten di luar masa tayang setiap hari, tanpa perlu versi baru.
 - `zona_waktu`: `WIB` (Asia/Jakarta), `WITA` (Asia/Makassar), `WIT` (Asia/Jayapura).
@@ -190,9 +198,9 @@ Isi `konfigurasi` (skema 1):
 
 ### GET `/media/<sha1>`
 
-Token wajib. Mengunduh gambar yang dirujuk konfigurasi (`url` di objek gambar).
+Token wajib. Mengunduh gambar atau video latar yang dirujuk konfigurasi (`url` di objek media).
 
-- Jawaban berupa berkas (`image/png`, `image/jpeg`, atau `image/webp`), bukan JSON.
+- Jawaban berupa berkas (`image/png`, `image/jpeg`, `image/webp`, atau `video/mp4` untuk video latar), bukan JSON.
 - `sha1` adalah sidik isi berkas. Simpan berkas per `sha1`; **sha1 yang sama = berkas yang sama**, jadi tidak perlu diunduh ulang (`Cache-Control: immutable`). Periksa sha1 berkas yang diterima sebelum dipakai.
 - Hanya gambar versi terbit properti TV itu sendiri. Gambar yang diganti owner tetapi belum diterbitkan tidak bisa diambil, dan gambar versi terbit tetap tersedia walaupun aslinya sudah diganti.
 - Layanan tidak aktif: 403. Tidak ditemukan: 404 (galat dalam JSON).

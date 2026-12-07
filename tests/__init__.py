@@ -9,3 +9,4 @@ from . import test_api_f
 from . import test_dasbor_g
 from . import test_demo_h
 from . import test_gladi_h
+from . import test_video_h

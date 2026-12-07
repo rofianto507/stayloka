@@ -374,6 +374,8 @@ class Properti(models.Model):
                 'wifi_sandi': b.wifi_sandi or None,
                 'logo': self._media(b, 'logo'),
                 'gambar_latar': self._media(b, 'gambar_latar'),
+                'latar_jenis': b.jenis_latar or 'gambar',
+                'latar_video': self._media(b, 'video_latar') if b.jenis_latar == 'video' else None,
             },
             'kamar': [{'id': k.id, 'nomor': k.nomor, 'lantai': k.lantai or None, 'tipe': k.tipe_id.name or None}
                       for k in cari('stayloka.kamar')],

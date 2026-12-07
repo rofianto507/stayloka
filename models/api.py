@@ -193,7 +193,10 @@ class Api(models.AbstractModel):
             ('checksum', '=', sha1)], limit=1)
         if not lampiran:
             raise MissingError('Gambar tidak ditemukan.')
-        return lampiran.raw, lampiran.mimetype or 'application/octet-stream'
+        isi = lampiran.raw
+        if isi[4:8] == b'ftyp':  # video latar (hanya MP4 yang diterima saat unggah)
+            return isi, 'video/mp4'
+        return isi, lampiran.mimetype or 'application/octet-stream'
 
     @api.model
     def lapor_perintah(self, token, perintah_id, isian):

@@ -39,8 +39,12 @@
                             <field name="wifi_sandi"/>
                         </group>
                     </group>
-                    <group string="Gambar Latar">
-                        <field name="gambar_latar" widget="image" nolabel="1" colspan="2"
+                    <group string="Latar Belakang TV">
+                        <field name="jenis_latar" widget="radio" options="{'horizontal': true}" colspan="2"/>
+                        <field name="video_latar" filename="video_nama" invisible="jenis_latar != 'video'"
+                               required="jenis_latar == 'video'" colspan="2"/>
+                        <field name="video_nama" invisible="1"/>
+                        <field name="gambar_latar" widget="image" string="Gambar" colspan="2"
                                options="{'size': [480, 270]}"/>
                     </group>
                 </sheet>

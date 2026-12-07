@@ -9,7 +9,7 @@ from string import Formatter
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
-from .gambar import validasi_gambar
+from .gambar import validasi_gambar, validasi_video
 
 WARNA_UTAMA = '#17224D'   # Malam (brand kit)
 WARNA_AKSEN = '#FF6B4A'   # Sambut (brand kit)
@@ -23,6 +23,8 @@ ZONA_WAKTU = [
     ('Asia/Jayapura', 'WIT (Asia/Jayapura)'),
 ]
 FIELD_GAMBAR = ('logo', 'gambar_latar')
+FIELD_VIDEO = ('video_latar',)
+JENIS_LATAR = [('gambar', 'Gambar'), ('video', 'Video')]
 
 
 class Branding(models.Model):
@@ -33,6 +35,11 @@ class Branding(models.Model):
 
     logo = fields.Image('Logo', max_width=512, max_height=512)
     gambar_latar = fields.Image('Gambar Latar', max_width=1920, max_height=1080)
+    jenis_latar = fields.Selection(JENIS_LATAR, string='Jenis Latar', required=True, default='gambar')
+    video_latar = fields.Binary('Video Latar', attachment=True,
+                                help='MP4 dengan kodek H.264, paling besar 25 MB. Disarankan 1080p, 10-30 detik, '
+                                     'tanpa suara. Gambar latar tetap wajib sebagai cadangan.')
+    video_nama = fields.Char('Nama Berkas Video')
     warna_utama = fields.Char('Warna Utama', required=True, default=WARNA_UTAMA)
     warna_aksen = fields.Char('Warna Aksen', required=True, default=WARNA_AKSEN)
     salam_sambutan = fields.Char('Salam Sambutan', required=True, default=SALAM_BAWAAN,
@@ -51,6 +58,13 @@ class Branding(models.Model):
                 if not POLA_WARNA.fullmatch(warna or ''):
                     raise ValidationError('Warna "%s" harus berupa kode hex, contoh #17224D.' % (warna or ''))
 
+    @api.constrains('jenis_latar', 'video_latar', 'gambar_latar')
+    def _check_latar(self):
+        for rec in self.with_context(bin_size=True):  # cukup tahu ada/tidaknya, tanpa memuat 25 MB
+            if rec.jenis_latar == 'video' and not (rec.video_latar and rec.gambar_latar):
+                raise ValidationError('Latar video membutuhkan berkas video dan gambar latar '
+                                      '(gambar dipakai sebagai cadangan).')
+
     @api.constrains('salam_sambutan')
     def _check_salam(self):
         for rec in self:
@@ -66,10 +80,12 @@ class Branding(models.Model):
     def create(self, vals_list):
         for vals in vals_list:
             validasi_gambar(vals, FIELD_GAMBAR)
+            validasi_video(vals, FIELD_VIDEO)
         return super().create(vals_list)
 
     def write(self, vals):
         validasi_gambar(vals, FIELD_GAMBAR)
+        validasi_video(vals, FIELD_VIDEO)
         return super().write(vals)
 
     @api.model
