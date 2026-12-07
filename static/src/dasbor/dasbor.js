@@ -321,6 +321,26 @@ export class StaylokaDasbor extends Component {
         return this.state.data.bagian.flatMap((b) => b.kartu);
     }
 
+    get teksPeriode() {
+        const p = this.state.data.periode;
+        return this.tglPanjang(p.mulai) + " → " + this.tglPanjang(p.akhir);
+    }
+
+    tglPanjang(teks) {
+        const [th, bl, tg] = teks.split("-").map(Number);
+        return tg + " " + LOKAL_ID.months.shorthand[bl - 1] + " " + th;
+    }
+
+    /** Lebar kolom grafik berselang-seling 7/5 dan 5/7; grafik ganjil terakhir selebar penuh. */
+    kelasGrafik(indeks) {
+        const jumlah = this.state.data.grafik.length;
+        let lebar = [7, 5, 5, 7][indeks % 4];
+        if (indeks === jumlah - 1 && indeks % 2 === 0) {
+            lebar = 12;
+        }
+        return "col-12 col-xl-" + lebar;
+    }
+
     tampilTabel(g) {
         return Boolean(this.state.tabel[g.id]);
     }

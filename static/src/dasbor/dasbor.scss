@@ -11,44 +11,42 @@ $dasbor-hijau: #2E7D5B;
     background-color: $dasbor-kabut;
     font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 
-    // ── Pita judul dan filter ──────────────────────────────────────────
-    .stayloka-dasbor-pita {
+    // ── Kepala: judul + filter satu baris ──────────────────────────────
+    .stayloka-dasbor-kepala {
+        background: #fff;
+        border-bottom: 1px solid #e7e7e7;
         position: sticky;
         top: 0;
         z-index: 5;
-        background: linear-gradient(100deg, $dasbor-malam 0%, lighten($dasbor-malam, 8%) 100%);
-        color: #fff;
-        box-shadow: 0 2px 6px rgba($dasbor-malam, 0.25);
-        border-bottom: 3px solid $dasbor-sambut;
     }
-    .stayloka-pita-judul {
-        color: #fff;
-        font-weight: 700;
-    }
-    .stayloka-pita-subjudul {
-        color: rgba(#fff, 0.7);
-        font-size: 0.8rem;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-    }
-    .stayloka-preset .btn {
-        --btn-padding-x: 0.65rem;
-    }
-    .stayloka-preset .btn-outline-light {
-        color: #fff;
-        border-color: rgba(#fff, 0.45);
-    }
-    .stayloka-preset .btn-light.active {
-        color: $dasbor-malam;
-        font-weight: 600;
-    }
-    .btn-outline-light {
-        color: #fff;
-        border-color: rgba(#fff, 0.45);
+    .stayloka-kepala-judul {
+        color: $dasbor-batu;
+        font-size: 1rem;
 
-        &:hover {
+        .fa {
+            color: $dasbor-malam;
+            margin-right: 0.35rem;
+        }
+        .stayloka-kepala-pisah {
+            margin: 0 0.35rem;
+            color: #b8bccb;
+        }
+        .stayloka-kepala-nama {
             color: $dasbor-malam;
         }
+    }
+    .stayloka-filter-aktif {
+        margin-top: 0.4rem;
+        color: $dasbor-batu;
+        font-size: 0.78rem;
+
+        span {
+            color: $dasbor-malam;
+        }
+    }
+    .stayloka-preset .btn-primary {
+        background-color: $dasbor-malam;
+        border-color: $dasbor-malam;
     }
     .stayloka-tanggal {
         position: relative;
@@ -72,6 +70,7 @@ $dasbor-hijau: #2E7D5B;
 
     // ── Isi ─────────────────────────────────────────────────────────────
     .stayloka-isi {
+        padding-top: 1rem;
         transition: opacity 0.15s ease;
     }
     // Saat memuat ulang, tampilan lama ditahan redup (tanpa kedip kerangka).
@@ -87,71 +86,61 @@ $dasbor-hijau: #2E7D5B;
         letter-spacing: 0.04em;
     }
 
-    // ── Kartu angka ─────────────────────────────────────────────────────
+    // ── Kartu KPI ───────────────────────────────────────────────────────
     .stayloka-kartu {
         border: 0;
-        border-left: 4px solid $dasbor-malam;
         border-radius: 0.5rem;
+        background: #fff;
         box-shadow: 0 1px 2px rgba($dasbor-malam, 0.08);
         transition: box-shadow 0.15s ease, transform 0.15s ease;
 
         .card-body {
-            padding: 0.85rem 0.9rem;
+            padding: 1rem;
         }
         .stayloka-kartu-ikon {
             flex: 0 0 auto;
-            width: 1.9rem;
-            height: 1.9rem;
-            border-radius: 50%;
+            width: 3rem;
+            height: 3rem;
+            border-radius: 0.6rem;
             display: flex;
             align-items: center;
             justify-content: center;
             background-color: rgba($dasbor-malam, 0.08);
             color: $dasbor-malam;
-            font-size: 0.9rem;
+            font-size: 1.2rem;
+        }
+        .stayloka-kartu-teks {
+            min-width: 0;
         }
         .stayloka-kartu-nilai {
-            font-size: 1.75rem;
+            font-size: 1.9rem;
             font-weight: 700;
             line-height: 1.1;
-            margin-top: 0.15rem;
             color: $dasbor-malam;
         }
         .stayloka-kartu-label {
             color: $dasbor-batu;
-            font-weight: 500;
-            font-size: 0.82rem;
-            line-height: 1.25;
-            min-height: 2.05em; // label dua baris tidak menggeser angka antarkartu
+            font-size: 0.8rem;
         }
         .stayloka-kartu-ket {
             color: $dasbor-batu;
-            opacity: 0.8;
+            opacity: 0.75;
             font-size: 0.75rem;
+            min-height: 1.1em;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
     }
-    .stayloka-nada-baik {
-        border-left-color: $dasbor-hijau;
-
-        .stayloka-kartu-ikon {
-            background-color: rgba($dasbor-hijau, 0.12);
-            color: $dasbor-hijau;
-        }
+    .stayloka-nada-baik .stayloka-kartu-ikon {
+        background-color: rgba($dasbor-hijau, 0.12);
+        color: $dasbor-hijau;
     }
-    .stayloka-nada-waspada {
-        border-left-color: $dasbor-pelita;
-
-        .stayloka-kartu-ikon {
-            background-color: rgba($dasbor-pelita, 0.25);
-            color: darken($dasbor-pelita, 35%);
-        }
+    .stayloka-nada-waspada .stayloka-kartu-ikon {
+        background-color: rgba($dasbor-pelita, 0.28);
+        color: darken($dasbor-pelita, 35%);
     }
     .stayloka-nada-bahaya {
-        border-left-color: $dasbor-bata;
-
         .stayloka-kartu-ikon {
             background-color: rgba($dasbor-bata, 0.12);
             color: $dasbor-bata;
