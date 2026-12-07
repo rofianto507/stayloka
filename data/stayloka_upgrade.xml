@@ -4,5 +4,7 @@
     <data noupdate="0">
         <!-- Properti yang dibuat sebelum tahap C belum punya branding -->
         <function model="stayloka.properti" name="_pastikan_branding_semua"/>
+        <!-- Publikasi yang dibuat sebelum tahap F belum menyimpan salinan gambarnya -->
+        <function model="stayloka.publikasi" name="_pastikan_media_semua"/>
     </data>
 </odoo>

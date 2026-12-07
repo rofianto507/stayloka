@@ -5,11 +5,12 @@
 - Token dikirim TV lewat header Authorization: Bearer <token>. Yang disimpan hanya hash-nya.
 - Database dipilih TV lewat header X-Odoo-Database (server berisi beberapa database).
 """
+import re
 import secrets
 from datetime import timedelta
 
 from odoo import api, fields, models
-from odoo.exceptions import MissingError, UserError
+from odoo.exceptions import AccessError, MissingError, UserError
 
 from .perintah import HASIL_MAKS, STATUS_TERBUKA
 from .tv import KODE_BERLAKU, hash_token
@@ -18,6 +19,8 @@ from .tv import KODE_BERLAKU, hash_token
 BATAS_DAFTAR_IP = 30
 JENDELA_DAFTAR = timedelta(minutes=15)
 PANJANG_ISIAN = {'device_id': 128, 'model': 64, 'versi_app': 32}
+AWALAN = '/stayloka/api/tv'
+POLA_SHA1 = re.compile(r'[0-9a-f]{40}')
 LAYANAN = {'aktif': 'aktif', 'tenggang': 'aktif', 'ditangguhkan': 'ditangguhkan', 'berhenti': 'berhenti',
            'draf': 'ditangguhkan'}
 
@@ -28,6 +31,17 @@ class TokenTidakSah(Exception):
 
 class TerlaluSering(UserError):
     """Batas permintaan terlampaui. Controller menjawab 429."""
+
+
+def bentuk_media(data):
+    """Rujukan gambar internal (model/id/field) diganti alamat unduhan untuk TV."""
+    if isinstance(data, dict):
+        if 'rujukan' in data and 'sha1' in data:
+            return {'sha1': data['sha1'], 'url': '%s/media/%s' % (AWALAN, data['sha1'])}
+        return {kunci: bentuk_media(nilai) for kunci, nilai in data.items()}
+    if isinstance(data, list):
+        return [bentuk_media(nilai) for nilai in data]
+    return data
 
 
 def waktu(nilai):
@@ -116,11 +130,70 @@ class Api(models.AbstractModel):
         hasil = self.status(token, ip, isian.get('versi_app'))
         if hasil['status_pasang'] != 'terpasang':
             return hasil
+        tv = self._tv(token)
+        versi_konten = isian.get('versi_konten')
+        if versi_konten is not None:
+            if isinstance(versi_konten, bool) or not isinstance(versi_konten, int) or versi_konten < 0:
+                raise UserError('Isian versi_konten harus bilangan bulat 0 atau lebih.')
+            if versi_konten != tv.versi_terpasang:
+                tv.versi_terpasang = versi_konten
+        # Perintah tetap dikirim saat layanan ditangguhkan: hapus data tamu tidak boleh tertahan
         perintah = self.env['stayloka.tv.perintah'].sudo().search(
-            [('tv_id', '=', self._tv(token).id), ('status', 'in', STATUS_TERBUKA)], order='id')
+            [('tv_id', '=', tv.id), ('status', 'in', STATUS_TERBUKA)], order='id')
         perintah.filtered(lambda p: p.status == 'antre').write(
             {'status': 'terkirim', 'waktu_kirim': fields.Datetime.now()})
         return dict(hasil, perintah=perintah._data_api())
+
+    @api.model
+    def _tv_terpasang(self, token):
+        tv = self._tv(token)
+        if tv.status_pasang != 'terpasang':
+            raise AccessError('TV belum terpasang.')
+        return tv
+
+    @api.model
+    def konfigurasi(self, token, versi=None):
+        """Konfigurasi versi terbit terakhir. Bila TV sudah memegang versi itu, cukup {"berubah": false}.
+
+        Layanan ditangguhkan/berhenti: tanpa konfigurasi; TV menampilkan layar penangguhan."""
+        tv = self._tv_terpasang(token)
+        if versi in (None, ''):
+            versi_tv = None
+        else:
+            try:
+                versi_tv = int(versi)
+            except (TypeError, ValueError):
+                raise UserError('Parameter versi harus angka.') from None
+        properti = tv.properti_id
+        dasar = {
+            'layanan': LAYANAN[properti.status],
+            'properti': {'kode': properti.kode, 'nama': properti.name},
+            'kamar': {'nomor': tv.kamar_id.nomor},
+        }
+        if dasar['layanan'] != 'aktif':
+            return dict(dasar, versi=None, berubah=False, konfigurasi=None)
+        pub = properti._publikasi_terakhir()
+        terbaru = pub.versi or 0
+        # Belum pernah terbit: tidak ada yang bisa dikirim, TV menampilkan layar bawaan
+        berubah = bool(pub) and versi_tv != terbaru
+        return dict(dasar, versi=terbaru, berubah=berubah,
+                    konfigurasi=bentuk_media(pub.data) if berubah else None)
+
+    @api.model
+    def media(self, token, sha1):
+        """Berkas gambar milik versi terbit properti TV ini: (isi, mimetype)."""
+        tv = self._tv_terpasang(token)
+        properti = tv.properti_id
+        if LAYANAN[properti.status] != 'aktif':
+            raise AccessError('Layanan tidak aktif.')
+        if not isinstance(sha1, str) or not POLA_SHA1.fullmatch(sha1):
+            raise MissingError('Gambar tidak ditemukan.')
+        lampiran = self.env['ir.attachment'].sudo().search([
+            ('res_model', '=', 'stayloka.publikasi'), ('res_id', 'in', properti.sudo().publikasi_ids.ids),
+            ('checksum', '=', sha1)], limit=1)
+        if not lampiran:
+            raise MissingError('Gambar tidak ditemukan.')
+        return lampiran.raw, lampiran.mimetype or 'application/octet-stream'
 
     @api.model
     def lapor_perintah(self, token, perintah_id, isian):

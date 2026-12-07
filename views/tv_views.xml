@@ -16,6 +16,7 @@
                 <field name="online" widget="boolean_toggle" readonly="1"
                        invisible="status_pasang != 'terpasang'"/>
                 <field name="terakhir_terlihat"/>
+                <field name="versi_terpasang" optional="show"/>
                 <field name="kode_pasangan" groups="stayloka.group_pengelola" optional="hide"/>
                 <field name="model_perangkat" optional="show"/>
                 <field name="versi_app" optional="show"/>
@@ -31,6 +32,9 @@
         <field name="arch" type="xml">
             <form class="o_stayloka" create="0" delete="0" edit="0">
                 <header>
+                    <button name="action_muat_ulang" type="object" string="Muat Ulang TV"
+                            invisible="status_pasang != 'terpasang'"
+                            groups="stayloka.group_admin_properti,stayloka.group_pengelola"/>
                     <button name="action_lepas" type="object" string="Lepas TV"
                             invisible="status_pasang != 'terpasang'"
                             groups="stayloka.group_admin_properti,stayloka.group_pengelola"
@@ -55,12 +59,29 @@
                         <group string="Perangkat">
                             <field name="online" readonly="1"/>
                             <field name="terakhir_terlihat"/>
+                            <field name="versi_terpasang"/>
                             <field name="model_perangkat"/>
                             <field name="versi_app"/>
                             <field name="device_id" groups="stayloka.group_pengelola"/>
                             <field name="ip_terakhir" groups="stayloka.group_pengelola"/>
                         </group>
                     </group>
+                    <notebook>
+                        <page string="Perintah" name="perintah">
+                            <field name="perintah_ids" readonly="1">
+                                <list limit="20" decoration-danger="status == 'gagal'"
+                                      decoration-muted="status == 'batal'">
+                                    <field name="create_date" string="Dibuat"/>
+                                    <field name="jenis"/>
+                                    <field name="inap_id"/>
+                                    <field name="status" widget="badge" decoration-success="status == 'selesai'"
+                                           decoration-danger="status == 'gagal'"/>
+                                    <field name="waktu_selesai"/>
+                                    <field name="hasil"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
                 </sheet>
             </form>
         </field>

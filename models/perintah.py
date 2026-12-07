@@ -1,6 +1,7 @@
-"""Antrean perintah ke TV (tahap E).
+"""Antrean perintah ke TV (tahap E, muat_ulang tahap F).
 
-- Dibuat oleh check-in (sambut) dan check-out (hapus_tamu), selalu lewat sudo sesudah pemeriksaan di inap.
+- Dibuat oleh check-in (sambut), check-out (hapus_tamu), dan tombol Muat Ulang TV (muat_ulang),
+  selalu lewat sudo sesudah pemeriksaan wewenang.
 - TV mengambil perintah lewat /detak (antre -> terkirim) dan melaporkan hasilnya lewat
   /perintah/<id>/selesai (selesai/gagal). TV harus bisa menerima perintah yang sama lebih dari sekali:
   perintah terkirim tetap dikirim ulang sampai dilaporkan.
@@ -11,6 +12,7 @@ from odoo import api, fields, models
 JENIS_PERINTAH = [
     ('sambut', 'Sambut Tamu'),
     ('hapus_tamu', 'Hapus Data Tamu'),
+    ('muat_ulang', 'Muat Ulang'),
 ]
 STATUS_PERINTAH = [
     ('antre', 'Antre'),

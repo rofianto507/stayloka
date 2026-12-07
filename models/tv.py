@@ -59,6 +59,9 @@ class Tv(models.Model):
     ip_daftar = fields.Char('IP Saat Daftar', readonly=True)
     ip_terakhir = fields.Char('IP Terakhir', readonly=True)
     terakhir_terlihat = fields.Datetime('Terakhir Terlihat', readonly=True)
+    versi_terpasang = fields.Integer('Versi Konten di TV', readonly=True,
+                                     help='Versi terbit yang sedang ditampilkan TV, dilaporkan lewat detak.')
+    perintah_ids = fields.One2many('stayloka.tv.perintah', 'tv_id', string='Perintah')
     online = fields.Boolean('Online', compute='_compute_online', search='_search_online')
     dipasang_pada = fields.Datetime('Dipasang', readonly=True)
     dipasang_oleh = fields.Many2one('res.users', string='Dipasang Oleh', readonly=True, ondelete='set null')
@@ -175,6 +178,28 @@ class Tv(models.Model):
             rec.properti_id._cek_kelola_tv()
         self._lepas()
         return {'type': 'ir.actions.client', 'tag': 'soft_reload'}
+
+    def action_muat_ulang(self):
+        """Minta TV memuat ulang konfigurasi dan tampilannya (bantuan bila layar TV macet)."""
+        if self.env.su:
+            raise AccessError('Muat ulang dilakukan lewat akun pengguna, bukan sudo.')
+        Perintah = self.env['stayloka.tv.perintah']
+        for rec in self:
+            if rec.status_pasang != 'terpasang':
+                raise UserError('Hanya TV yang terpasang yang bisa dimuat ulang.')
+            rec.properti_id._cek_kelola_tv()
+            # Satu permintaan terbuka sudah cukup
+            if not Perintah.sudo().search_count([('tv_id', '=', rec.id), ('jenis', '=', 'muat_ulang'),
+                                                 ('status', 'in', STATUS_TERBUKA)]):
+                Perintah._buat(rec, 'muat_ulang', Perintah.browse(), {})
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {'title': 'Perintah dikirim',
+                       'message': 'TV akan memuat ulang saat mengirim sinyal berikutnya (paling lama sekitar 1 menit).',
+                       'type': 'success',
+                       'next': {'type': 'ir.actions.client', 'tag': 'soft_reload'}},
+        }
 
     # ── Berkala ───────────────────────────────────────────────────────────
     @api.model

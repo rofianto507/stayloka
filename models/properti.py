@@ -417,7 +417,7 @@ class Properti(models.Model):
         self.env['stayloka.publikasi'].sudo().create({
             'properti_id': self.id, 'versi': versi, 'data': data, 'ringkasan': ringkasan,
             'diterbitkan_oleh': user.id,
-        })
+        })._simpan_media()
         properti.message_post(body='Versi %d diterbitkan ke TV (%s).' % (versi, ringkasan))
         return {
             'type': 'ir.actions.client',

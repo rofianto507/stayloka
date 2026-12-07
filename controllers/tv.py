@@ -1,5 +1,6 @@
 """Jalur API TV (/stayloka/api/tv). Aturan bisnis ada di models/api.py.
 
+- Kontrak lengkap untuk pengembang aplikasi TV: docs/API_TV.md.
 - TV tidak punya sesi Odoo: auth='public', tanpa CSRF, database lewat header X-Odoo-Database,
   token lewat header Authorization: Bearer <token>.
 - Kegagalan di tengah penyimpanan dibatalkan seluruhnya lewat savepoint.
@@ -46,12 +47,20 @@ def token():
     return nilai.strip() if jenis.lower() == 'bearer' else ''
 
 
-def jalankan(fungsi):
+def jalankan(fungsi, berkas=False):
+    """berkas=True: fungsi mengembalikan (isi, mimetype) dan dijawab sebagai berkas, bukan JSON."""
     ip = request.httprequest.remote_addr
     try:
         with mute_logger('odoo.sql_db'), request.env.cr.savepoint():
             hasil = fungsi(request.env['stayloka.api'], ip)
             request.env.flush_all()
+        if berkas:
+            isi, mimetype = hasil
+            # Alamat berkas memuat sha1 isinya, jadi aman disimpan lama oleh TV
+            return request.make_response(isi, headers=[
+                ('Content-Type', mimetype), ('Content-Length', str(len(isi))),
+                ('Cache-Control', 'private, max-age=31536000, immutable'),
+                ('X-Content-Type-Options', 'nosniff')])
         return jawab(hasil)
     except TokenTidakSah:
         return jawab(status=401, galat='Token TV tidak dikenal. Daftarkan ulang TV.')
@@ -78,6 +87,16 @@ class TvApi(http.Controller):
                 save_session=False)
     def status(self, versi_app=None, **_lain):
         return jalankan(lambda api, ip: api.status(token(), ip, versi_app))
+
+    @http.route('/stayloka/api/tv/konfigurasi', type='http', auth='public', methods=['GET'], csrf=False,
+                save_session=False)
+    def konfigurasi(self, versi=None, **_lain):
+        return jalankan(lambda api, ip: api.konfigurasi(token(), versi))
+
+    @http.route('/stayloka/api/tv/media/<string:sha1>', type='http', auth='public', methods=['GET'],
+                csrf=False, save_session=False)
+    def media(self, sha1):
+        return jalankan(lambda api, ip: api.media(token(), sha1), berkas=True)
 
     @http.route('/stayloka/api/tv/detak', type='http', auth='public', methods=['POST'], csrf=False,
                 save_session=False)
