@@ -25,6 +25,7 @@ const WARNA = {
     serius: "#f18a59",
     bahaya: "#dc3c3d",
     netral: "#9a9fb0",
+    berhenti: "#4A5272", // abu tua: dibedakan dari draf (netral) yang abu muda
 };
 const TINTA = { utama: "#191919", kedua: "#666666", grid: "#e7e7e7", sumbu: "#c2c2c2", permukaan: "#ffffff" };
 const HURUF = 'system-ui, -apple-system, "Segoe UI", sans-serif';
@@ -88,6 +89,9 @@ export function formatNilai(nilai, satuan, padat = false) {
 
 /** Menyusun opsi ECharts dari data netral server (models/dasbor.py, _grafik). */
 export function opsiGrafik(g) {
+    if (g.jenis === "donat") {
+        return opsiDonat(g);
+    }
     const mendatar = g.jenis === "batang";
     const legenda = g.seri.length >= 2;
     const sumbuKategori = {
@@ -177,6 +181,42 @@ export function opsiGrafik(g) {
     };
 }
 
+/** Donat: bagian dari satu keseluruhan (maks. 5 irisan); warna irisan = warna status. */
+function opsiDonat(g) {
+    const seri = g.seri[0];
+    const total = seri.data.reduce((a, v) => a + (v || 0), 0);
+    // Irisan bernilai 0 tidak digambar (tetap ada di tampilan tabel).
+    const data = g.kategori
+        .map((nama, i) => ({
+            name: nama,
+            value: seri.data[i],
+            itemStyle: { color: WARNA[g.warna_item ? g.warna_item[i] : seri.warna] },
+        }))
+        .filter((d) => d.value);
+    return {
+        animationDuration: 300,
+        textStyle: { fontFamily: HURUF, color: TINTA.kedua },
+        legend: { bottom: 0, left: "center", icon: "roundRect", itemWidth: 12, itemHeight: 12,
+            textStyle: { color: TINTA.kedua } },
+        tooltip: { trigger: "item", textStyle: { color: TINTA.utama },
+            formatter: (p) => p.name + ": <b>" + formatNilai(p.value, g.satuan) + "</b> (" + angka.format(p.percent) + "%)" },
+        title: { text: angka.format(total), subtext: "total", left: "center", top: "34%",
+            textStyle: { color: TINTA.utama, fontSize: 28, fontWeight: 700, fontFamily: HURUF },
+            subtextStyle: { color: TINTA.kedua, fontSize: 12 } },
+        series: [{
+            type: "pie",
+            name: seri.nama,
+            radius: ["52%", "76%"],
+            center: ["50%", "44%"],
+            avoidLabelOverlap: true,
+            label: { show: false },
+            labelLine: { show: false },
+            itemStyle: { borderColor: TINTA.permukaan, borderWidth: 2, borderRadius: 4 },
+            data,
+        }],
+    };
+}
+
 export class StaylokaDasbor extends Component {
     static template = "stayloka.Dasbor";
     static props = ["*"];
@@ -187,7 +227,7 @@ export class StaylokaDasbor extends Component {
         this.root = useRef("root");
         this.inputTanggal = useRef("tanggal");
         this.preset = PRESET;
-        this.state = useState({ data: null, memuat: false, preset: "30", tabel: {} });
+        this.state = useState({ data: null, memuat: false, preset: "30", tabel: {}, properti: false });
         this.grafik = new Map(); // id -> { chart, data }
         this.kalender = null;
 
@@ -226,7 +266,10 @@ export class StaylokaDasbor extends Component {
         this.state.memuat = true;
         try {
             const kw = mulai ? { mulai, akhir } : {};
+            kw.properti_id = this.state.properti || false;
             this.state.data = await this.orm.call("stayloka.dasbor", "ambil_data", [], kw);
+            // Server menentukan pilihan awal: mitra = propertinya sendiri, pengelola = semua mitra.
+            this.state.properti = this.state.data.mitra.terpilih;
             if (this.kalender) {
                 this.kalender.setDate([this.state.data.periode.mulai, this.state.data.periode.akhir], false);
             }
@@ -238,6 +281,11 @@ export class StaylokaDasbor extends Component {
     muatUlang() {
         const p = this.state.data && this.state.data.periode;
         return p ? this.muat(p.mulai, p.akhir) : this.muat();
+    }
+
+    ubahMitra(ev) {
+        this.state.properti = Number(ev.target.value) || false;
+        return this.muatUlang();
     }
 
     pilihPreset(kode) {
@@ -319,6 +367,12 @@ export class StaylokaDasbor extends Component {
     /** Semua kartu angka dalam satu deret (urutan bagian dari server dipertahankan). */
     get kartuSemua() {
         return this.state.data.bagian.flatMap((b) => b.kartu);
+    }
+
+    get namaMitra() {
+        const m = this.state.data.mitra;
+        const dipilih = m.opsi.find((o) => o.id === m.terpilih);
+        return dipilih ? dipilih.nama : "Semua mitra";
     }
 
     get teksPeriode() {

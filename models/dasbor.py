@@ -28,7 +28,7 @@ BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', '
 WARNA_HAPUS = {'berhasil': 'baik', 'dicek': 'netral', 'menunggu': 'waspada', 'gagal': 'bahaya',
                'tanpa_tv': 'netral'}
 WARNA_STATUS = {'aktif': 'baik', 'tenggang': 'waspada', 'ditangguhkan': 'bahaya', 'draf': 'netral',
-                'berhenti': 'netral'}
+                'berhenti': 'berhenti'}
 
 
 def sejak(nilai, sekarang):
@@ -64,8 +64,10 @@ class Dasbor(models.AbstractModel):
         return aksi
 
     @api.model
-    def _aksi_status_kamar(self, filter_bawaan=None):
+    def _aksi_status_kamar(self, filter_bawaan=None, properti=None):
         aksi = self.env['ir.actions.act_window']._for_xml_id('stayloka.action_stayloka_status_kamar')
+        if properti:
+            aksi['domain'] = [('properti_id', '=', properti.id)]
         if filter_bawaan:
             aksi['context'] = {'search_default_%s' % filter_bawaan: 1}
         return aksi
@@ -114,21 +116,37 @@ class Dasbor(models.AbstractModel):
         return pytz.utc.localize(nilai).astimezone(tz).date()
 
     @api.model
-    def ambil_data(self, mulai=None, akhir=None):
+    def ambil_data(self, mulai=None, akhir=None, properti_id=None):
+        """Data dasbor. `properti_id` (filter mitra): pengelola kosong = semua mitra; mitra selalu
+        propertinya sendiri (id lain ditolak)."""
         user = self.env.user
         if self.env.su:
             raise AccessError('Dasbor dibuka lewat akun pengguna.')
+        Properti = self.env['stayloka.properti']
         if user.has_group('stayloka.group_pengelola'):
             peran = 'pengelola'
+            terpilih = Properti.browse(properti_id).exists() if properti_id else Properti
+            if properti_id and not terpilih:
+                raise UserError('Mitra tidak ditemukan.')
+            opsi = Properti.search([], order='name')
         elif user.stayloka_properti_id and (user.has_group('stayloka.group_admin_properti')
                                             or user.has_group('stayloka.group_staf')):
             peran = 'mitra'
+            terpilih = user.stayloka_properti_id
+            if properti_id and properti_id != terpilih.id:
+                raise AccessError('Anda hanya bisa melihat dasbor mitra sendiri.')
+            opsi = terpilih
         else:
             raise AccessError('Dasbor hanya untuk pengguna Stayloka.')
         periode = self._periode(mulai, akhir)
-        data = self._data_pengelola(periode) if peran == 'pengelola' else self._data_mitra(periode)
+        if terpilih:
+            data = self._data_mitra(periode, terpilih, pengelola=peran == 'pengelola')
+        else:
+            data = self._data_pengelola(periode)
         data['periode'] = {'mulai': fields.Date.to_string(periode['mulai']),
                            'akhir': fields.Date.to_string(periode['akhir'])}
+        data['mitra'] = {'opsi': [{'id': p.id, 'nama': p.name} for p in opsi], 'terpilih': terpilih.id or False,
+                         'terkunci': peran == 'mitra'}
         return data
 
     # ── TV dan front desk (dipakai kedua dasbor) ──────────────────────────
@@ -188,10 +206,10 @@ class Dasbor(models.AbstractModel):
 
     # ── Owner dan staf ────────────────────────────────────────────────────
     @api.model
-    def _data_mitra(self, periode):
+    def _data_mitra(self, periode, properti, pengelola=False):
+        """Dasbor satu mitra, untuk owner/staf mitra itu atau pengelola yang memilihnya di filter."""
         user = self.env.user
-        properti = user.stayloka_properti_id
-        owner = user.has_group('stayloka.group_admin_properti')
+        owner = pengelola or user.has_group('stayloka.group_admin_properti')
         dom = [('properti_id', '=', properti.id)]
         Kamar = self.env['stayloka.kamar']
         kamar = Kamar.search_count(dom)
@@ -199,12 +217,12 @@ class Dasbor(models.AbstractModel):
         dicek = Kamar.search_count(dom + [('perlu_dicek', '=', True)])
         bagian = [
             {'judul': 'Front Desk', 'kartu': [
-                self._kartu('Kamar Terisi', terisi, 'biasa', self._aksi_status_kamar('f_terisi'),
+                self._kartu('Kamar Terisi', terisi, 'biasa', self._aksi_status_kamar('f_terisi', properti),
                             keterangan='dari %d kamar' % kamar, ikon='fa-bed'),
                 self._kartu('Kamar Kosong', kamar - terisi, 'baik' if kamar - terisi else 'biasa',
-                            self._aksi_status_kamar('f_kosong'), ikon='fa-key'),
+                            self._aksi_status_kamar('f_kosong', properti), ikon='fa-key'),
                 self._kartu('Perlu Dicek', dicek, 'bahaya' if dicek else 'baik',
-                            self._aksi_status_kamar('f_perlu_dicek'),
+                            self._aksi_status_kamar('f_perlu_dicek', properti),
                             keterangan='data tamu belum pasti terhapus dari TV' if dicek else None,
                             ikon='fa-search'),
             ]},
@@ -225,7 +243,7 @@ class Dasbor(models.AbstractModel):
         ]
         return {
             'judul': properti.name,
-            'subjudul': 'Owner' if owner else 'Front Desk',
+            'subjudul': 'Pengelola' if pengelola else ('Owner' if owner else 'Front Desk'),
             'bagian': bagian,
             'grafik': grafik,
             'daftar': [self._daftar_tv_offline(dom, False)],
@@ -322,7 +340,7 @@ class Dasbor(models.AbstractModel):
                            'data': self._per_hari('stayloka.inap', [], 'waktu_checkin', periode)}],
                          subjudul='pemakaian front desk oleh mitra'),
             self._grafik_pendapatan(periode),
-            self._grafik('status', 'Properti per status', 'batang', [label[s] for s in urutan],
+            self._grafik('status', 'Properti per status', 'donat', [label[s] for s in urutan],
                          [{'nama': 'Properti', 'warna': 'seri1', 'data': [jumlah.get(s, 0) for s in urutan]}],
                          warna_item=[WARNA_STATUS[s] for s in urutan], subjudul='keadaan saat ini',
                          kosong='Belum ada properti.'),

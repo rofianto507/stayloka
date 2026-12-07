@@ -48,6 +48,23 @@ $dasbor-hijau: #2E7D5B;
         background-color: $dasbor-malam;
         border-color: $dasbor-malam;
     }
+    .stayloka-mitra {
+        position: relative;
+
+        .fa-building-o {
+            position: absolute;
+            left: 0.6rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: $dasbor-batu;
+            pointer-events: none;
+            z-index: 1;
+        }
+        select {
+            width: 14rem;
+            padding-left: 1.9rem;
+        }
+    }
     .stayloka-tanggal {
         position: relative;
 

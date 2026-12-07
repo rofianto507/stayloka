@@ -14,6 +14,16 @@
                                 <strong class="stayloka-kepala-nama" t-esc="state.data.judul"/>
                             </div>
                             <div class="d-flex flex-wrap align-items-center gap-2">
+                                <div class="stayloka-mitra">
+                                    <i class="fa fa-building-o" aria-hidden="true"/>
+                                    <select class="form-select form-select-sm" aria-label="Mitra"
+                                            t-att-disabled="state.memuat or state.data.mitra.terkunci"
+                                            t-on-change="ubahMitra">
+                                        <option t-if="!state.data.mitra.terkunci" value="" t-att-selected="!state.data.mitra.terpilih">Semua mitra</option>
+                                        <option t-foreach="state.data.mitra.opsi" t-as="m" t-key="m.id" t-att-value="m.id"
+                                                t-att-selected="m.id === state.data.mitra.terpilih" t-esc="m.nama"/>
+                                    </select>
+                                </div>
                                 <div class="btn-group stayloka-preset" role="group" aria-label="Rentang cepat">
                                     <button t-foreach="preset" t-as="p" t-key="p.kode" type="button"
                                             t-att-class="'btn btn-sm ' + (state.preset === p.kode ? 'btn-primary' : 'btn-outline-secondary')"
@@ -33,6 +43,8 @@
                         </div>
                         <div class="stayloka-filter-aktif">
                             <i class="fa fa-info-circle" aria-hidden="true"/> Filter aktif:
+                            <i class="fa fa-building-o ms-1" aria-hidden="true"/>
+                            <span t-esc="namaMitra"/>
                             <i class="fa fa-calendar ms-1" aria-hidden="true"/>
                             <span t-esc="teksPeriode"/>
                         </div>

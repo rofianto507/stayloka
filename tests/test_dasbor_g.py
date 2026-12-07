@@ -166,6 +166,32 @@ class TestDasbor(TransactionCase):
         self.assertTrue(tv['tumpuk'])
         self.assertLessEqual(len(tv['kategori']), 10)
 
+    def test_filter_mitra(self):
+        Dasbor = self.env['stayloka.dasbor']
+        # Pengelola: bawaan semua mitra, bisa memilih satu mitra
+        semua = Dasbor.with_user(self.pengelola).ambil_data()
+        self.assertFalse(semua['mitra']['terpilih'])
+        self.assertFalse(semua['mitra']['terkunci'])
+        self.assertTrue({self.hotel_a.id, self.hotel_b.id} <= {o['id'] for o in semua['mitra']['opsi']})
+        satu = Dasbor.with_user(self.pengelola).ambil_data(properti_id=self.hotel_b.id)
+        self.assertEqual(satu['mitra']['terpilih'], self.hotel_b.id)
+        self.assertEqual(satu['judul'], 'Hotel G B')
+        self.assertEqual(satu['subjudul'], 'Pengelola')
+        kartu = self._kartu(satu)
+        self.assertEqual((kartu['Kamar Terisi']['nilai'], kartu['TV Offline']['nilai']), (2, 2))
+        self.assertIn('Status Langganan', kartu, 'pengelola melihat langganan mitra')
+        self.assertLessEqual(sum(len(b['kartu']) for b in satu['bagian']), KARTU_MAKS)
+        self._cek_aksi_bisa_dibuka(self.pengelola, satu)
+        with self.assertRaises(UserError):
+            Dasbor.with_user(self.pengelola).ambil_data(properti_id=0 or 999999999)
+        # Mitra: terkunci ke propertinya sendiri; id mitra lain ditolak
+        milik = Dasbor.with_user(self.owner_a).ambil_data()
+        self.assertEqual(milik['mitra'], {'opsi': [{'id': self.hotel_a.id, 'nama': 'Hotel G A'}],
+                                          'terpilih': self.hotel_a.id, 'terkunci': True})
+        Dasbor.with_user(self.staf_a).ambil_data(properti_id=self.hotel_a.id)
+        with self.assertRaises(AccessError):
+            Dasbor.with_user(self.staf_a).ambil_data(properti_id=self.hotel_b.id)
+
     def test_kartu_maksimal(self):
         """Kartu KPI paling banyak KARTU_MAKS supaya rapi di layar lebar maupun ponsel."""
         for user in (self.owner_a, self.staf_a, self.pengelola):
