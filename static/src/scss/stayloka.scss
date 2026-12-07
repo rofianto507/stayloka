@@ -62,7 +62,8 @@ $stayloka-batu: #4A5272;    // teks sekunder
 
 // ── Kartu kanban: bersama Status Kamar dan Konten ──────────────────────
 .stayloka-status-kamar,
-.stayloka-konten {
+.stayloka-konten,
+.stayloka-kanal {
     .stayloka-kartu-properti {
         display: flex;
         align-items: center;
@@ -96,7 +97,8 @@ $stayloka-batu: #4A5272;    // teks sekunder
         color: #fff;
     }
     .stayloka-pil-kosong,
-    .stayloka-pil-terjadwal {
+    .stayloka-pil-terjadwal,
+    .stayloka-pil-nomor {
         background-color: #fff;
         border-color: #c9cddb;
         color: $stayloka-batu;
@@ -105,6 +107,58 @@ $stayloka-batu: #4A5272;    // teks sekunder
         background-color: #fff;
         border-color: $stayloka-bata;
         color: $stayloka-bata;
+    }
+}
+
+// ── Kanal TV ───────────────────────────────────────────────────────────
+.stayloka-kanal {
+    .stayloka-kanal-logo {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: center;
+        width: 3rem;
+        height: 3rem;
+        overflow: hidden;
+        border-radius: 0.5rem;
+        background-color: $stayloka-kabut;
+        color: #b8bccb;
+        font-size: 1.3rem;
+
+        .stayloka-kanal-gambar {
+            width: 3rem;
+            height: 3rem;
+            object-fit: contain;
+        }
+    }
+    .stayloka-kanal-nama {
+        min-width: 0;
+        color: $stayloka-malam;
+        font-size: 1.05rem;
+        font-weight: 700;
+    }
+    .stayloka-pil-nomor {
+        white-space: nowrap;
+    }
+    .stayloka-kanal-sumber {
+        margin-top: 0.6rem;
+        color: $stayloka-batu;
+        font-size: 0.8rem;
+
+        .fa {
+            width: 1rem;
+            margin-right: 0.25rem;
+        }
+    }
+    // Alamat panjang dipotong; lengkapnya ada di formulir
+    .stayloka-kanal-nilai {
+        overflow: hidden;
+        color: $stayloka-batu;
+        font-family: monospace;
+        font-size: 0.75rem;
+        opacity: 0.8;
+        white-space: nowrap;
+        text-overflow: ellipsis;
     }
 }
 

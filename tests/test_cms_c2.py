@@ -47,6 +47,14 @@ class TestCmsC2(TransactionCase):
             arch = self.env['stayloka.konten'].with_user(user).get_views([(kanban, 'kanban')])['views']['kanban']['arch']
             self.assertEqual('name="properti_id"' in arch, ada_properti, user.login)
 
+    def test_tampilan_kanal(self):
+        aksi = self.env.ref('stayloka.action_stayloka_kanal')
+        self.assertEqual(aksi.view_mode, 'kanban,list,form')
+        kanban = self.env.ref('stayloka.view_stayloka_kanal_kanban').id
+        for user, ada_properti in ((self.pengelola, True), (self.owner_a, False)):
+            arch = self.env['stayloka.kanal'].with_user(user).get_views([(kanban, 'kanban')])['views']['kanban']['arch']
+            self.assertEqual('name="properti_id"' in arch, ada_properti, user.login)
+
     def _isi_hotel_a(self):
         Kanal = self.env['stayloka.kanal'].with_user(self.owner_a)
         kanal = Kanal.create([
