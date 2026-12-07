@@ -385,6 +385,18 @@ export class StaylokaDasbor extends Component {
         return tg + " " + LOKAL_ID.months.shorthand[bl - 1] + " " + th;
     }
 
+    /** Angka dan sisa waktu rata kanan, nama ditebalkan. */
+    kelasSel(jenis) {
+        return { angka: "text-end", sisa: "text-end text-nowrap", nama: "stayloka-daftar-nama", teks: "text-nowrap", status: "text-nowrap" }[jenis];
+    }
+
+    teksSisa(hari) {
+        if (hari < 0) {
+            return `Lewat ${-hari} hari`;
+        }
+        return hari ? `${hari} hari lagi` : "Hari ini";
+    }
+
     /** Lebar kolom grafik berselang-seling 7/5 dan 5/7; grafik ganjil terakhir selebar penuh. */
     kelasGrafik(indeks) {
         const jumlah = this.state.data.grafik.length;

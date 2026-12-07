@@ -124,25 +124,39 @@
                         </div>
                     </div>
 
-                    <!-- Tabel tindak lanjut -->
-                    <div class="row g-3 mt-1">
+                    <!-- Tabel tindak lanjut: kartu seragam dengan grafik -->
+                    <div class="row g-3 mt-0">
                         <div class="col-12 col-xl-6" t-foreach="state.data.daftar" t-as="daftar" t-key="daftar_index">
-                            <h5 class="stayloka-dasbor-bagian mt-3 mb-2" t-esc="daftar.judul"/>
-                            <div class="card">
-                                <div t-if="!daftar.baris.length" class="card-body text-muted" t-esc="daftar.kosong"/>
-                                <table t-else="" class="table table-hover mb-0">
-                                    <thead>
-                                        <tr>
-                                            <th t-foreach="daftar.kolom" t-as="kolom" t-key="kolom_index" t-esc="kolom"/>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr t-foreach="daftar.baris" t-as="baris" t-key="baris_index"
-                                            class="stayloka-bisa-klik" t-on-click="() => this.buka(baris.aksi)">
-                                            <td t-foreach="baris.sel" t-as="sel" t-key="sel_index" t-esc="sel"/>
-                                        </tr>
-                                    </tbody>
-                                </table>
+                            <div class="card h-100 stayloka-grafik stayloka-daftar">
+                                <div class="card-body">
+                                    <div class="stayloka-grafik-judul mb-2" t-esc="daftar.judul"/>
+                                    <div t-if="!daftar.baris.length" class="stayloka-daftar-kosong text-muted" t-esc="daftar.kosong"/>
+                                    <div t-else="" class="table-responsive">
+                                        <table class="table mb-0">
+                                            <thead>
+                                                <tr>
+                                                    <th t-foreach="daftar.kolom" t-as="kolom" t-key="kolom_index"
+                                                        t-att-class="kelasSel(daftar.jenis[kolom_index])" t-esc="kolom"/>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr t-foreach="daftar.baris" t-as="baris" t-key="baris_index"
+                                                    class="stayloka-bisa-klik" t-on-click="() => this.buka(baris.aksi)">
+                                                    <td t-foreach="baris.sel" t-as="sel" t-key="sel_index"
+                                                        t-att-class="kelasSel(daftar.jenis[sel_index])">
+                                                        <span t-if="daftar.jenis[sel_index] === 'status'" class="stayloka-status">
+                                                            <span t-attf-class="stayloka-titik stayloka-titik-{{ baris.nada }}"/>
+                                                            <t t-esc="sel"/>
+                                                        </span>
+                                                        <span t-elif="daftar.jenis[sel_index] === 'sisa'"
+                                                              t-att-class="sel lt 0 ? 'stayloka-lewat' : ''" t-esc="teksSisa(sel)"/>
+                                                        <t t-else="" t-esc="sel"/>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>

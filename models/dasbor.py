@@ -15,7 +15,6 @@ import pytz
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
-from odoo.tools import format_date
 
 JATUH_TEMPO_HARI = 30
 GAGAL_SEJAK = timedelta(days=7)
@@ -31,6 +30,10 @@ WARNA_STATUS = {'aktif': 'baik', 'tenggang': 'waspada', 'ditangguhkan': 'bahaya'
 
 def label_tanggal(hari):
     return '%d %s' % (hari.day, BULAN[hari.month - 1])
+
+
+def label_tanggal_lengkap(hari):
+    return '%s %d' % (label_tanggal(hari), hari.year) if hari else ''
 
 
 class Dasbor(models.AbstractModel):
@@ -254,7 +257,7 @@ class Dasbor(models.AbstractModel):
                 'berhenti': 'fa-stop-circle'}
         akhir = properti.tanggal_berakhir
         kartu = [self._kartu('Status Langganan', status, nada.get(properti.status, 'biasa'), buka,
-                             keterangan='berakhir %d %s %d' % (akhir.day, BULAN[akhir.month - 1], akhir.year)
+                             keterangan='berakhir %s' % label_tanggal_lengkap(akhir)
                              if akhir else None, ikon=ikon.get(properti.status, 'fa-pencil'), sorot=True)]
         if properti.status in ('aktif', 'tenggang'):
             kartu.append(self._kartu(
@@ -351,10 +354,12 @@ class Dasbor(models.AbstractModel):
         label = dict(properti._fields['status']._description_selection(self.env))
         return {
             'judul': 'Perlu ditagih',
-            'kolom': ['Properti', 'Status', 'Berakhir', 'Sisa hari'],
+            'kolom': ['Properti', 'Status', 'Berakhir', 'Sisa waktu'],
+            'jenis': ['nama', 'status', 'teks', 'sisa'],
             'kosong': 'Tidak ada langganan yang berakhir dalam %d hari.' % JATUH_TEMPO_HARI,
             'baris': [{
-                'sel': [p.name, label[p.status], format_date(self.env, p.tanggal_berakhir), p.sisa_hari],
+                'sel': [p.name, label[p.status], label_tanggal_lengkap(p.tanggal_berakhir), p.sisa_hari],
+                'nada': WARNA_STATUS[p.status],
                 'aksi': self._aksi('Properti', 'stayloka.properti', res_id=p.id),
             } for p in properti],
         }
@@ -367,6 +372,7 @@ class Dasbor(models.AbstractModel):
         return {
             'judul': 'Properti dengan TV offline',
             'kolom': ['Properti', 'TV offline'],
+            'jenis': ['nama', 'angka'],
             'kosong': 'Semua TV online.',
             'baris': [{
                 'sel': [properti.name, jumlah],
