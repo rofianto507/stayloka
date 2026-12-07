@@ -158,7 +158,6 @@ class Tv(models.Model):
         # indeks unik "satu TV terpasang per kamar" karena urutan flush
         self.flush_recordset()
 
-    @api.model
     def action_pasang_baru(self):
         """Tombol Pasang TV di daftar TV. Wewenang diperiksa lagi saat wizard dijalankan."""
         return {

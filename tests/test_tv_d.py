@@ -4,6 +4,7 @@ from datetime import date, timedelta
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
+from odoo.service.model import call_kw
 from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
 
 from odoo.addons.stayloka.models.api import BATAS_DAFTAR_IP, TerlaluSering, TokenTidakSah
@@ -53,6 +54,13 @@ class TestTv(TransactionCase):
         return self.env['stayloka.tv']._dari_token(token)
 
     # ── Alur utama ────────────────────────────────────────────────────────
+    def test_tombol_pasang_di_daftar(self):
+        """Tombol di kepala daftar mengirim id baris terpilih, boleh kosong: panggil seperti klien web."""
+        tv = self.env['stayloka.tv'].with_user(self.owner_a)
+        for ids in ([], [1, 2]):
+            aksi = call_kw(tv, 'action_pasang_baru', [ids], {})
+            self.assertEqual(aksi['res_model'], 'stayloka.pasang.tv')
+
     def test_daftar_lalu_pasang(self):
         hasil = self._daftar()
         self.assertEqual(len(hasil['kode_pasangan']), KODE_PANJANG)
