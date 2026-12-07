@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Data demo: 3 paket, 7 properti (semua status), kamar, akun, kanal, konten, TV, dan tamu.
+         Idempoten (aman diulang). Lihat models/demo.py. -->
+    <function model="stayloka.demo" name="muat"/>
+</odoo>

@@ -14,6 +14,7 @@ from . import inap
 from . import pasang_tv
 from . import api
 from . import dasbor
+from . import demo
 from . import buat_akun
 from . import res_users
 from . import res_groups
