@@ -100,6 +100,8 @@ class Properti(models.Model):
     versi_terbit = fields.Integer('Versi Terbit', compute='_compute_terbit')
     perlu_terbit = fields.Boolean('Ada Perubahan Belum Terbit', compute='_compute_terbit')
     jumlah_akun = fields.Integer('Jumlah Akun', compute='_compute_jumlah_akun')
+    tv_ids = fields.One2many('stayloka.tv', 'properti_id', string='TV')
+    jumlah_tv = fields.Integer('TV Terpasang', compute='_compute_jumlah_tv')
     active = fields.Boolean('Aktif', default=True, tracking=True)
 
     _kode_unik = models.Constraint('unique(kode)', 'Kode properti sudah dipakai.')
@@ -136,6 +138,17 @@ class Properti(models.Model):
         # sudo: dihitung juga untuk peran yang tidak membaca kamar
         for rec in self:
             rec.jumlah_kamar = len(rec.sudo().kamar_ids)
+
+    @api.depends('tv_ids.status_pasang')
+    def _compute_jumlah_tv(self):
+        for rec in self:
+            rec.jumlah_tv = rec._hitung_tv_terpasang() if rec.id else 0
+
+    def _hitung_tv_terpasang(self):
+        # Query langsung (sudo): dipakai untuk cek kuota, jadi tidak boleh bergantung cache atau hak baca
+        self.ensure_one()
+        return self.env['stayloka.tv'].sudo().search_count(
+            [('properti_id', '=', self.id), ('status_pasang', '=', 'terpasang')])
 
     @api.onchange('paket_id', 'tanggal_mulai')
     def _onchange_paket(self):
@@ -374,14 +387,23 @@ class Properti(models.Model):
                        for k in cari('stayloka.konten', ('kategori_id.active', '=', True))],
         }
 
-    def action_terbitkan(self):
+    def _cek_pemilik_atau_pengelola(self, pesan):
+        """Owner properti ini (bukan properti lain) atau Pengelola Stayloka; selain itu AccessError."""
         self.ensure_one()
         user = self.env.user
         if self.env.su:
-            raise AccessError('Terbit dilakukan lewat akun pengguna, bukan sudo.')
+            raise AccessError('Tindakan ini dilakukan lewat akun pengguna, bukan sudo.')
         pemilik = user.has_group('stayloka.group_admin_properti') and user.stayloka_properti_id == self
         if not (pemilik or user.has_group('stayloka.group_pengelola')):
-            raise AccessError('Anda tidak berwenang menerbitkan konfigurasi properti ini.')
+            raise AccessError(pesan)
+
+    def _cek_kelola_tv(self):
+        self._cek_pemilik_atau_pengelola('Anda tidak berwenang memasang atau melepas TV properti ini.')
+
+    def action_terbitkan(self):
+        self.ensure_one()
+        user = self.env.user
+        self._cek_pemilik_atau_pengelola('Anda tidak berwenang menerbitkan konfigurasi properti ini.')
         properti = self.sudo()
         if properti.status not in STATUS_BOLEH_TERBIT:
             raise UserError(PESAN_TIDAK_TERBIT[properti.status])
@@ -427,6 +449,30 @@ class Properti(models.Model):
             'view_mode': 'list,form',
             'domain': [('properti_id', '=', self.id)],
             'context': {'default_properti_id': self.id},
+        }
+
+    # ── TV ────────────────────────────────────────────────────────────────
+    def action_pasang_tv(self):
+        self.ensure_one()
+        self._cek_kelola_tv()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Pasang TV',
+            'res_model': 'stayloka.pasang.tv',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {'default_properti_id': self.id},
+        }
+
+    def action_buka_tv(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'TV %s' % self.name,
+            'res_model': 'stayloka.tv',
+            'view_mode': 'list,form',
+            'domain': [('properti_id', '=', self.id)],
+            'context': {'search_default_f_terpasang': 1},
         }
 
     def action_buka_branding(self):

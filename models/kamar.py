@@ -1,6 +1,6 @@
 """Tipe kamar dan kamar per properti. Dikelola owner; staf front desk membaca (persiapan check-in tahap E)."""
 from odoo import api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 
 class KamarTipe(models.Model):
@@ -36,8 +36,20 @@ class Kamar(models.Model):
                               domain="[('properti_id', '=', properti_id)]")
     keterangan = fields.Char('Keterangan')
     active = fields.Boolean('Aktif', default=True)
+    tv_ids = fields.One2many('stayloka.tv', 'kamar_id', string='Riwayat TV')
+    tv_id = fields.Many2one('stayloka.tv', string='TV', compute='_compute_tv')
+    status_tv = fields.Selection([('tanpa', 'Belum Ada TV'), ('online', 'Online'), ('offline', 'Offline')],
+                                 string='Status TV', compute='_compute_tv')
 
     _nomor_unik = models.Constraint('unique(properti_id, nomor)', 'Nomor kamar sudah dipakai di properti ini.')
+
+    @api.depends('tv_ids.status_pasang', 'tv_ids.terakhir_terlihat')
+    def _compute_tv(self):
+        # sudo: dibaca semua peran yang bisa membaca kamar; TV-nya pasti di properti yang sama
+        for rec in self:
+            tv = rec.sudo().tv_ids.filtered(lambda t: t.status_pasang == 'terpasang')[:1]
+            rec.tv_id = tv
+            rec.status_tv = ('online' if tv.online else 'offline') if tv else 'tanpa'
 
     @api.constrains('tipe_id', 'properti_id')
     def _check_tipe_properti(self):
@@ -57,4 +69,9 @@ class Kamar(models.Model):
         return super().create([self._rapikan(dict(vals)) for vals in vals_list])
 
     def write(self, vals):
+        if vals.get('active') is False or 'properti_id' in vals:
+            ber_tv = self.filtered('tv_id')
+            if ber_tv:
+                raise UserError('Kamar %s masih punya TV terpasang. Lepas TV-nya dulu.'
+                                % ', '.join(ber_tv.mapped('nomor')))
         return super().write(self._rapikan(dict(vals)))

@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_stayloka_tv_list" model="ir.ui.view">
+        <field name="name">stayloka.tv.list</field>
+        <field name="model">stayloka.tv</field>
+        <field name="arch" type="xml">
+            <list class="o_stayloka" create="0" delete="0" decoration-muted="status_pasang == 'dilepas'">
+                <header>
+                    <button name="action_pasang_baru" type="object" string="Pasang TV" class="btn-primary"
+                            display="always" groups="stayloka.group_admin_properti,stayloka.group_pengelola"/>
+                </header>
+                <field name="properti_id" groups="stayloka.group_pengelola"/>
+                <field name="kamar_id"/>
+                <field name="status_pasang" widget="badge" decoration-success="status_pasang == 'terpasang'"
+                       decoration-info="status_pasang == 'menunggu'"/>
+                <field name="online" widget="boolean_toggle" readonly="1"
+                       invisible="status_pasang != 'terpasang'"/>
+                <field name="terakhir_terlihat"/>
+                <field name="kode_pasangan" groups="stayloka.group_pengelola" optional="hide"/>
+                <field name="model_perangkat" optional="show"/>
+                <field name="versi_app" optional="show"/>
+                <field name="ip_terakhir" optional="hide"/>
+                <field name="dipasang_pada" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stayloka_tv_form" model="ir.ui.view">
+        <field name="name">stayloka.tv.form</field>
+        <field name="model">stayloka.tv</field>
+        <field name="arch" type="xml">
+            <form class="o_stayloka" create="0" delete="0" edit="0">
+                <header>
+                    <button name="action_lepas" type="object" string="Lepas TV"
+                            invisible="status_pasang != 'terpasang'"
+                            groups="stayloka.group_admin_properti,stayloka.group_pengelola"
+                            confirm="TV ini berhenti menayangkan konten hotel dan harus dipasang ulang dengan kode baru. Lanjutkan?"/>
+                    <field name="status_pasang" widget="statusbar" statusbar_visible="menunggu,terpasang"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="display_name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Pemasangan">
+                            <field name="properti_id"/>
+                            <field name="kamar_id"/>
+                            <field name="kode_pasangan" invisible="status_pasang != 'menunggu'"/>
+                            <field name="kode_berlaku" invisible="status_pasang != 'menunggu'"/>
+                            <field name="dipasang_pada" invisible="not dipasang_pada"/>
+                            <field name="dipasang_oleh" invisible="not dipasang_oleh"/>
+                            <field name="dilepas_pada" invisible="not dilepas_pada"/>
+                            <field name="dilepas_oleh" invisible="not dilepas_oleh"/>
+                        </group>
+                        <group string="Perangkat">
+                            <field name="online" readonly="1"/>
+                            <field name="terakhir_terlihat"/>
+                            <field name="model_perangkat"/>
+                            <field name="versi_app"/>
+                            <field name="device_id" groups="stayloka.group_pengelola"/>
+                            <field name="ip_terakhir" groups="stayloka.group_pengelola"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_stayloka_tv_search" model="ir.ui.view">
+        <field name="name">stayloka.tv.search</field>
+        <field name="model">stayloka.tv</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="kamar_id"/>
+                <field name="properti_id" groups="stayloka.group_pengelola"/>
+                <field name="kode_pasangan" groups="stayloka.group_pengelola"/>
+                <filter name="f_terpasang" string="Terpasang" domain="[('status_pasang', '=', 'terpasang')]"/>
+                <filter name="f_menunggu" string="Menunggu Dipasang" domain="[('status_pasang', '=', 'menunggu')]"
+                        groups="stayloka.group_pengelola"/>
+                <filter name="f_dilepas" string="Dilepas" domain="[('status_pasang', '=', 'dilepas')]"/>
+                <separator/>
+                <filter name="f_online" string="Online" domain="[('online', '=', True)]"/>
+                <filter name="f_offline" string="Offline" domain="[('online', '=', False)]"/>
+                <group>
+                    <filter name="g_properti" string="Properti" context="{'group_by': 'properti_id'}"
+                            groups="stayloka.group_pengelola"/>
+                    <filter name="g_status" string="Status" context="{'group_by': 'status_pasang'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_stayloka_tv" model="ir.actions.act_window">
+        <field name="name">TV</field>
+        <field name="res_model">stayloka.tv</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_f_terpasang': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Belum ada TV terpasang</p>
+            <p>Buka aplikasi Stayloka di TV kamar. TV akan menampilkan kode 6 karakter; tekan
+                <strong>Pasang TV</strong>, masukkan kode itu, lalu pilih kamarnya.</p>
+        </field>
+    </record>
+
+    <!-- ─── wizard pasang TV ─── -->
+    <record id="view_stayloka_pasang_tv_form" model="ir.ui.view">
+        <field name="name">stayloka.pasang.tv.form</field>
+        <field name="model">stayloka.pasang.tv</field>
+        <field name="arch" type="xml">
+            <form class="o_stayloka">
+                <group>
+                    <field name="pemanggil_pengelola" invisible="1"/>
+                    <field name="properti_id" readonly="not pemanggil_pengelola" options="{'no_create': True}"/>
+                    <field name="kuota_info"/>
+                    <field name="kode" required="1" placeholder="K7M2QX"/>
+                    <field name="kamar_id" required="1" options="{'no_create': True}"/>
+                    <field name="tv_lama_id" invisible="not tv_lama_id"/>
+                    <field name="ganti" invisible="not tv_lama_id"/>
+                </group>
+                <footer>
+                    <button name="action_pasang" type="object" string="Pasang" class="btn-primary"/>
+                    <button string="Batal" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -8,6 +8,9 @@ from . import kamar
 from . import kanal
 from . import konten
 from . import publikasi
+from . import tv
+from . import pasang_tv
+from . import api
 from . import buat_akun
 from . import res_users
 from . import res_groups

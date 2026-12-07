@@ -28,6 +28,9 @@
                     <button name="action_terbitkan" type="object" string="Terbitkan ke TV" class="btn-primary"
                             invisible="status not in ('aktif', 'tenggang')"
                             groups="stayloka.group_admin_properti,stayloka.group_pengelola"/>
+                    <button name="action_pasang_tv" type="object" string="Pasang TV"
+                            invisible="status not in ('aktif', 'tenggang')"
+                            groups="stayloka.group_admin_properti,stayloka.group_pengelola"/>
                     <button name="action_aktifkan" type="object" string="Aktifkan" class="btn-primary"
                             invisible="status != 'draf'" groups="stayloka.group_pengelola"/>
                     <button name="action_perpanjang" type="object" string="Perpanjang" class="btn-primary"
@@ -56,6 +59,9 @@
                         <button name="action_buka_kamar" type="object" class="oe_stat_button" icon="fa-bed">
                             <field name="jumlah_kamar" widget="statinfo" string="Kamar"/>
                         </button>
+                        <button name="action_buka_tv" type="object" class="oe_stat_button" icon="fa-television">
+                            <field name="jumlah_tv" widget="statinfo" string="TV Terpasang"/>
+                        </button>
                     </div>
                     <widget name="web_ribbon" title="Diarsipkan" bg_color="text-bg-danger" invisible="active"/>
                     <div class="oe_title">
@@ -77,6 +83,7 @@
                                  supaya selalu sama dengan riwayat langganan -->
                             <field name="paket_id" options="{'no_create': True}" readonly="status != 'draf'"/>
                             <field name="kuota_tv"/>
+                            <field name="jumlah_tv" invisible="status == 'draf'"/>
                             <field name="tanggal_mulai" readonly="status != 'draf'"/>
                             <field name="tanggal_berakhir" readonly="status != 'draf'"/>
                             <field name="sisa_hari" invisible="not tanggal_berakhir or status == 'berhenti'"/>

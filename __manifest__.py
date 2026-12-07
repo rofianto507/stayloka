@@ -13,6 +13,7 @@ Tahap A: paket, properti, peran, cakupan akses per properti, dan pembuatan akun 
 Tahap B: riwayat langganan, perpanjangan, masa tenggang, penangguhan otomatis, dan pengingat jatuh tempo.
 Tahap C1: branding properti, tipe kamar, kamar, dan owner mengelola akun staf.
 Tahap C2: kanal TV, konten info, dan terbit ke TV (snapshot berversi).
+Tahap D: perangkat TV, pemasangan lewat kode di layar TV, kuota TV, dan status online.
 """,
     'category': 'Services',
     'author': 'Cv Sel Studio',
@@ -32,6 +33,7 @@ Tahap C2: kanal TV, konten info, dan terbit ke TV (snapshot berversi).
         'views/kamar_views.xml',
         'views/kanal_views.xml',
         'views/konten_views.xml',
+        'views/tv_views.xml',
         'views/buat_akun_views.xml',
         'views/res_users_views.xml',
         'views/menu.xml',

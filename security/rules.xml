@@ -204,6 +204,47 @@
         <field name="perm_unlink" eval="False"/>
     </record>
 
+    <!-- ─── TV (D): hanya baca; diubah lewat API, wizard Pasang TV, dan tombol Lepas.
+         Staf dan owner melihat TV propertinya; TV yang belum dipasang (tanpa properti) hanya pengelola. ─── -->
+    <record id="rule_tv_staf" model="ir.rule">
+        <field name="name">stayloka tv: staf lihat propertinya</field>
+        <field name="model_id" ref="model_stayloka_tv"/>
+        <field name="groups" eval="[(4, ref('group_staf'))]"/>
+        <field name="domain_force">[('properti_id', '=', user.stayloka_properti_id.id)] if user.stayloka_properti_id else [(0, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_tv_admin_properti" model="ir.rule">
+        <field name="name">stayloka tv: owner lihat propertinya</field>
+        <field name="model_id" ref="model_stayloka_tv"/>
+        <field name="groups" eval="[(4, ref('group_admin_properti'))]"/>
+        <field name="domain_force">[('properti_id', '=', user.stayloka_properti_id.id)] if user.stayloka_properti_id else [(0, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_tv_pengelola" model="ir.rule">
+        <field name="name">stayloka tv: pengelola semua</field>
+        <field name="model_id" ref="model_stayloka_tv"/>
+        <field name="groups" eval="[(4, ref('group_pengelola'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- ─── wizard pasang TV: hanya pembuatnya sendiri ─── -->
+    <record id="rule_pasang_tv_milik_sendiri" model="ir.rule">
+        <field name="name">stayloka pasang tv: milik sendiri</field>
+        <field name="model_id" ref="model_stayloka_pasang_tv"/>
+        <field name="groups" eval="[(4, ref('group_pengelola')), (4, ref('group_admin_properti'))]"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
     <!-- ─── wizard buat akun: hanya pembuatnya sendiri ─── -->
     <record id="rule_buat_akun_milik_sendiri" model="ir.rule">
         <field name="name">stayloka buat akun: milik sendiri</field>

@@ -11,6 +11,10 @@
               action="action_stayloka_kamar"
               groups="stayloka.group_staf,stayloka.group_admin_properti,stayloka.group_pengelola"/>
 
+    <menuitem id="menu_stayloka_tv" name="TV" parent="menu_stayloka_root" sequence="22"
+              action="action_stayloka_tv"
+              groups="stayloka.group_staf,stayloka.group_admin_properti,stayloka.group_pengelola"/>
+
     <menuitem id="menu_stayloka_kanal" name="Kanal TV" parent="menu_stayloka_root" sequence="25"
               action="action_stayloka_kanal"
               groups="stayloka.group_admin_properti,stayloka.group_pengelola"/>

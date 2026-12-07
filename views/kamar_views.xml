@@ -51,6 +51,8 @@
                 <field name="lantai"/>
                 <field name="tipe_id" options="{'no_create': True}"/>
                 <field name="keterangan" optional="show"/>
+                <field name="status_tv" widget="badge" decoration-success="status_tv == 'online'"
+                       decoration-danger="status_tv == 'offline'" decoration-muted="status_tv == 'tanpa'"/>
             </list>
         </field>
     </record>
@@ -74,6 +76,8 @@
                         </group>
                         <group>
                             <field name="keterangan"/>
+                            <field name="tv_id"/>
+                            <field name="status_tv"/>
                             <field name="active" invisible="1"/>
                         </group>
                     </group>
