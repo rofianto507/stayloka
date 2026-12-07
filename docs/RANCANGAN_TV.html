@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Stayloka TV: rancangan tampilan</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* Rancangan tampilan aplikasi TV (Flutter). Semua layar dirancang 1920x1080 dan diperkecil di halaman ini.
+   Isi memakai data demo fiktif (Samudra Kirana). Warna mengikuti branding properti: --utama, --aksen. */
+:root { --utama:#0D2330; --aksen:#E8B04B; --teks:#fff; --redup:rgba(255,255,255,.72); --kartu:rgba(255,255,255,.10); --fokus:#fff; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:#eef0f6; color:#17224D; padding:32px; }
+h1 { font-size:28px; margin-bottom:6px; }
+.pengantar { color:#4A5272; max-width:980px; line-height:1.55; margin-bottom:28px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(980px,1fr)); gap:36px 28px; }
+figure { background:#fff; border-radius:14px; padding:14px 14px 18px; box-shadow:0 1px 3px rgba(23,34,77,.12); }
+figcaption { padding:12px 6px 0; line-height:1.5; }
+figcaption b { font-size:18px; display:block; margin-bottom:4px; }
+figcaption span { color:#4A5272; font-size:14.5px; }
+.bingkai { width:952px; height:536px; overflow:hidden; border-radius:8px; position:relative; background:#000; }
+.layar { width:1920px; height:1080px; transform:scale(.4958); transform-origin:0 0; position:relative; color:var(--teks); overflow:hidden;
+  background: radial-gradient(1200px 700px at 78% 18%, rgba(232,176,75,.30), transparent 60%), linear-gradient(160deg,#143b52 0%, var(--utama) 55%, #07131b 100%); }
+.layar::before { content:""; position:absolute; inset:0; background:linear-gradient(90deg, rgba(7,19,27,.78) 0%, rgba(7,19,27,.35) 55%, rgba(7,19,27,.1) 100%); }
+.layar > * { position:relative; }
+/* Pita atas */
+.atas { display:flex; align-items:center; gap:28px; padding:48px 80px 0; }
+.logo { width:84px; height:84px; border-radius:20px; background:linear-gradient(135deg,var(--aksen),#b87f1d); display:grid; place-items:center; font-weight:800; font-size:34px; color:var(--utama); }
+.nama-hotel { font-size:38px; font-weight:700; }
+.jam { margin-left:auto; text-align:right; }
+.jam b { font-size:56px; font-weight:600; display:block; line-height:1; }
+.jam span { font-size:24px; color:var(--redup); }
+.chip { display:inline-flex; align-items:center; gap:12px; background:var(--kartu); border-radius:40px; padding:12px 26px; font-size:26px; }
+.chip i { font-style:normal; color:var(--aksen); }
+/* Sambutan */
+.sambutan { position:absolute; left:110px; top:300px; max-width:1200px; }
+.sambutan .kecil { font-size:34px; color:var(--aksen); letter-spacing:.14em; text-transform:uppercase; margin-bottom:22px; }
+.sambutan h2 { font-size:128px; line-height:1.05; font-weight:800; margin-bottom:34px; }
+.sambutan p { font-size:40px; color:var(--redup); line-height:1.4; }
+.bawah { position:absolute; left:110px; right:110px; bottom:70px; display:flex; align-items:center; gap:24px; }
+.tombol { background:var(--aksen); color:var(--utama); font-weight:700; font-size:34px; padding:22px 56px; border-radius:18px; outline:6px solid var(--fokus); outline-offset:4px; }
+.petunjuk { margin-left:auto; display:flex; gap:22px; font-size:24px; color:var(--redup); }
+.kbd { border:2px solid var(--redup); border-radius:10px; padding:4px 14px; font-size:22px; margin-right:8px; }
+/* Beranda */
+.baris { padding:0 80px; margin-top:42px; }
+.baris h3 { font-size:32px; font-weight:600; margin-bottom:20px; color:var(--redup); }
+.rel { display:flex; gap:24px; }
+.kanal { width:218px; height:150px; background:var(--kartu); border-radius:22px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; font-size:26px; flex:none; }
+.kanal .lencana { width:62px; height:62px; border-radius:50%; display:grid; place-items:center; font-weight:800; font-size:24px; }
+.kanal.fokus { outline:6px solid var(--fokus); outline-offset:4px; background:rgba(255,255,255,.2); transform:scale(1.06); }
+.info { width:384px; height:230px; border-radius:22px; flex:none; position:relative; overflow:hidden; display:flex; align-items:flex-end; padding:22px; font-size:30px; font-weight:600; }
+.info small { display:block; font-size:22px; font-weight:400; color:var(--redup); margin-top:4px; }
+.info::after { content:""; position:absolute; inset:0; background:linear-gradient(0deg, rgba(0,0,0,.65), transparent 65%); }
+.info > div { position:relative; z-index:1; }
+.t1 { background:linear-gradient(135deg,#2a9fc9,#0b5f86); } .t2 { background:linear-gradient(135deg,#d9783b,#8a3a14); }
+.t3 { background:linear-gradient(135deg,#8a63c9,#4a2a85); } .t4 { background:linear-gradient(135deg,#4aa86b,#1d6a3a); }
+.info.fokus { outline:6px solid var(--fokus); outline-offset:4px; transform:scale(1.04); }
+.wifi { position:absolute; right:80px; bottom:60px; font-size:26px; }
+/* Info Hotel */
+.dua { position:absolute; inset:150px 80px 0 80px; display:flex; gap:56px; }
+.rail { width:440px; display:flex; flex-direction:column; gap:14px; padding-top:20px; }
+.rail div { font-size:36px; padding:22px 30px; border-radius:18px; color:var(--redup); }
+.rail div.aktif { background:var(--aksen); color:var(--utama); font-weight:700; }
+.rail div span { float:right; opacity:.7; font-size:28px; }
+.kartu-grid { flex:1; display:grid; grid-template-columns:repeat(3,1fr); gap:30px; padding-top:20px; align-content:start; }
+.konten { height:330px; border-radius:22px; position:relative; overflow:hidden; display:flex; align-items:flex-end; padding:26px; font-size:34px; font-weight:600; }
+.konten::after { content:""; position:absolute; inset:0; background:linear-gradient(0deg, rgba(0,0,0,.72), transparent 62%); }
+.konten > div { position:relative; z-index:1; }
+.konten small { display:block; font-size:24px; font-weight:400; color:var(--redup); margin-top:6px; }
+.konten.fokus { outline:6px solid var(--fokus); outline-offset:4px; transform:scale(1.03); }
+/* Detail */
+.detail { position:absolute; inset:150px 110px 0 110px; display:flex; gap:64px; }
+.detail .foto { width:960px; height:540px; border-radius:26px; flex:none; background:linear-gradient(135deg,#2a9fc9,#0b5f86); position:relative; }
+.detail .foto span { position:absolute; left:26px; bottom:22px; background:rgba(0,0,0,.5); border-radius:30px; padding:8px 22px; font-size:24px; }
+.detail h2 { font-size:92px; line-height:1.05; margin:10px 0 28px; }
+.detail p { font-size:44px; line-height:1.45; color:var(--redup); }
+.detail .kat { font-size:28px; color:var(--aksen); letter-spacing:.12em; text-transform:uppercase; }
+/* Pusat */
+.pusat { position:absolute; inset:0; display:grid; place-items:center; text-align:center; }
+.kode { font-size:210px; font-weight:800; letter-spacing:.12em; margin:18px 0 26px; }
+.pusat h2 { font-size:66px; font-weight:700; }
+.pusat p { font-size:38px; color:var(--redup); max-width:1200px; line-height:1.45; margin:0 auto; }
+.stay { font-size:30px; font-weight:700; letter-spacing:.04em; color:var(--redup); }
+.stay b { color:#FFC857; }
+.merah::before { background:linear-gradient(0deg, rgba(40,10,5,.9), rgba(40,10,5,.75)) !important; }
+table { border-collapse:collapse; width:100%; margin:8px 0 28px; background:#fff; border-radius:12px; overflow:hidden; }
+td, th { text-align:left; padding:10px 14px; border-bottom:1px solid #e7e9f2; font-size:14.5px; vertical-align:top; }
+th { background:#f4f5fa; color:#4A5272; }
+section.ket { max-width:1060px; margin-top:34px; }
+section.ket h2 { margin:26px 0 10px; }
+section.ket li { margin:6px 0 6px 22px; line-height:1.5; }
+code { background:#e8eaf3; padding:1px 6px; border-radius:5px; font-size:.92em; }
+</style>
+</head>
+<body>
+<h1>Stayloka TV: rancangan tampilan</h1>
+<p class="pengantar">Rancangan awal untuk aplikasi Android TV (Flutter) yang menampilkan data dari CMS. Semua layar berukuran 16:9 (1920×1080) dan dikendalikan hanya dengan remote: panah, OK, Kembali, dan Beranda. Isi di bawah memakai data demo fiktif <b>Samudra Kirana Resort &amp; Villas</b> dengan warna branding properti itu. Foto latar dan foto konten diganti kotak berwarna di mockup ini. Di TV sungguhan keduanya berasal dari gambar yang diunggah owner.</p>
+
+<div class="grid">
+
+<figure>
+  <div class="bingkai"><div class="layar">
+    <div class="atas"><div class="logo">SK</div><div class="nama-hotel">Samudra Kirana Resort &amp; Villas</div>
+      <div class="jam"><b>19.45</b><span>Senin, 7 Desember</span></div></div>
+    <div class="sambutan"><div class="kecil">Kamar 101</div><h2>Selamat datang,<br>Budi Santoso</h2>
+      <p>Semoga menikmati masa menginap Anda. Sarapan disajikan pukul 06.30 sampai 10.30 di Segara.</p></div>
+    <div class="bawah"><div class="tombol">Mulai</div><span class="chip"><i>Wi-Fi</i> Samudra-Guest &nbsp;·&nbsp; kata sandi tertera di menu Info</span></div>
+  </div></div>
+  <figcaption><b>1. Sambutan tamu</b><span>Tampil saat TV menerima perintah <code>sambut</code> (check-in). Salam dari branding, nama tamu dari check-in. Pindah sendiri ke Beranda setelah 15 detik atau saat OK ditekan.</span></figcaption>
+</figure>
+
+<figure>
+  <div class="bingkai"><div class="layar">
+    <div class="atas"><div class="logo">SK</div><div class="nama-hotel">Samudra Kirana Resort &amp; Villas</div>
+      <div class="jam"><b>19.45</b><span>Kamar 101 &nbsp;·&nbsp; Senin, 7 Desember</span></div></div>
+    <div class="baris"><h3>Kanal TV</h3><div class="rel">
+      <div class="kanal fokus"><div class="lencana" style="background:#17224D">IH</div>Info Hotel</div>
+      <div class="kanal"><div class="lencana" style="background:#B93A1F">NB</div>Nusantara Berita</div>
+      <div class="kanal"><div class="lencana" style="background:#2E7D5B">LK</div>Layar Keluarga</div>
+      <div class="kanal"><div class="lencana" style="background:#6A3FA0">SK</div>Sinema Kita</div>
+      <div class="kanal"><div class="lencana" style="background:#E0662F">O1</div>Olahraga Satu</div>
+      <div class="kanal"><div class="lencana" style="background:#F2B544;color:#17224D">AC</div>Anak Ceria</div>
+      <div class="kanal"><div class="lencana" style="background:#4A5272">YT</div>YouTube</div>
+      <div class="kanal"><div class="lencana" style="background:#1F2A36">H2</div>HDMI Konsol</div>
+    </div></div>
+    <div class="baris"><h3>Informasi Hotel</h3><div class="rel">
+      <div class="info t1"><div>Fasilitas<small>3 informasi</small></div></div>
+      <div class="info t2"><div>Restoran<small>2 informasi</small></div></div>
+      <div class="info t3"><div>Promo<small>1 informasi</small></div></div>
+      <div class="info t4"><div>Wisata Sekitar<small>2 informasi</small></div></div>
+    </div></div>
+    <div class="bawah"><span class="chip"><i>Wi-Fi</i> Samudra-Guest</span>
+      <div class="petunjuk"><span><span class="kbd">◀ ▶ ▲ ▼</span>pilih</span><span><span class="kbd">OK</span>buka</span></div></div>
+  </div></div>
+  <figcaption><b>2. Beranda</b><span>Dua baris yang bisa digeser dengan panah: <b>Kanal TV</b> (urut nomor kanal) dan <b>Informasi Hotel</b> (satu kartu per kategori). Foto kategori diambil dari konten pertamanya, kategori tanpa foto memakai warna. Fokus awal di kanal pertama.</span></figcaption>
+</figure>
+
+<figure>
+  <div class="bingkai"><div class="layar">
+    <div class="atas"><div class="logo">SK</div><div class="nama-hotel">Informasi Hotel</div>
+      <div class="jam"><b>19.45</b><span>Kamar 101</span></div></div>
+    <div class="dua">
+      <div class="rail"><div class="aktif">Fasilitas <span>3</span></div><div>Restoran <span>2</span></div><div>Promo <span>1</span></div><div>Wisata Sekitar <span>2</span></div></div>
+      <div class="kartu-grid">
+        <div class="konten fokus t1"><div>Infinity Pool<small>Kolam renang tepi pantai, buka 07.00-21.00.</small></div></div>
+        <div class="konten t2"><div>Spa Kirana<small>Pijat tradisional Bali dan lulur.</small></div></div>
+        <div class="konten t4"><div>Pusat Kebugaran<small>Lantai 1 dekat lobi, buka 24 jam.</small></div></div>
+      </div>
+    </div>
+    <div class="bawah"><div class="petunjuk" style="margin-left:0"><span><span class="kbd">◀ ▶</span>kategori / konten</span><span><span class="kbd">OK</span>baca</span><span><span class="kbd">Kembali</span>ke Beranda</span></div></div>
+  </div></div>
+  <figcaption><b>3. Daftar informasi per kategori</b><span>Kategori di kiri, konten di kanan sebagai kartu bergambar (urut sesuai urutan di CMS). Judul dan satu kalimat pertama ditampilkan. Konten di luar masa tayang disembunyikan oleh TV.</span></figcaption>
+</figure>
+
+<figure>
+  <div class="bingkai"><div class="layar">
+    <div class="atas"><div class="logo">SK</div><div class="nama-hotel">Informasi Hotel</div>
+      <div class="jam"><b>19.45</b><span>Kamar 101</span></div></div>
+    <div class="detail">
+      <div class="foto"><span>1 / 3 &nbsp;·&nbsp; Fasilitas</span></div>
+      <div><div class="kat">Fasilitas</div><h2>Infinity Pool</h2>
+        <p>Kolam renang tepi pantai, buka 07.00-21.00. Handuk tersedia di pos penjaga.</p></div>
+    </div>
+    <div class="bawah"><div class="petunjuk" style="margin-left:0"><span><span class="kbd">◀ ▶</span>sebelum / sesudah</span><span><span class="kbd">Kembali</span>ke daftar</span></div></div>
+  </div></div>
+  <figcaption><b>4. Detail informasi</b><span>Foto besar di kiri, teks di kanan dalam huruf besar agar terbaca dari sofa. Teks biasa (bukan HTML), jadi panjang teks perlu singkat: kira-kira 4 baris. Panah kiri/kanan berpindah ke informasi lain di kategori yang sama.</span></figcaption>
+</figure>
+
+<figure>
+  <div class="bingkai"><div class="layar">
+    <div class="pusat"><div>
+      <div class="stay" style="margin-bottom:60px">stay<b>loka</b></div>
+      <h2>Hubungkan TV ini</h2>
+      <div class="kode">K7M2QX</div>
+      <p>Masukkan kode ini di CMS Stayloka (Properti → Pasang TV) dan pilih kamarnya.<br>Kode berlaku 15 menit dan berganti sendiri.</p>
+    </div></div>
+  </div></div>
+  <figcaption><b>5. Kode pemasangan</b><span>Tampil saat TV belum dipasang (<code>menunggu</code>). Huruf besar tanpa I, O, 0, 1 supaya tidak tertukar. Layar ini memakai warna Stayloka, bukan warna hotel, karena TV belum tahu propertinya.</span></figcaption>
+</figure>
+
+<figure>
+  <div class="bingkai"><div class="layar merah">
+    <div class="pusat"><div>
+      <div class="logo" style="margin:0 auto 40px;width:110px;height:110px;font-size:44px">SK</div>
+      <h2>Layanan TV sedang tidak tersedia</h2>
+      <p style="margin-top:26px">Silakan hubungi resepsionis untuk bantuan.</p>
+    </div></div>
+  </div></div>
+  <figcaption><b>6. Layanan ditangguhkan atau berhenti</b><span>Dipakai bila <code>layanan</code> bukan <code>aktif</code>. Tanpa konfigurasi, tanpa nama tamu, tanpa tombol. Pesan netral karena tamu yang membacanya, bukan owner.</span></figcaption>
+</figure>
+
+</div>
+
+<section class="ket">
+<h2>Alur antarlayar</h2>
+<table>
+<tr><th>Dari</th><th>Aksi</th><th>Ke</th></tr>
+<tr><td>Kode pemasangan</td><td>Odoo memasang TV (status jadi terpasang)</td><td>Beranda (belum ada tamu) atau Sambutan</td></tr>
+<tr><td>Sambutan</td><td>OK, atau 15 detik</td><td>Beranda</td></tr>
+<tr><td>Beranda → kanal</td><td>OK pada kanal</td><td>Membuka sumber kanal (HDMI, tuner, IPTV, atau aplikasi). Tombol Beranda memanggil kembali layar ini.</td></tr>
+<tr><td>Beranda → kategori</td><td>OK pada kartu</td><td>Daftar informasi, lalu Detail</td></tr>
+<tr><td>Mana saja</td><td>Perintah <code>hapus_tamu</code></td><td>Data tamu dihapus, kembali ke Beranda tanpa nama tamu</td></tr>
+<tr><td>Mana saja</td><td>Layanan ditangguhkan</td><td>Layar nomor 6</td></tr>
+</table>
+
+<h2>Dari mana tiap bagian mengambil data</h2>
+<table>
+<tr><th>Bagian layar</th><th>Data di API</th></tr>
+<tr><td>Logo, nama hotel</td><td><code>branding.logo</code>, <code>properti.nama</code></td></tr>
+<tr><td>Warna tombol, sorotan, dan fokus</td><td><code>branding.warna_utama</code>, <code>warna_aksen</code></td></tr>
+<tr><td>Latar semua layar</td><td><code>branding.latar_jenis</code>: <code>gambar_latar</code>, atau <code>latar_video</code> (dengan gambar sebagai cadangan), dengan lapisan gelap tipis agar teks terbaca</td></tr>
+<tr><td>Salam dan nama tamu</td><td><code>branding.salam_sambutan</code> + perintah <code>sambut.isi.nama_tamu</code></td></tr>
+<tr><td>Wi-Fi</td><td><code>branding.wifi_nama</code>, <code>wifi_sandi</code></td></tr>
+<tr><td>Nomor kamar</td><td><code>kamar.nomor</code> dari <code>/status</code></td></tr>
+<tr><td>Jam, tanggal, zona waktu</td><td>Jam TV + <code>branding.zona_waktu</code></td></tr>
+<tr><td>Baris Kanal TV</td><td><code>kanal[]</code> (logo, nama, sumber, nilai)</td></tr>
+<tr><td>Baris Informasi, daftar, detail</td><td><code>kategori[]</code> dan <code>konten[]</code> (judul, isi, gambar, masa tayang)</td></tr>
+</table>
+
+<h2>Keputusan desain</h2>
+<ul>
+<li><b>Satu bahasa visual untuk semua hotel.</b> Tata letak sama; yang berbeda hanya logo, warna, latar, dan teks sambutan. Pemilik hotel tidak mengatur tata letak.</li>
+<li><b>Tampilan 10 kaki.</b> Teks isi minimal 24 px pada layar 1080p, teks utama 32 px ke atas. Fokus remote selalu ditandai kotak putih tebal, tidak hanya warna.</li>
+<li><b>Aman dari tepi layar.</b> Semua isi berjarak sekitar 80 px dari tepi karena sebagian TV memotong tepi (overscan).</li>
+<li><b>Tanpa data yang tertinggal.</b> Nama tamu hanya ada di layar Sambutan dan ingatan aplikasi sampai perintah <code>hapus_tamu</code> atau TV dilepas.</li>
+<li><b>Kerja walau jaringan putus.</b> Bila konfigurasi terakhir sudah tersimpan, semua layar tetap tampil dari simpanan. Bila belum ada sama sekali, tampil layar pesan sederhana.</li>
+<li><b>Yang belum dirancang:</b> layar saat TV baru dilepas dari kamar, tampilan kesalahan jaringan, pengaturan aplikasi (matikan video), dan versi bahasa Inggris. Semuanya menyusul bersama aplikasi.</li>
+</ul>
+</section>
+</body>
+</html>

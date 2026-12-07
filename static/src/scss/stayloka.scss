@@ -59,3 +59,80 @@ $stayloka-batu: #4A5272;    // teks sekunder
         box-shadow: inset 0 3px 0 $stayloka-sambut;
     }
 }
+
+// ── Status Kamar (front desk) ──────────────────────────────────────────
+.stayloka-status-kamar {
+    .stayloka-kamar-properti {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        min-width: 0;
+        margin-bottom: 0.4rem;
+        padding-bottom: 0.35rem;
+        border-bottom: 1px solid $stayloka-kabut;
+        color: $stayloka-malam;
+        font-size: 0.8rem;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .stayloka-kamar-nomor {
+        color: $stayloka-malam;
+        font-size: 1.4rem;
+        font-weight: 700;
+    }
+    // Satu-satunya pil di kartu; lebar tetap supaya seragam
+    .stayloka-pil {
+        flex: 0 0 auto;
+        min-width: 4.5rem;
+        padding: 0.15rem 0.6rem;
+        border: 1px solid;
+        border-radius: 1rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-align: center;
+    }
+    .stayloka-pil-terisi {
+        background-color: $stayloka-malam;
+        border-color: $stayloka-malam;
+        color: #fff;
+    }
+    .stayloka-pil-kosong {
+        background-color: #fff;
+        border-color: #c9cddb;
+        color: $stayloka-batu;
+    }
+    // Tinggi tetap supaya kartu berpenghuni dan kosong sejajar
+    .stayloka-kamar-tamu {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        min-height: 1.6rem;
+        margin-top: 0.35rem;
+        color: $stayloka-malam;
+        font-weight: 600;
+    }
+    .stayloka-kamar-info {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 0.9rem;
+        font-size: 0.8rem;
+
+        .fa {
+            margin-right: 0.25rem;
+        }
+    }
+    // Warna hanya untuk yang bermasalah
+    .stayloka-tv {
+        color: $stayloka-batu;
+    }
+    .stayloka-tv-offline,
+    .stayloka-cek {
+        color: $stayloka-bata;
+        font-weight: 600;
+    }
+    .stayloka-kamar-aksi {
+        margin-top: 0.6rem;
+    }
+}

@@ -191,6 +191,19 @@ class TestFrontDesk(FrontDeskDasar, TransactionCase):
         with self.assertRaisesRegex(UserError, 'Lepas TV|ditempati'):
             self.k101.with_user(self.owner_a).active = False
 
+    def test_tampilan_status_kamar_per_peran(self):
+        """Kanban dan daftar: nama properti hanya untuk pengelola, tombol front desk hanya untuk mitra."""
+        aksi = self.env.ref('stayloka.action_stayloka_status_kamar')
+        self.assertEqual(aksi.view_mode, 'kanban,list')
+        pandangan = [(v.view_id.id, v.view_mode) for v in aksi.view_ids]
+        pengelola = new_test_user(self.env, login='uji.e.tampilan', groups='base.group_user,stayloka.group_pengelola')
+        for user, ada_properti, ada_tombol in ((pengelola, True, False), (self.staf_a, False, True)):
+            hasil = self.env['stayloka.kamar'].with_user(user).get_views(pandangan)['views']
+            for jenis in ('kanban', 'list'):
+                arch = hasil[jenis]['arch']
+                self.assertEqual('name="properti_id"' in arch, ada_properti, '%s %s' % (user.login, jenis))
+                self.assertEqual('action_checkin' in arch, ada_tombol, '%s %s' % (user.login, jenis))
+
 
 @tagged('post_install', '-at_install', 'stayloka')
 class TestFrontDeskHttp(FrontDeskDasar, HttpCase):
