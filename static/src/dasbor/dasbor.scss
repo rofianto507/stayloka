@@ -9,51 +9,189 @@ $dasbor-hijau: #2E7D5B;
 
 .stayloka-dasbor {
     background-color: $dasbor-kabut;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 
-    .stayloka-dasbor-judul {
+    // ── Pita judul dan filter ──────────────────────────────────────────
+    .stayloka-dasbor-pita {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        background: linear-gradient(100deg, $dasbor-malam 0%, lighten($dasbor-malam, 8%) 100%);
+        color: #fff;
+        box-shadow: 0 2px 6px rgba($dasbor-malam, 0.25);
+        border-bottom: 3px solid $dasbor-sambut;
+    }
+    .stayloka-pita-judul {
+        color: #fff;
+        font-weight: 700;
+    }
+    .stayloka-pita-subjudul {
+        color: rgba(#fff, 0.7);
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+    }
+    .stayloka-preset .btn {
+        --btn-padding-x: 0.65rem;
+    }
+    .stayloka-preset .btn-outline-light {
+        color: #fff;
+        border-color: rgba(#fff, 0.45);
+    }
+    .stayloka-preset .btn-light.active {
         color: $dasbor-malam;
+        font-weight: 600;
+    }
+    .btn-outline-light {
+        color: #fff;
+        border-color: rgba(#fff, 0.45);
+
+        &:hover {
+            color: $dasbor-malam;
+        }
+    }
+    .stayloka-tanggal {
+        position: relative;
+
+        .fa-calendar {
+            position: absolute;
+            left: 0.6rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: $dasbor-batu;
+            pointer-events: none;
+            z-index: 1;
+        }
+        input {
+            width: 13.5rem;
+            padding-left: 1.9rem;
+            background-color: #fff;
+            cursor: pointer;
+        }
+    }
+
+    // ── Isi ─────────────────────────────────────────────────────────────
+    .stayloka-isi {
+        transition: opacity 0.15s ease;
+    }
+    // Saat memuat ulang, tampilan lama ditahan redup (tanpa kedip kerangka).
+    .stayloka-memuat {
+        opacity: 0.5;
+        pointer-events: none;
     }
     .stayloka-dasbor-bagian {
         color: $dasbor-batu;
         font-weight: 600;
+        font-size: 0.95rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
     }
 
+    // ── Kartu angka ─────────────────────────────────────────────────────
     .stayloka-kartu {
         border: 0;
         border-left: 4px solid $dasbor-malam;
+        border-radius: 0.5rem;
         box-shadow: 0 1px 2px rgba($dasbor-malam, 0.08);
+        transition: box-shadow 0.15s ease, transform 0.15s ease;
 
+        .stayloka-kartu-ikon {
+            flex: 0 0 auto;
+            width: 2.4rem;
+            height: 2.4rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba($dasbor-malam, 0.08);
+            color: $dasbor-malam;
+            font-size: 1.05rem;
+        }
         .stayloka-kartu-nilai {
-            font-size: 1.9rem;
+            font-size: 1.75rem;
             font-weight: 700;
-            line-height: 1.1;
+            line-height: 1.15;
             color: $dasbor-malam;
         }
         .stayloka-kartu-label {
             color: $dasbor-batu;
             font-weight: 500;
+            font-size: 0.85rem;
         }
     }
     .stayloka-nada-baik {
         border-left-color: $dasbor-hijau;
+
+        .stayloka-kartu-ikon {
+            background-color: rgba($dasbor-hijau, 0.12);
+            color: $dasbor-hijau;
+        }
     }
     .stayloka-nada-waspada {
         border-left-color: $dasbor-pelita;
+
+        .stayloka-kartu-ikon {
+            background-color: rgba($dasbor-pelita, 0.25);
+            color: darken($dasbor-pelita, 35%);
+        }
     }
     .stayloka-nada-bahaya {
         border-left-color: $dasbor-bata;
 
+        .stayloka-kartu-ikon {
+            background-color: rgba($dasbor-bata, 0.12);
+            color: $dasbor-bata;
+        }
         .stayloka-kartu-nilai {
             color: $dasbor-bata;
         }
     }
-
     .stayloka-bisa-klik {
         cursor: pointer;
     }
     .stayloka-kartu.stayloka-bisa-klik:hover {
-        box-shadow: 0 2px 8px rgba($dasbor-malam, 0.18);
+        box-shadow: 0 4px 12px rgba($dasbor-malam, 0.16);
+        transform: translateY(-1px);
     }
+
+    // ── Grafik ──────────────────────────────────────────────────────────
+    .stayloka-grafik {
+        border: 0;
+        border-radius: 0.5rem;
+        box-shadow: 0 1px 2px rgba($dasbor-malam, 0.08);
+    }
+    .stayloka-grafik-judul {
+        color: #191919;
+        font-weight: 600;
+    }
+    // Tinggi mencakup pita sumbu-x supaya tidak ada gulir di dalam kartu.
+    .stayloka-grafik-kanvas {
+        height: 280px;
+        width: 100%;
+    }
+    .stayloka-grafik-tabel {
+        max-height: 280px;
+        overflow-y: auto;
+
+        td, th {
+            font-variant-numeric: tabular-nums;
+        }
+        thead th {
+            position: sticky;
+            top: 0;
+            background: #fff;
+        }
+    }
+    .stayloka-grafik-kosong {
+        height: 280px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #e7e7e7;
+        border-radius: 0.375rem;
+    }
+
+    // ── Tabel tindak lanjut ────────────────────────────────────────────
     thead th {
         color: $dasbor-batu;
         font-weight: 600;

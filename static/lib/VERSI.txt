@@ -1,0 +1,4 @@
+ECharts 6.1.0 (Apache-2.0), dari registry npm (echarts-6.1.0.tgz, integritas sha512 diperiksa).
+flatpickr 4.6.13 (MIT), dari registry npm (flatpickr-4.6.13.tgz, integritas sha512 diperiksa).
+Dimuat hanya saat Dasbor dibuka (loadJS/loadCSS), tidak masuk bundel backend.
+Lokal bahasa Indonesia flatpickr ditulis di dasbor.js (berkas l10n/id.js membuat variabel global "id").

@@ -1,56 +1,133 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="stayloka.Dasbor">
-        <div class="o_action o_stayloka stayloka-dasbor h-100 overflow-auto">
-            <div class="container-fluid py-3 px-4" t-if="state.data">
-                <div class="d-flex align-items-center mb-2">
-                    <div>
-                        <h2 class="stayloka-dasbor-judul mb-0" t-esc="state.data.judul"/>
-                        <div class="text-muted" t-esc="state.data.subjudul"/>
+        <div class="o_action o_stayloka stayloka-dasbor h-100 overflow-auto" t-ref="root">
+            <t t-if="state.data">
+                <!-- Pita judul + satu baris filter untuk semua grafik -->
+                <div class="stayloka-dasbor-pita">
+                    <div class="container-fluid px-4 py-3">
+                        <div class="d-flex flex-wrap align-items-center gap-3">
+                            <div class="me-auto">
+                                <div class="stayloka-pita-subjudul" t-esc="state.data.subjudul"/>
+                                <h2 class="stayloka-pita-judul mb-0" t-esc="state.data.judul"/>
+                            </div>
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <div class="btn-group stayloka-preset" role="group" aria-label="Rentang cepat">
+                                    <button t-foreach="preset" t-as="p" t-key="p.kode" type="button"
+                                            t-att-class="'btn btn-sm ' + (state.preset === p.kode ? 'btn-light active' : 'btn-outline-light')"
+                                            t-att-disabled="state.memuat"
+                                            t-on-click="() => this.pilihPreset(p.kode)" t-esc="p.label"/>
+                                </div>
+                                <div class="stayloka-tanggal">
+                                    <i class="fa fa-calendar" aria-hidden="true"/>
+                                    <input t-ref="tanggal" type="text" class="form-control form-control-sm"
+                                           aria-label="Rentang tanggal"/>
+                                </div>
+                                <button class="btn btn-sm btn-outline-light" t-on-click="() => this.muatUlang()"
+                                        t-att-disabled="state.memuat" title="Muat ulang angka" aria-label="Muat ulang">
+                                    <i t-attf-class="fa fa-refresh {{ state.memuat ? 'fa-spin' : '' }}"/>
+                                </button>
+                            </div>
+                        </div>
                     </div>
-                    <button class="btn btn-secondary ms-auto" t-on-click="() => this.muat()"
-                            t-att-disabled="state.memuat" title="Muat ulang angka">
-                        <i t-attf-class="fa fa-refresh {{ state.memuat ? 'fa-spin' : '' }}"/> Muat ulang
-                    </button>
                 </div>
 
-                <t t-foreach="state.data.bagian" t-as="bagian" t-key="bagian_index">
-                    <h5 class="stayloka-dasbor-bagian mt-4 mb-2" t-esc="bagian.judul"/>
+                <div t-attf-class="container-fluid px-4 pb-4 stayloka-isi {{ state.memuat ? 'stayloka-memuat' : '' }}">
+                    <!-- Kartu angka: keadaan sekarang -->
+                    <t t-foreach="state.data.bagian" t-as="bagian" t-key="bagian_index">
+                        <h5 class="stayloka-dasbor-bagian mt-4 mb-2" t-esc="bagian.judul"/>
+                        <div class="row g-3">
+                            <div class="col-6 col-md-4 col-xl-3" t-foreach="bagian.kartu" t-as="kartu" t-key="kartu_index">
+                                <div t-att-class="kelasKartu(kartu)" t-on-click="() => this.buka(kartu.aksi)">
+                                    <div class="card-body d-flex align-items-start gap-3">
+                                        <div class="stayloka-kartu-ikon">
+                                            <i t-attf-class="fa {{ kartu.ikon }}" aria-hidden="true"/>
+                                        </div>
+                                        <div class="flex-grow-1 min-w-0">
+                                            <div class="stayloka-kartu-label" t-esc="kartu.label"/>
+                                            <div class="stayloka-kartu-nilai" t-esc="kartu.nilai"/>
+                                            <div t-if="kartu.keterangan" class="small text-muted" t-esc="kartu.keterangan"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+
+                    <!-- Grafik: mengikuti rentang tanggal -->
+                    <h5 class="stayloka-dasbor-bagian mt-4 mb-2">Grafik</h5>
                     <div class="row g-3">
-                        <div class="col-6 col-md-4 col-xl-3" t-foreach="bagian.kartu" t-as="kartu" t-key="kartu_index">
-                            <div t-att-class="kelasKartu(kartu)" t-on-click="() => this.buka(kartu.aksi)">
+                        <div class="col-12 col-xl-6" t-foreach="state.data.grafik" t-as="g" t-key="g.id">
+                            <div class="card h-100 stayloka-grafik">
                                 <div class="card-body">
-                                    <div class="stayloka-kartu-nilai" t-esc="kartu.nilai"/>
-                                    <div class="stayloka-kartu-label" t-esc="kartu.label"/>
-                                    <div t-if="kartu.keterangan" class="small text-muted mt-1" t-esc="kartu.keterangan"/>
+                                    <div class="d-flex align-items-start gap-2 mb-2">
+                                        <div class="me-auto">
+                                            <div class="stayloka-grafik-judul" t-esc="g.judul"/>
+                                            <div t-if="g.subjudul" class="small text-muted" t-esc="g.subjudul"/>
+                                        </div>
+                                        <div t-if="!g.kosong" class="btn-group btn-group-sm stayloka-tampilan" role="group"
+                                             aria-label="Tampilan">
+                                            <button type="button" title="Grafik" aria-label="Grafik"
+                                                    t-att-class="'btn ' + (tampilTabel(g) ? 'btn-outline-secondary' : 'btn-secondary')"
+                                                    t-on-click="() => this.gantiTampilan(g, false)">
+                                                <i class="fa fa-bar-chart"/>
+                                            </button>
+                                            <button type="button" title="Tabel" aria-label="Tabel"
+                                                    t-att-class="'btn ' + (tampilTabel(g) ? 'btn-secondary' : 'btn-outline-secondary')"
+                                                    t-on-click="() => this.gantiTampilan(g, true)">
+                                                <i class="fa fa-table"/>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div t-if="g.kosong" class="stayloka-grafik-kosong text-muted" t-esc="g.kosong"/>
+                                    <div t-elif="tampilTabel(g)" class="stayloka-grafik-tabel">
+                                        <table class="table table-sm mb-0">
+                                            <thead>
+                                                <tr>
+                                                    <th/>
+                                                    <th t-foreach="g.seri" t-as="s" t-key="s_index" class="text-end" t-esc="s.nama"/>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr t-foreach="g.kategori" t-as="k" t-key="k_index">
+                                                    <td t-esc="k"/>
+                                                    <td t-foreach="g.seri" t-as="s" t-key="s_index" class="text-end"
+                                                        t-esc="nilai(s.data[k_index], g.satuan)"/>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div t-else="" class="stayloka-grafik-kanvas" t-att-data-grafik="g.id"
+                                         role="img" t-att-aria-label="g.judul"/>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </t>
 
-                <div class="row g-3 mt-2">
-                    <div class="col-12 col-xl-6" t-foreach="state.data.daftar" t-as="daftar" t-key="daftar_index">
-                        <h5 class="stayloka-dasbor-bagian mt-3 mb-2" t-esc="daftar.judul"/>
-                        <div class="card">
-                            <div t-if="!daftar.baris.length" class="card-body text-muted" t-esc="daftar.kosong"/>
-                            <table t-else="" class="table table-hover mb-0">
-                                <thead>
-                                    <tr>
-                                        <th t-foreach="daftar.kolom" t-as="kolom" t-key="kolom_index" t-esc="kolom"/>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr t-foreach="daftar.baris" t-as="baris" t-key="baris_index"
-                                        class="stayloka-bisa-klik" t-on-click="() => this.buka(baris.aksi)">
-                                        <td t-foreach="baris.sel" t-as="sel" t-key="sel_index" t-esc="sel"/>
-                                    </tr>
-                                </tbody>
-                            </table>
+                    <!-- Tabel tindak lanjut -->
+                    <div class="row g-3 mt-1">
+                        <div class="col-12 col-xl-6" t-foreach="state.data.daftar" t-as="daftar" t-key="daftar_index">
+                            <h5 class="stayloka-dasbor-bagian mt-3 mb-2" t-esc="daftar.judul"/>
+                            <div class="card">
+                                <div t-if="!daftar.baris.length" class="card-body text-muted" t-esc="daftar.kosong"/>
+                                <table t-else="" class="table table-hover mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th t-foreach="daftar.kolom" t-as="kolom" t-key="kolom_index" t-esc="kolom"/>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="daftar.baris" t-as="baris" t-key="baris_index"
+                                            class="stayloka-bisa-klik" t-on-click="() => this.buka(baris.aksi)">
+                                            <td t-foreach="baris.sel" t-as="sel" t-key="sel_index" t-esc="sel"/>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
+            </t>
         </div>
     </t>
 </templates>

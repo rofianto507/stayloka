@@ -2,7 +2,7 @@
 from datetime import date, timedelta
 
 from odoo import fields
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, new_test_user, tagged
 
 IP = '10.0.0.11'
@@ -113,6 +113,57 @@ class TestDasbor(TransactionCase):
         offline = next(d for d in data['daftar'] if d['judul'] == 'Properti dengan TV offline')
         self.assertIn(['Hotel G B', 2], [b['sel'] for b in offline['baris']])
         self._cek_aksi_bisa_dibuka(self.pengelola, data)
+
+    @staticmethod
+    def _grafik(data):
+        return {g['id']: g for g in data['grafik']}
+
+    def test_grafik_mitra(self):
+        inap = self.env['stayloka.inap'].search([('kamar_id', '=', self.kamar_a[0].id)])
+        inap.with_user(self.staf_a).action_checkout()
+        self.env['stayloka.inap'].with_user(self.staf_a).create({'kamar_id': self.kamar_a[1].id, 'nama_tamu': 'A2'})
+        data = self._data(self.owner_a)
+        grafik = self._grafik(data)
+        self.assertEqual(list(grafik), ['hunian', 'checkin', 'hapus_tv'])
+        self.assertEqual(len(grafik['hunian']['kategori']), 30, 'bawaan 30 hari')
+        # Hari terakhir = hari ini; tamu hotel B tidak ikut dihitung
+        checkin, checkout = grafik['checkin']['seri']
+        self.assertEqual((checkin['data'][-1], checkout['data'][-1]), (2, 1))
+        self.assertEqual(sum(checkin['data']), 2)
+        # Malam ini: A1 check-out hari ini tetap dihitung satu malam, A2 menginap: 2 dari 3 kamar
+        self.assertEqual(grafik['hunian']['seri'][0]['data'][-1], 66.7)
+        self.assertEqual(sum(grafik['hapus_tv']['seri'][0]['data']), 1)
+        self.assertIsNone(grafik['hapus_tv']['kosong'])
+        # Staf hotel B tidak melihat check-in hotel A
+        grafik_b = self._grafik(self._data(self.staf_b))
+        self.assertEqual(grafik_b['checkin']['seri'][0]['data'][-1], 2)
+        self.assertIsNotNone(grafik_b['hapus_tv']['kosong'], 'belum ada check-out di hotel B')
+
+    def test_grafik_periode(self):
+        Dasbor = self.env['stayloka.dasbor'].with_user(self.owner_a)
+        hari_ini = Dasbor._periode(None, None)['hari_ini']
+        data = Dasbor.ambil_data(str(hari_ini - timedelta(days=6)), str(hari_ini + timedelta(days=2)))
+        self.assertEqual(data['periode'], {'mulai': str(hari_ini - timedelta(days=6)),
+                                           'akhir': str(hari_ini + timedelta(days=2))})
+        hunian = self._grafik(data)['hunian']['seri'][0]['data']
+        self.assertEqual(len(hunian), 9)
+        self.assertEqual(hunian[-2:], [None, None], 'hari yang belum lewat dibiarkan kosong')
+        for mulai, akhir in [('2026-02-10', '2026-02-01'), ('2024-01-01', '2026-01-01'), ('kemarin', None)]:
+            with self.assertRaises(UserError):
+                Dasbor.ambil_data(mulai, akhir)
+
+    def test_grafik_pengelola(self):
+        data = self._data(self.pengelola)
+        grafik = self._grafik(data)
+        self.assertEqual(list(grafik), ['checkin', 'pendapatan', 'status', 'tv_properti'])
+        self.assertGreaterEqual(grafik['checkin']['seri'][0]['data'][-1], 3)
+        self.assertEqual(grafik['pendapatan']['satuan'], 'rupiah')
+        status = dict(zip(grafik['status']['kategori'], grafik['status']['seri'][0]['data']))
+        self.assertEqual(status['Aktif'] + status['Masa Tenggang'],
+                         self.env['stayloka.properti'].search_count([('status', 'in', ('aktif', 'tenggang'))]))
+        tv = grafik['tv_properti']
+        self.assertTrue(tv['tumpuk'])
+        self.assertLessEqual(len(tv['kategori']), 10)
 
     def test_dasbor_ditolak(self):
         with self.assertRaises(AccessError):
