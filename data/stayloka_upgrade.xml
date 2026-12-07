@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- noupdate="0": dijalankan setiap upgrade; metodenya idempoten -->
+    <data noupdate="0">
+        <!-- Properti yang dibuat sebelum tahap C belum punya branding -->
+        <function model="stayloka.properti" name="_pastikan_branding_semua"/>
+    </data>
+</odoo>

@@ -1,0 +1,5 @@
+from . import test_fondasi
+from . import test_berdampingan
+from . import test_langganan
+from . import test_cms_c1
+from . import test_cms_c2

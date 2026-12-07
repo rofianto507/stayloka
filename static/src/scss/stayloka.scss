@@ -1,0 +1,61 @@
+// Tampilan Stayloka sesuai Brand Kit v1 (November 2026).
+// Hanya berlaku pada view yang diberi kelas o_stayloka, supaya modul lain
+// di database yang sama (PetaPantau, Guyub, Peta Taktikal) tidak ikut berubah.
+
+$stayloka-malam: #17224D;   // warna utama, teks, latar
+$stayloka-sambut: #FF6B4A;  // aksen dan grafis
+$stayloka-bata: #B93A1F;    // aksen teks dan tombol
+$stayloka-bata-gelap: #9A3019;
+$stayloka-pelita: #FFC857;  // sorotan di latar gelap
+$stayloka-kabut: #F4F5FA;   // latar CMS
+$stayloka-batu: #4A5272;    // teks sekunder
+
+// Tombol wizard dirender di modal-footer, di luar elemen view
+.o_stayloka,
+.modal:has(.o_stayloka) .modal-footer {
+    // Tombol utama: Bata dengan teks putih (aturan kontras brand kit)
+    .btn-primary {
+        --btn-color: #fff;
+        --btn-bg: #{$stayloka-bata};
+        --btn-border-color: #{$stayloka-bata};
+        --btn-hover-color: #fff;
+        --btn-hover-bg: #{$stayloka-bata-gelap};
+        --btn-hover-border-color: #{$stayloka-bata-gelap};
+        --btn-active-color: #fff;
+        --btn-active-bg: #{$stayloka-bata-gelap};
+        --btn-active-border-color: #{$stayloka-bata-gelap};
+        --btn-disabled-color: #fff;
+        --btn-disabled-bg: #{$stayloka-bata};
+        --btn-disabled-border-color: #{$stayloka-bata};
+    }
+
+    // Latar form memakai Kabut, judul memakai Malam
+    .o_form_sheet_bg {
+        background-color: $stayloka-kabut;
+    }
+    .oe_title h1,
+    .o_horizontal_separator {
+        color: $stayloka-malam;
+    }
+    .o_form_label {
+        color: $stayloka-batu;
+    }
+
+    // Status yang sedang berlaku: Malam dengan teks putih
+    .o_field_statusbar > .o_statusbar_status {
+        --o-statusbar-background-active: #{$stayloka-malam};
+        --o-statusbar-border-active: #{$stayloka-malam};
+
+        > .o_arrow_button_current {
+            &, &:disabled, &:hover, &:focus {
+                color: #fff;
+            }
+        }
+    }
+
+    // Tab aktif diberi garis aksen Sambut
+    .o_notebook .nav-link.active {
+        color: $stayloka-malam;
+        box-shadow: inset 0 3px 0 $stayloka-sambut;
+    }
+}

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- noupdate: nilai yang sudah diubah pengelola tidak ditimpa saat upgrade -->
+    <data noupdate="1">
+        <!-- Lama masa tenggang (hari) setelah tanggal berakhir, sebelum properti ditangguhkan -->
+        <record id="param_hari_tenggang" model="ir.config_parameter">
+            <field name="key">stayloka.hari_tenggang</field>
+            <field name="value">7</field>
+        </record>
+
+        <record id="mail_act_tagih" model="mail.activity.type">
+            <field name="name">Tagih Perpanjangan</field>
+            <field name="summary">Tagih perpanjangan langganan</field>
+            <field name="icon">fa-money</field>
+            <field name="res_model">stayloka.properti</field>
+            <field name="delay_count">0</field>
+        </record>
+
+        <record id="cron_siklus_langganan" model="ir.cron">
+            <field name="name">Stayloka: siklus langganan (tenggang, penangguhan, pengingat)</field>
+            <field name="model_id" ref="model_stayloka_properti"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_siklus_langganan()</field>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <!-- 17:10 UTC = 00:10 WIB: berjalan sesaat setelah pergantian hari -->
+            <field name="nextcall" eval="(DateTime.now() + timedelta(days=1)).strftime('%Y-%m-%d 17:10:00')"/>
+        </record>
+    </data>
+</odoo>

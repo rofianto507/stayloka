@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_stayloka_paket_list" model="ir.ui.view">
+        <field name="name">stayloka.paket.list</field>
+        <field name="model">stayloka.paket</field>
+        <field name="arch" type="xml">
+            <list class="o_stayloka">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="kuota_tv"/>
+                <field name="durasi_bulan"/>
+                <field name="harga"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="jumlah_properti"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stayloka_paket_form" model="ir.ui.view">
+        <field name="name">stayloka.paket.form</field>
+        <field name="model">stayloka.paket</field>
+        <field name="arch" type="xml">
+            <form class="o_stayloka">
+                <sheet>
+                    <widget name="web_ribbon" title="Diarsipkan" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Contoh: Paket 20 TV"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="kuota_tv"/>
+                            <field name="durasi_bulan"/>
+                        </group>
+                        <group>
+                            <field name="harga"/>
+                            <field name="currency_id" options="{'no_create': True}"/>
+                            <field name="jumlah_properti"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="keterangan" placeholder="Isi paket, fitur, dan ketentuan"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_stayloka_paket" model="ir.actions.act_window">
+        <field name="name">Paket</field>
+        <field name="res_model">stayloka.paket</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

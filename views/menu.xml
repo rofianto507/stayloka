@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_stayloka_root" name="Stayloka" sequence="1"
+              web_icon="stayloka,static/description/icon.png"
+              groups="stayloka.group_user"/>
+
+    <menuitem id="menu_stayloka_properti" name="Properti" parent="menu_stayloka_root" sequence="10"
+              action="action_stayloka_properti"/>
+
+    <menuitem id="menu_stayloka_kamar" name="Kamar" parent="menu_stayloka_root" sequence="20"
+              action="action_stayloka_kamar"
+              groups="stayloka.group_staf,stayloka.group_admin_properti,stayloka.group_pengelola"/>
+
+    <menuitem id="menu_stayloka_kanal" name="Kanal TV" parent="menu_stayloka_root" sequence="25"
+              action="action_stayloka_kanal"
+              groups="stayloka.group_admin_properti,stayloka.group_pengelola"/>
+
+    <menuitem id="menu_stayloka_konten" name="Konten" parent="menu_stayloka_root" sequence="27"
+              action="action_stayloka_konten"
+              groups="stayloka.group_admin_properti,stayloka.group_pengelola"/>
+
+    <menuitem id="menu_stayloka_branding" name="Branding" parent="menu_stayloka_root" sequence="30"
+              action="action_stayloka_branding"
+              groups="stayloka.group_admin_properti,stayloka.group_pengelola"/>
+
+    <menuitem id="menu_stayloka_langganan" name="Langganan" parent="menu_stayloka_root" sequence="40"
+              action="action_stayloka_langganan" groups="stayloka.group_pengelola"/>
+
+    <menuitem id="menu_stayloka_konfigurasi" name="Konfigurasi" parent="menu_stayloka_root" sequence="90"
+              groups="stayloka.group_admin_properti,stayloka.group_pengelola"/>
+    <menuitem id="menu_stayloka_kamar_tipe" name="Tipe Kamar" parent="menu_stayloka_konfigurasi" sequence="10"
+              action="action_stayloka_kamar_tipe"/>
+    <menuitem id="menu_stayloka_konten_kategori" name="Kategori Konten" parent="menu_stayloka_konfigurasi"
+              sequence="15" action="action_stayloka_konten_kategori"/>
+    <menuitem id="menu_stayloka_paket" name="Paket" parent="menu_stayloka_konfigurasi" sequence="20"
+              action="action_stayloka_paket" groups="stayloka.group_pengelola"/>
+</odoo>

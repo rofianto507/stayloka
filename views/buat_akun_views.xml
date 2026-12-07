@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_stayloka_buat_akun_form" model="ir.ui.view">
+        <field name="name">stayloka.buat.akun.form</field>
+        <field name="model">stayloka.buat.akun</field>
+        <field name="arch" type="xml">
+            <form class="o_stayloka">
+                <group>
+                    <field name="properti_id" readonly="1"/>
+                    <field name="pemanggil_pengelola" invisible="1"/>
+                    <!-- Owner hanya bisa membuat staf; pilihan peran untuk pengelola -->
+                    <field name="peran" readonly="not pemanggil_pengelola"/>
+                    <field name="nama"/>
+                    <field name="login" widget="email"/>
+                    <field name="kata_sandi" password="True" required="1"/>
+                </group>
+                <footer>
+                    <button name="action_buat" type="object" string="Buat Akun" class="btn-primary"/>
+                    <button string="Batal" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

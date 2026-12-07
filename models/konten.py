@@ -1,0 +1,69 @@
+"""Konten info hotel yang tampil di TV: fasilitas, restoran, promo, wisata, dan sejenisnya.
+
+Isi berupa teks biasa (bukan HTML) supaya aman dan mudah ditampilkan aplikasi TV.
+Masa tayang opsional; aplikasi TV menyaring berdasarkan tanggal.
+"""
+from odoo import api, fields, models
+from odoo.exceptions import ValidationError
+
+from .gambar import validasi_gambar
+
+
+class KontenKategori(models.Model):
+    _name = 'stayloka.konten.kategori'
+    _description = 'Kategori Konten'
+    _inherit = ['stayloka.data.properti']
+    _order = 'properti_id, sequence, name'
+
+    name = fields.Char('Nama Kategori', required=True)
+    sequence = fields.Integer('Urutan', default=10)
+    active = fields.Boolean('Aktif', default=True)
+    konten_ids = fields.One2many('stayloka.konten', 'kategori_id', string='Konten')
+    jumlah_konten = fields.Integer('Jumlah Konten', compute='_compute_jumlah_konten')
+
+    _nama_unik = models.Constraint('unique(properti_id, name)', 'Nama kategori sudah dipakai di properti ini.')
+
+    @api.depends('konten_ids')
+    def _compute_jumlah_konten(self):
+        for rec in self:
+            rec.jumlah_konten = len(rec.konten_ids)
+
+
+class Konten(models.Model):
+    _name = 'stayloka.konten'
+    _description = 'Konten Info'
+    _inherit = ['stayloka.data.properti']
+    _order = 'properti_id, kategori_id, sequence, id'
+    _rec_name = 'judul'
+
+    kategori_id = fields.Many2one('stayloka.konten.kategori', string='Kategori', required=True, index=True,
+                                  ondelete='restrict', domain="[('properti_id', '=', properti_id)]")
+    judul = fields.Char('Judul', required=True)
+    gambar = fields.Image('Gambar', max_width=1280, max_height=720)
+    isi = fields.Text('Isi')
+    sequence = fields.Integer('Urutan', default=10)
+    tayang_mulai = fields.Date('Tayang Mulai')
+    tayang_selesai = fields.Date('Tayang Sampai')
+    active = fields.Boolean('Aktif', default=True)
+
+    @api.constrains('kategori_id', 'properti_id')
+    def _check_kategori_properti(self):
+        for rec in self.sudo():
+            if rec.kategori_id.properti_id != rec.properti_id:
+                raise ValidationError('Kategori %s milik properti lain.' % rec.kategori_id.name)
+
+    @api.constrains('tayang_mulai', 'tayang_selesai')
+    def _check_masa_tayang(self):
+        for rec in self:
+            if rec.tayang_mulai and rec.tayang_selesai and rec.tayang_selesai < rec.tayang_mulai:
+                raise ValidationError('%s: tanggal tayang sampai tidak boleh sebelum tanggal mulai.' % rec.judul)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            validasi_gambar(vals, ('gambar',))
+        return super().create(vals_list)
+
+    def write(self, vals):
+        validasi_gambar(vals, ('gambar',))
+        return super().write(vals)

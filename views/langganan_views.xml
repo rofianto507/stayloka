@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Periode dibuat lewat tombol Aktifkan dan Perpanjang di properti, bukan dari sini -->
+    <record id="view_stayloka_langganan_list" model="ir.ui.view">
+        <field name="name">stayloka.langganan.list</field>
+        <field name="model">stayloka.langganan</field>
+        <field name="arch" type="xml">
+            <list class="o_stayloka" create="0" delete="0"
+                  decoration-muted="status == 'batal'" decoration-warning="status == 'ditagih'">
+                <field name="properti_id"/>
+                <field name="paket_id"/>
+                <field name="tanggal_mulai"/>
+                <field name="tanggal_berakhir"/>
+                <field name="nominal" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="tanggal_tagih"/>
+                <field name="tanggal_lunas" optional="hide"/>
+                <field name="status" widget="badge" decoration-success="status == 'lunas'"
+                       decoration-warning="status == 'ditagih'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stayloka_langganan_form" model="ir.ui.view">
+        <field name="name">stayloka.langganan.form</field>
+        <field name="model">stayloka.langganan</field>
+        <field name="arch" type="xml">
+            <form class="o_stayloka" create="0" delete="0">
+                <header>
+                    <button name="action_lunas" type="object" string="Tandai Lunas" class="btn-primary"
+                            invisible="status != 'ditagih'"/>
+                    <button name="action_batalkan" type="object" string="Batalkan Periode"
+                            invisible="status == 'batal'"
+                            confirm="Masa aktif, paket, dan kuota properti kembali ke periode sebelumnya. Lanjutkan?"/>
+                    <field name="status" widget="statusbar" statusbar_visible="ditagih,lunas"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="properti_id"/></h1>
+                    </div>
+                    <group>
+                        <group string="Periode">
+                            <field name="paket_id"/>
+                            <field name="kuota_tv"/>
+                            <field name="tanggal_mulai"/>
+                            <field name="tanggal_berakhir"/>
+                        </group>
+                        <group string="Tagihan">
+                            <field name="nominal" readonly="status == 'batal'"/>
+                            <field name="currency_id" readonly="status == 'batal'" options="{'no_create': True}"/>
+                            <field name="tanggal_tagih" readonly="status == 'batal'"/>
+                            <field name="tanggal_lunas" invisible="status != 'lunas'"/>
+                        </group>
+                    </group>
+                    <field name="catatan" placeholder="Nomor invoice, cara bayar, atau kesepakatan lain"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_stayloka_langganan_search" model="ir.ui.view">
+        <field name="name">stayloka.langganan.search</field>
+        <field name="model">stayloka.langganan</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="properti_id"/>
+                <field name="paket_id"/>
+                <filter name="f_ditagih" string="Ditagih" domain="[('status', '=', 'ditagih')]"/>
+                <filter name="f_lunas" string="Lunas" domain="[('status', '=', 'lunas')]"/>
+                <filter name="f_batal" string="Batal" domain="[('status', '=', 'batal')]"/>
+                <separator/>
+                <filter name="f_tanggal_tagih" string="Tanggal Tagih" date="tanggal_tagih"/>
+                <group>
+                    <filter name="g_properti" string="Properti" context="{'group_by': 'properti_id'}"/>
+                    <filter name="g_status" string="Status" context="{'group_by': 'status'}"/>
+                    <filter name="g_bulan_tagih" string="Bulan Tagih" context="{'group_by': 'tanggal_tagih:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_stayloka_langganan" model="ir.actions.act_window">
+        <field name="name">Langganan</field>
+        <field name="res_model">stayloka.langganan</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_f_ditagih': 1}</field>
+    </record>
+</odoo>

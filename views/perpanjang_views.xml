@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_stayloka_perpanjang_form" model="ir.ui.view">
+        <field name="name">stayloka.perpanjang.form</field>
+        <field name="model">stayloka.perpanjang</field>
+        <field name="arch" type="xml">
+            <form class="o_stayloka">
+                <group>
+                    <group string="Periode Baru">
+                        <field name="properti_id" readonly="1"/>
+                        <field name="berakhir_lama"/>
+                        <field name="paket_id" options="{'no_create': True}"/>
+                        <field name="kuota_tv"/>
+                        <field name="tanggal_mulai"/>
+                        <field name="tanggal_berakhir"/>
+                    </group>
+                    <group string="Tagihan">
+                        <field name="nominal"/>
+                        <field name="currency_id" options="{'no_create': True}"/>
+                        <field name="tanggal_tagih"/>
+                        <field name="status" widget="radio"/>
+                    </group>
+                </group>
+                <field name="catatan" placeholder="Nomor invoice, cara bayar, atau kesepakatan lain"/>
+                <footer>
+                    <button name="action_perpanjang" type="object" string="Perpanjang" class="btn-primary"/>
+                    <button string="Batal" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

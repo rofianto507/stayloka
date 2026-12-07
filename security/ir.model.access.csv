@@ -1,0 +1,25 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_stayloka_paket_user,stayloka.paket pengguna,model_stayloka_paket,stayloka.group_user,1,0,0,0
+access_stayloka_paket_pengelola,stayloka.paket pengelola,model_stayloka_paket,stayloka.group_pengelola,1,1,1,0
+access_stayloka_properti_user,stayloka.properti pengguna,model_stayloka_properti,stayloka.group_user,1,0,0,0
+access_stayloka_properti_pengelola,stayloka.properti pengelola,model_stayloka_properti,stayloka.group_pengelola,1,1,1,0
+access_stayloka_langganan_pengelola,stayloka.langganan pengelola,model_stayloka_langganan,stayloka.group_pengelola,1,1,1,0
+access_stayloka_branding_admin,stayloka.branding owner,model_stayloka_branding,stayloka.group_admin_properti,1,1,0,0
+access_stayloka_branding_pengelola,stayloka.branding pengelola,model_stayloka_branding,stayloka.group_pengelola,1,1,1,0
+access_stayloka_kamar_tipe_staf,stayloka.kamar.tipe staf,model_stayloka_kamar_tipe,stayloka.group_staf,1,0,0,0
+access_stayloka_kamar_tipe_admin,stayloka.kamar.tipe owner,model_stayloka_kamar_tipe,stayloka.group_admin_properti,1,1,1,0
+access_stayloka_kamar_tipe_pengelola,stayloka.kamar.tipe pengelola,model_stayloka_kamar_tipe,stayloka.group_pengelola,1,1,1,0
+access_stayloka_kamar_staf,stayloka.kamar staf,model_stayloka_kamar,stayloka.group_staf,1,0,0,0
+access_stayloka_kamar_admin,stayloka.kamar owner,model_stayloka_kamar,stayloka.group_admin_properti,1,1,1,0
+access_stayloka_kamar_pengelola,stayloka.kamar pengelola,model_stayloka_kamar,stayloka.group_pengelola,1,1,1,0
+access_stayloka_kanal_admin,stayloka.kanal owner,model_stayloka_kanal,stayloka.group_admin_properti,1,1,1,0
+access_stayloka_kanal_pengelola,stayloka.kanal pengelola,model_stayloka_kanal,stayloka.group_pengelola,1,1,1,0
+access_stayloka_konten_kategori_admin,stayloka.konten.kategori owner,model_stayloka_konten_kategori,stayloka.group_admin_properti,1,1,1,0
+access_stayloka_konten_kategori_pengelola,stayloka.konten.kategori pengelola,model_stayloka_konten_kategori,stayloka.group_pengelola,1,1,1,0
+access_stayloka_konten_admin,stayloka.konten owner,model_stayloka_konten,stayloka.group_admin_properti,1,1,1,0
+access_stayloka_konten_pengelola,stayloka.konten pengelola,model_stayloka_konten,stayloka.group_pengelola,1,1,1,0
+access_stayloka_publikasi_admin,stayloka.publikasi owner,model_stayloka_publikasi,stayloka.group_admin_properti,1,0,0,0
+access_stayloka_publikasi_pengelola,stayloka.publikasi pengelola,model_stayloka_publikasi,stayloka.group_pengelola,1,0,0,0
+access_stayloka_buat_akun_admin,stayloka.buat.akun owner,model_stayloka_buat_akun,stayloka.group_admin_properti,1,1,1,1
+access_stayloka_buat_akun_pengelola,stayloka.buat.akun pengelola,model_stayloka_buat_akun,stayloka.group_pengelola,1,1,1,1
+access_stayloka_perpanjang_pengelola,stayloka.perpanjang pengelola,model_stayloka_perpanjang,stayloka.group_pengelola,1,1,1,1

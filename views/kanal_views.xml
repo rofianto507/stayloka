@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_stayloka_kanal_list" model="ir.ui.view">
+        <field name="name">stayloka.kanal.list</field>
+        <field name="model">stayloka.kanal</field>
+        <field name="arch" type="xml">
+            <list class="o_stayloka" delete="0">
+                <field name="properti_id" groups="stayloka.group_pengelola"/>
+                <field name="nomor"/>
+                <field name="logo" widget="image" options="{'size': [32, 32]}"/>
+                <field name="name"/>
+                <field name="sumber"/>
+                <field name="nilai"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stayloka_kanal_form" model="ir.ui.view">
+        <field name="name">stayloka.kanal.form</field>
+        <field name="model">stayloka.kanal</field>
+        <field name="arch" type="xml">
+            <form class="o_stayloka" delete="0">
+                <sheet>
+                    <widget name="web_ribbon" title="Diarsipkan" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="logo" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="TVRI Nasional"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="properti_id" groups="stayloka.group_pengelola" options="{'no_create': True}"/>
+                            <field name="nomor"/>
+                            <field name="sumber"/>
+                            <field name="nilai" placeholder="udp://239.1.1.1:5000"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_stayloka_kanal_search" model="ir.ui.view">
+        <field name="name">stayloka.kanal.search</field>
+        <field name="model">stayloka.kanal</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="properti_id" groups="stayloka.group_pengelola"/>
+                <filter name="f_iptv" string="IPTV" domain="[('sumber', '=', 'iptv')]"/>
+                <filter name="f_tuner" string="Tuner TV" domain="[('sumber', '=', 'tuner')]"/>
+                <filter name="f_hdmi" string="HDMI" domain="[('sumber', '=', 'hdmi')]"/>
+                <filter name="f_aplikasi" string="Aplikasi" domain="[('sumber', '=', 'aplikasi')]"/>
+                <separator/>
+                <filter name="f_arsip" string="Diarsipkan" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="g_sumber" string="Sumber" context="{'group_by': 'sumber'}"/>
+                    <filter name="g_properti" string="Properti" context="{'group_by': 'properti_id'}"
+                            groups="stayloka.group_pengelola"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_stayloka_kanal" model="ir.actions.act_window">
+        <field name="name">Kanal TV</field>
+        <field name="res_model">stayloka.kanal</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Tambahkan kanal TV pertama Anda</p>
+            <p>Kanal bisa berasal dari IPTV, tuner antena/kabel, input HDMI, atau aplikasi Android.
+               Setelah selesai, tekan Terbitkan ke TV di halaman properti.</p>
+        </field>
+    </record>
+</odoo>

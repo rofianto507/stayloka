@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ─── tipe kamar ─── -->
+    <record id="view_stayloka_kamar_tipe_list" model="ir.ui.view">
+        <field name="name">stayloka.kamar.tipe.list</field>
+        <field name="model">stayloka.kamar.tipe</field>
+        <field name="arch" type="xml">
+            <list class="o_stayloka" editable="bottom" delete="0">
+                <field name="sequence" widget="handle"/>
+                <field name="properti_id" groups="stayloka.group_pengelola" options="{'no_create': True}"/>
+                <field name="name"/>
+                <field name="jumlah_kamar"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stayloka_kamar_tipe_search" model="ir.ui.view">
+        <field name="name">stayloka.kamar.tipe.search</field>
+        <field name="model">stayloka.kamar.tipe</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="properti_id" groups="stayloka.group_pengelola"/>
+                <filter name="f_arsip" string="Diarsipkan" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="g_properti" string="Properti" context="{'group_by': 'properti_id'}"
+                            groups="stayloka.group_pengelola"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_stayloka_kamar_tipe" model="ir.actions.act_window">
+        <field name="name">Tipe Kamar</field>
+        <field name="res_model">stayloka.kamar.tipe</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Tambahkan tipe kamar pertama Anda</p>
+            <p>Misalnya Deluxe, Superior, atau Suite. Tipe dipakai untuk mengelompokkan kamar.</p>
+        </field>
+    </record>
+
+    <!-- ─── kamar ─── -->
+    <record id="view_stayloka_kamar_list" model="ir.ui.view">
+        <field name="name">stayloka.kamar.list</field>
+        <field name="model">stayloka.kamar</field>
+        <field name="arch" type="xml">
+            <list class="o_stayloka" editable="bottom" delete="0">
+                <field name="properti_id" groups="stayloka.group_pengelola" options="{'no_create': True}"/>
+                <field name="nomor"/>
+                <field name="lantai"/>
+                <field name="tipe_id" options="{'no_create': True}"/>
+                <field name="keterangan" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stayloka_kamar_form" model="ir.ui.view">
+        <field name="name">stayloka.kamar.form</field>
+        <field name="model">stayloka.kamar</field>
+        <field name="arch" type="xml">
+            <form class="o_stayloka" delete="0">
+                <sheet>
+                    <widget name="web_ribbon" title="Diarsipkan" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="nomor"/>
+                        <h1><field name="nomor" placeholder="101"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="properti_id" groups="stayloka.group_pengelola" options="{'no_create': True}"/>
+                            <field name="lantai"/>
+                            <field name="tipe_id" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="keterangan"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_stayloka_kamar_search" model="ir.ui.view">
+        <field name="name">stayloka.kamar.search</field>
+        <field name="model">stayloka.kamar</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="nomor"/>
+                <field name="tipe_id"/>
+                <field name="lantai"/>
+                <field name="properti_id" groups="stayloka.group_pengelola"/>
+                <filter name="f_arsip" string="Diarsipkan" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="g_tipe" string="Tipe" context="{'group_by': 'tipe_id'}"/>
+                    <filter name="g_lantai" string="Lantai" context="{'group_by': 'lantai'}"/>
+                    <filter name="g_properti" string="Properti" context="{'group_by': 'properti_id'}"
+                            groups="stayloka.group_pengelola"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_stayloka_kamar" model="ir.actions.act_window">
+        <field name="name">Kamar</field>
+        <field name="res_model">stayloka.kamar</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Tambahkan kamar pertama Anda</p>
+            <p>Isi nomor, lantai, dan tipe kamar. TV nanti dipasangkan ke kamar ini.</p>
+        </field>
+    </record>
+</odoo>

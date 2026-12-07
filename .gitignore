@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Odoo
+*.log
+*.pot
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*.url
+Claude outputs/
+
+# Catatan kerja internal
+CONTEXT.md
+
+# Draf rancangan (tidak dimuat Odoo)
+_draf/
