@@ -239,17 +239,14 @@ $dasbor-hijau: #2E7D5B;
         height: 280px;
         width: 100%;
     }
+    // Tinggi sama dengan kanvas; kepala tabel menempel saat digulir
     .stayloka-grafik-tabel {
-        max-height: 280px;
+        height: 280px;
         overflow-y: auto;
 
-        td, th {
-            font-variant-numeric: tabular-nums;
-        }
         thead th {
             position: sticky;
             top: 0;
-            background: #fff;
         }
     }
     .stayloka-grafik-kosong {
@@ -266,7 +263,9 @@ $dasbor-hijau: #2E7D5B;
         color: $dasbor-batu;
         font-weight: 600;
     }
-    .stayloka-daftar {
+    // Satu gaya untuk tabel tindak lanjut dan tampilan tabel pada grafik
+    .stayloka-daftar,
+    .stayloka-grafik-tabel {
         table {
             font-variant-numeric: tabular-nums;
         }
@@ -320,6 +319,9 @@ $dasbor-hijau: #2E7D5B;
     }
     .stayloka-titik-bahaya {
         background-color: #dc3c3d;
+    }
+    .stayloka-titik-berhenti {
+        background-color: $dasbor-batu;
     }
     .stayloka-lewat {
         color: $dasbor-bata;

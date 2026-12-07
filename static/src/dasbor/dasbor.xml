@@ -101,16 +101,22 @@
                                     </div>
                                     <div t-if="g.kosong" class="stayloka-grafik-kosong text-muted" t-esc="g.kosong"/>
                                     <div t-elif="tampilTabel(g)" class="stayloka-grafik-tabel">
-                                        <table class="table table-sm mb-0">
+                                        <table class="table mb-0">
                                             <thead>
                                                 <tr>
-                                                    <th/>
+                                                    <th t-esc="judulKategori(g)"/>
                                                     <th t-foreach="g.seri" t-as="s" t-key="s_index" class="text-end" t-esc="s.nama"/>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 <tr t-foreach="g.kategori" t-as="k" t-key="k_index">
-                                                    <td t-esc="k"/>
+                                                    <td class="stayloka-daftar-nama">
+                                                        <span class="stayloka-status">
+                                                            <span t-if="g.warna_item"
+                                                                  t-attf-class="stayloka-titik stayloka-titik-{{ g.warna_item[k_index] }}"/>
+                                                            <t t-esc="k"/>
+                                                        </span>
+                                                    </td>
                                                     <td t-foreach="g.seri" t-as="s" t-key="s_index" class="text-end"
                                                         t-esc="nilai(s.data[k_index], g.satuan)"/>
                                                 </tr>

@@ -385,6 +385,11 @@ export class StaylokaDasbor extends Component {
         return tg + " " + LOKAL_ID.months.shorthand[bl - 1] + " " + th;
     }
 
+    /** Kepala kolom pertama pada tampilan tabel grafik. */
+    judulKategori(g) {
+        return { status: "Status", tv_properti: "Properti", pendapatan: "Bulan" }[g.id] || "Tanggal";
+    }
+
     /** Angka dan sisa waktu rata kanan, nama ditebalkan. */
     kelasSel(jenis) {
         return { angka: "text-end", sisa: "text-end text-nowrap", nama: "stayloka-daftar-nama", teks: "text-nowrap", status: "text-nowrap" }[jenis];
