@@ -45,6 +45,21 @@ class Konten(models.Model):
     tayang_mulai = fields.Date('Tayang Mulai')
     tayang_selesai = fields.Date('Tayang Sampai')
     active = fields.Boolean('Aktif', default=True)
+    status_tayang = fields.Selection(
+        [('tayang', 'Tayang'), ('terjadwal', 'Terjadwal'), ('berakhir', 'Berakhir')],
+        string='Status Tayang', compute='_compute_status_tayang')
+
+    @api.depends('tayang_mulai', 'tayang_selesai')
+    @api.depends_context('tz')
+    def _compute_status_tayang(self):
+        hari_ini = fields.Date.context_today(self)
+        for rec in self:
+            if rec.tayang_mulai and rec.tayang_mulai > hari_ini:
+                rec.status_tayang = 'terjadwal'
+            elif rec.tayang_selesai and rec.tayang_selesai < hari_ini:
+                rec.status_tayang = 'berakhir'
+            else:
+                rec.status_tayang = 'tayang'
 
     @api.constrains('kategori_id', 'properti_id')
     def _check_kategori_properti(self):

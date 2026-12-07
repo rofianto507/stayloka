@@ -25,24 +25,48 @@
     </record>
 
     <!-- ─── konten ─── -->
+    <!-- Kartu bergrid, seragam dengan Status Kamar: satu pil per kartu, nama properti hanya untuk pengelola.
+         Tidak dikelompokkan bawaan (kategori dibuat per properti, jadi kolomnya berulang); tetap bisa lewat
+         Group By. -->
     <record id="view_stayloka_konten_kanban" model="ir.ui.view">
         <field name="name">stayloka.konten.kanban</field>
         <field name="model">stayloka.konten</field>
         <field name="arch" type="xml">
-            <kanban class="o_stayloka" default_group_by="kategori_id" quick_create="false">
+            <kanban class="o_stayloka stayloka-konten" quick_create="false" sample="0">
+                <field name="gambar"/>
+                <field name="status_tayang"/>
+                <field name="tayang_mulai"/>
                 <field name="tayang_selesai"/>
                 <templates>
-                    <t t-name="card" class="flex-row">
-                        <aside class="o_kanban_aside_full">
-                            <field name="gambar" widget="image" options="{'size': [96, 54]}" class="me-2"/>
-                        </aside>
-                        <main>
-                            <field name="judul" class="fw-bold"/>
-                            <field name="isi" class="text-muted small text-truncate"/>
-                            <div t-if="record.tayang_selesai.raw_value" class="small text-muted">
-                                Tayang sampai <field name="tayang_selesai"/>
-                            </div>
-                        </main>
+                    <t t-name="card">
+                        <div class="stayloka-konten-foto">
+                            <field t-if="record.gambar.raw_value" name="gambar" widget="image"
+                                   options="{'img_class': 'stayloka-konten-gambar'}"/>
+                            <i t-else="" class="fa fa-picture-o" title="Belum ada gambar"/>
+                        </div>
+                        <div class="stayloka-kartu-properti" groups="stayloka.group_pengelola">
+                            <i class="fa fa-building-o" title="Properti"/>
+                            <field name="properti_id"/>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <field name="judul" class="stayloka-konten-judul"/>
+                            <span t-attf-class="stayloka-pil stayloka-pil-{{ record.status_tayang.raw_value }}">
+                                <t t-esc="record.status_tayang.value"/>
+                            </span>
+                        </div>
+                        <div class="text-muted small">
+                            <field name="kategori_id"/>
+                        </div>
+                        <div class="stayloka-konten-isi">
+                            <field name="isi"/>
+                        </div>
+                        <div class="stayloka-konten-masa">
+                            <t t-if="record.tayang_mulai.raw_value or record.tayang_selesai.raw_value">
+                                <i class="fa fa-calendar" title="Masa tayang"/>
+                                <t t-if="record.tayang_mulai.raw_value">Dari <field name="tayang_mulai"/></t>
+                                <t t-if="record.tayang_selesai.raw_value"> sampai <field name="tayang_selesai"/></t>
+                            </t>
+                        </div>
                     </t>
                 </templates>
             </kanban>
@@ -58,6 +82,8 @@
                 <field name="properti_id" groups="stayloka.group_pengelola"/>
                 <field name="kategori_id"/>
                 <field name="judul"/>
+                <field name="status_tayang" widget="badge" decoration-info="status_tayang == 'tayang'"
+                       decoration-danger="status_tayang == 'berakhir'"/>
                 <field name="tayang_mulai" optional="show"/>
                 <field name="tayang_selesai" optional="show"/>
             </list>

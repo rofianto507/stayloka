@@ -33,6 +33,20 @@ class TestCmsC2(TransactionCase):
         return new_test_user(cls.env, login=login, groups='base.group_user,stayloka.%s' % peran,
                              stayloka_properti_id=properti.id if properti else False)
 
+    def test_status_tayang_dan_tampilan_konten(self):
+        kategori = self.env['stayloka.konten.kategori'].with_user(self.owner_a).create({'name': 'Status'})
+        hari_ini = date.today()
+        konten = self.env['stayloka.konten'].with_user(self.owner_a).create([
+            {'kategori_id': kategori.id, 'judul': 'Selalu'},
+            {'kategori_id': kategori.id, 'judul': 'Nanti', 'tayang_mulai': hari_ini + timedelta(days=3)},
+            {'kategori_id': kategori.id, 'judul': 'Lewat', 'tayang_selesai': hari_ini - timedelta(days=3)},
+        ])
+        self.assertEqual(konten.mapped('status_tayang'), ['tayang', 'terjadwal', 'berakhir'])
+        kanban = self.env.ref('stayloka.view_stayloka_konten_kanban').id
+        for user, ada_properti in ((self.pengelola, True), (self.owner_a, False)):
+            arch = self.env['stayloka.konten'].with_user(user).get_views([(kanban, 'kanban')])['views']['kanban']['arch']
+            self.assertEqual('name="properti_id"' in arch, ada_properti, user.login)
+
     def _isi_hotel_a(self):
         Kanal = self.env['stayloka.kanal'].with_user(self.owner_a)
         kanal = Kanal.create([

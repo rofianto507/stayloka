@@ -60,9 +60,10 @@ $stayloka-batu: #4A5272;    // teks sekunder
     }
 }
 
-// ── Status Kamar (front desk) ──────────────────────────────────────────
-.stayloka-status-kamar {
-    .stayloka-kamar-properti {
+// ── Kartu kanban: bersama Status Kamar dan Konten ──────────────────────
+.stayloka-status-kamar,
+.stayloka-konten {
+    .stayloka-kartu-properti {
         display: flex;
         align-items: center;
         gap: 0.4rem;
@@ -77,11 +78,6 @@ $stayloka-batu: #4A5272;    // teks sekunder
         overflow: hidden;
         text-overflow: ellipsis;
     }
-    .stayloka-kamar-nomor {
-        color: $stayloka-malam;
-        font-size: 1.4rem;
-        font-weight: 700;
-    }
     // Satu-satunya pil di kartu; lebar tetap supaya seragam
     .stayloka-pil {
         flex: 0 0 auto;
@@ -93,15 +89,85 @@ $stayloka-batu: #4A5272;    // teks sekunder
         font-weight: 600;
         text-align: center;
     }
-    .stayloka-pil-terisi {
+    .stayloka-pil-terisi,
+    .stayloka-pil-tayang {
         background-color: $stayloka-malam;
         border-color: $stayloka-malam;
         color: #fff;
     }
-    .stayloka-pil-kosong {
+    .stayloka-pil-kosong,
+    .stayloka-pil-terjadwal {
         background-color: #fff;
         border-color: #c9cddb;
         color: $stayloka-batu;
+    }
+    .stayloka-pil-berakhir {
+        background-color: #fff;
+        border-color: $stayloka-bata;
+        color: $stayloka-bata;
+    }
+}
+
+// ── Konten ─────────────────────────────────────────────────────────────
+.stayloka-konten {
+    .stayloka-konten-foto {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        aspect-ratio: 16 / 9;
+        margin-bottom: 0.5rem;
+        overflow: hidden;
+        border-radius: 0.35rem;
+        background-color: $stayloka-kabut;
+        color: #b8bccb;
+        font-size: 2rem;
+
+        .o_field_image,
+        .o_field_image > div {
+            width: 100%;
+            height: 100%;
+        }
+        .stayloka-konten-gambar {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    }
+    .stayloka-konten-judul {
+        color: $stayloka-malam;
+        font-size: 1.05rem;
+        font-weight: 700;
+    }
+    // Dua baris teks, tinggi tetap supaya kartu sejajar
+    .stayloka-konten-isi {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+        min-height: 2.5em;
+        margin-top: 0.35rem;
+        color: $stayloka-batu;
+        font-size: 0.82rem;
+        line-height: 1.25;
+    }
+    .stayloka-konten-masa {
+        min-height: 1.4rem;
+        margin-top: 0.35rem;
+        color: $stayloka-batu;
+        font-size: 0.78rem;
+
+        .fa {
+            margin-right: 0.25rem;
+        }
+    }
+}
+
+// ── Status Kamar (front desk) ──────────────────────────────────────────
+.stayloka-status-kamar {
+    .stayloka-kamar-nomor {
+        color: $stayloka-malam;
+        font-size: 1.4rem;
+        font-weight: 700;
     }
     // Tinggi tetap supaya kartu berpenghuni dan kosong sejajar
     .stayloka-kamar-tamu {

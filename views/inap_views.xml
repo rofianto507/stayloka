@@ -155,7 +155,7 @@
                 <field name="perlu_dicek"/>
                 <templates>
                     <t t-name="card">
-                        <div class="stayloka-kamar-properti" groups="stayloka.group_pengelola">
+                        <div class="stayloka-kartu-properti" groups="stayloka.group_pengelola">
                             <i class="fa fa-building-o" title="Properti"/>
                             <field name="properti_id"/>
                         </div>
