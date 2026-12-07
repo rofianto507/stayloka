@@ -34,25 +34,23 @@
 
                 <div t-attf-class="container-fluid px-4 pb-4 stayloka-isi {{ state.memuat ? 'stayloka-memuat' : '' }}">
                     <!-- Kartu angka: keadaan sekarang -->
-                    <t t-foreach="state.data.bagian" t-as="bagian" t-key="bagian_index">
-                        <h5 class="stayloka-dasbor-bagian mt-4 mb-2" t-esc="bagian.judul"/>
-                        <div class="row g-3">
-                            <div class="col-6 col-md-4 col-xl-3" t-foreach="bagian.kartu" t-as="kartu" t-key="kartu_index">
-                                <div t-att-class="kelasKartu(kartu)" t-on-click="() => this.buka(kartu.aksi)">
-                                    <div class="card-body d-flex align-items-start gap-3">
+                    <div class="row g-3 mt-1">
+                        <div class="col-6 col-lg-3" t-foreach="kartuSemua" t-as="kartu" t-key="kartu_index">
+                            <div t-att-class="kelasKartu(kartu)" t-on-click="() => this.buka(kartu.aksi)"
+                                 t-att-title="kartu.keterangan">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-start gap-2">
+                                        <div class="stayloka-kartu-label flex-grow-1" t-esc="kartu.label"/>
                                         <div class="stayloka-kartu-ikon">
                                             <i t-attf-class="fa {{ kartu.ikon }}" aria-hidden="true"/>
                                         </div>
-                                        <div class="flex-grow-1 min-w-0">
-                                            <div class="stayloka-kartu-label" t-esc="kartu.label"/>
-                                            <div class="stayloka-kartu-nilai" t-esc="kartu.nilai"/>
-                                            <div t-if="kartu.keterangan" class="small text-muted" t-esc="kartu.keterangan"/>
-                                        </div>
                                     </div>
+                                    <div class="stayloka-kartu-nilai" t-esc="kartu.nilai"/>
+                                    <div t-if="kartu.keterangan" class="stayloka-kartu-ket" t-esc="kartu.keterangan"/>
                                 </div>
                             </div>
                         </div>
-                    </t>
+                    </div>
 
                     <!-- Grafik: mengikuti rentang tanggal -->
                     <h5 class="stayloka-dasbor-bagian mt-4 mb-2">Grafik</h5>

@@ -316,6 +316,11 @@ export class StaylokaDasbor extends Component {
         }
     }
 
+    /** Semua kartu angka dalam satu deret (urutan bagian dari server dipertahankan). */
+    get kartuSemua() {
+        return this.state.data.bagian.flatMap((b) => b.kartu);
+    }
+
     tampilTabel(g) {
         return Boolean(this.state.tabel[g.id]);
     }

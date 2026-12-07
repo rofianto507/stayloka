@@ -95,28 +95,42 @@ $dasbor-hijau: #2E7D5B;
         box-shadow: 0 1px 2px rgba($dasbor-malam, 0.08);
         transition: box-shadow 0.15s ease, transform 0.15s ease;
 
+        .card-body {
+            padding: 0.85rem 0.9rem;
+        }
         .stayloka-kartu-ikon {
             flex: 0 0 auto;
-            width: 2.4rem;
-            height: 2.4rem;
+            width: 1.9rem;
+            height: 1.9rem;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
             background-color: rgba($dasbor-malam, 0.08);
             color: $dasbor-malam;
-            font-size: 1.05rem;
+            font-size: 0.9rem;
         }
         .stayloka-kartu-nilai {
             font-size: 1.75rem;
             font-weight: 700;
-            line-height: 1.15;
+            line-height: 1.1;
+            margin-top: 0.15rem;
             color: $dasbor-malam;
         }
         .stayloka-kartu-label {
             color: $dasbor-batu;
             font-weight: 500;
-            font-size: 0.85rem;
+            font-size: 0.82rem;
+            line-height: 1.25;
+            min-height: 2.05em; // label dua baris tidak menggeser angka antarkartu
+        }
+        .stayloka-kartu-ket {
+            color: $dasbor-batu;
+            opacity: 0.8;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
     }
     .stayloka-nada-baik {

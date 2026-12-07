@@ -20,6 +20,7 @@ from odoo.tools import format_date
 JATUH_TEMPO_HARI = 30
 GAGAL_SEJAK = timedelta(days=7)
 BARIS_MAKS = 8
+KARTU_MAKS = 8  # kartu KPI: 4 per baris di layar lebar, 2 per baris di ponsel
 RENTANG_BAWAAN = 30   # hari, termasuk hari ini
 RENTANG_MAKS = 366
 TV_PROPERTI_MAKS = 10
@@ -138,13 +139,12 @@ class Dasbor(models.AbstractModel):
         jumlah = Tv.search_count(terpasang)
         online = Tv.search_count(terpasang + [('online', '=', True)])
         offline = jumlah - online
+        # Jumlah online cukup di keterangan (online = terpasang - offline), supaya kartu maksimal 8.
+        keterangan = '%d online' % online + (', kuota %d' % kuota if kuota is not None else '')
         return [
             self._kartu('TV Terpasang', jumlah, 'biasa',
                         self._aksi('TV Terpasang', 'stayloka.tv', terpasang),
-                        keterangan='dari kuota %d' % kuota if kuota is not None else None, ikon='fa-television'),
-            self._kartu('TV Online', online, 'baik' if online else 'biasa',
-                        self._aksi('TV Online', 'stayloka.tv', terpasang + [('online', '=', True)]),
-                        ikon='fa-wifi'),
+                        keterangan=keterangan, ikon='fa-television'),
             self._kartu('TV Offline', offline, 'bahaya' if offline else 'baik',
                         self._aksi('TV Offline', 'stayloka.tv', terpasang + [('online', '=', False)]),
                         keterangan='tanpa sinyal lebih dari 5 menit' if offline else None, ikon='fa-plug'),

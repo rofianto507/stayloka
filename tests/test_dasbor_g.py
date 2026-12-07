@@ -5,6 +5,8 @@ from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, new_test_user, tagged
 
+from ..models.dasbor import KARTU_MAKS
+
 IP = '10.0.0.11'
 
 
@@ -79,8 +81,7 @@ class TestDasbor(TransactionCase):
         self.assertEqual(kartu['Kamar Terisi']['nilai'], 1, 'tamu hotel B tidak ikut dihitung')
         self.assertEqual(kartu['Kamar Kosong']['nilai'], 2)
         self.assertEqual(kartu['TV Terpasang']['nilai'], 2)
-        self.assertEqual(kartu['TV Terpasang']['keterangan'], 'dari kuota 4')
-        self.assertEqual(kartu['TV Online']['nilai'], 1)
+        self.assertEqual(kartu['TV Terpasang']['keterangan'], '1 online, kuota 4')
         self.assertEqual(kartu['TV Offline']['nilai'], 1)
         self.assertEqual(kartu['TV Offline']['nada'], 'bahaya')
         self.assertEqual(kartu['Status Langganan']['nilai'], 'Aktif')
@@ -164,6 +165,12 @@ class TestDasbor(TransactionCase):
         tv = grafik['tv_properti']
         self.assertTrue(tv['tumpuk'])
         self.assertLessEqual(len(tv['kategori']), 10)
+
+    def test_kartu_maksimal(self):
+        """Kartu KPI paling banyak KARTU_MAKS supaya rapi di layar lebar maupun ponsel."""
+        for user in (self.owner_a, self.staf_a, self.pengelola):
+            jumlah = sum(len(b['kartu']) for b in self._data(user)['bagian'])
+            self.assertLessEqual(jumlah, KARTU_MAKS, user.login)
 
     def test_dasbor_ditolak(self):
         with self.assertRaises(AccessError):
