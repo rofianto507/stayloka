@@ -42,11 +42,15 @@
                             </div>
                         </div>
                         <div class="stayloka-filter-aktif">
-                            <i class="fa fa-info-circle" aria-hidden="true"/> Filter aktif:
-                            <i class="fa fa-building-o ms-1" aria-hidden="true"/>
-                            <span t-esc="namaMitra"/>
-                            <i class="fa fa-calendar ms-1" aria-hidden="true"/>
-                            <span t-esc="teksPeriode"/>
+                            <span class="stayloka-filter-label"><i class="fa fa-filter" aria-hidden="true"/> Filter aktif</span>
+                            <span class="stayloka-filter-chip">
+                                <i class="fa fa-building-o" aria-hidden="true"/>
+                                <span t-esc="namaMitra"/>
+                            </span>
+                            <span class="stayloka-filter-chip">
+                                <i class="fa fa-calendar" aria-hidden="true"/>
+                                <span t-esc="teksPeriode"/>
+                            </span>
                         </div>
                     </div>
                 </div>

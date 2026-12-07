@@ -86,7 +86,11 @@ class TestDasbor(TransactionCase):
         self.assertEqual(kartu['TV Offline']['nada'], 'bahaya')
         self.assertEqual(kartu['Status Langganan']['nilai'], 'Aktif')
         self.assertIn('Versi Terbit', kartu)
-        self.assertEqual([b['sel'][0] for b in data['daftar'][0]['baris']], ['2'], 'TV offline hotel A saja')
+        self.assertEqual(data['daftar'], [], 'mitra tanpa tabel')
+        self.assertEqual(data['bagian'][0]['kartu'][0]['label'], 'Status Langganan', 'pojok kiri atas')
+        self.assertTrue(data['bagian'][0]['kartu'][0]['sorot'])
+        self.assertEqual(data['bagian'][0]['kartu'][0]['keterangan'][:9], 'berakhir ')
+        self.assertNotIn('/', data['bagian'][0]['kartu'][0]['keterangan'])
         self._cek_aksi_bisa_dibuka(self.owner_a, data)
 
     def test_dasbor_staf(self):
@@ -125,7 +129,7 @@ class TestDasbor(TransactionCase):
         self.env['stayloka.inap'].with_user(self.staf_a).create({'kamar_id': self.kamar_a[1].id, 'nama_tamu': 'A2'})
         data = self._data(self.owner_a)
         grafik = self._grafik(data)
-        self.assertEqual(list(grafik), ['hunian', 'checkin', 'hapus_tv'])
+        self.assertEqual(list(grafik), ['hunian', 'checkin'])
         self.assertEqual(len(grafik['hunian']['kategori']), 30, 'bawaan 30 hari')
         # Hari terakhir = hari ini; tamu hotel B tidak ikut dihitung
         checkin, checkout = grafik['checkin']['seri']
@@ -133,12 +137,9 @@ class TestDasbor(TransactionCase):
         self.assertEqual(sum(checkin['data']), 2)
         # Malam ini: A1 check-out hari ini tetap dihitung satu malam, A2 menginap: 2 dari 3 kamar
         self.assertEqual(grafik['hunian']['seri'][0]['data'][-1], 66.7)
-        self.assertEqual(sum(grafik['hapus_tv']['seri'][0]['data']), 1)
-        self.assertIsNone(grafik['hapus_tv']['kosong'])
         # Staf hotel B tidak melihat check-in hotel A
         grafik_b = self._grafik(self._data(self.staf_b))
         self.assertEqual(grafik_b['checkin']['seri'][0]['data'][-1], 2)
-        self.assertIsNotNone(grafik_b['hapus_tv']['kosong'], 'belum ada check-out di hotel B')
 
     def test_grafik_periode(self):
         Dasbor = self.env['stayloka.dasbor'].with_user(self.owner_a)

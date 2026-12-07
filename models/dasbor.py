@@ -25,8 +25,6 @@ RENTANG_BAWAAN = 30   # hari, termasuk hari ini
 RENTANG_MAKS = 366
 TV_PROPERTI_MAKS = 10
 BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
-WARNA_HAPUS = {'berhasil': 'baik', 'dicek': 'netral', 'menunggu': 'waspada', 'gagal': 'bahaya',
-               'tanpa_tv': 'netral'}
 WARNA_STATUS = {'aktif': 'baik', 'tenggang': 'waspada', 'ditangguhkan': 'bahaya', 'draf': 'netral',
                 'berhenti': 'berhenti'}
 
@@ -73,9 +71,10 @@ class Dasbor(models.AbstractModel):
         return aksi
 
     @staticmethod
-    def _kartu(label, nilai, nada='biasa', aksi=None, keterangan=None, ikon='fa-circle'):
+    def _kartu(label, nilai, nada='biasa', aksi=None, keterangan=None, ikon='fa-circle', sorot=False):
+        # sorot: kartu berlatar penuh warna nada (dipakai untuk status langganan)
         return {'label': label, 'nilai': nilai, 'nada': nada, 'aksi': aksi, 'keterangan': keterangan,
-                'ikon': ikon}
+                'ikon': ikon, 'sorot': sorot}
 
     @staticmethod
     def _grafik(kode, judul, jenis, kategori, seri, satuan='jumlah', subjudul=None, tumpuk=False,
@@ -178,24 +177,6 @@ class Dasbor(models.AbstractModel):
                            keterangan='7 hari terakhir', ikon='fa-exclamation-triangle')
 
     @api.model
-    def _daftar_tv_offline(self, domain_properti, dengan_properti):
-        sekarang = fields.Datetime.now()
-        tv = self.env['stayloka.tv'].search(
-            domain_properti + [('status_pasang', '=', 'terpasang'), ('online', '=', False)],
-            order='terakhir_terlihat asc', limit=BARIS_MAKS)
-        kolom = (['Properti'] if dengan_properti else []) + ['Kamar', 'Terakhir terlihat']
-        return {
-            'judul': 'TV offline paling lama',
-            'kolom': kolom,
-            'kosong': 'Semua TV online.',
-            'baris': [{
-                'sel': ([t.properti_id.name] if dengan_properti else [])
-                       + [t.kamar_id.nomor, sejak(t.terakhir_terlihat, sekarang)],
-                'aksi': self._aksi('TV', 'stayloka.tv', res_id=t.id),
-            } for t in tv],
-        }
-
-    @api.model
     def _per_hari(self, model, domain, kolom, periode):
         """Jumlah record per tanggal lokal untuk kolom datetime, urut sesuai periode['hari']."""
         hitung = Counter()
@@ -228,8 +209,8 @@ class Dasbor(models.AbstractModel):
             ]},
             {'judul': 'TV', 'kartu': self._kartu_tv(dom, properti.kuota_tv) + [self._kartu_perintah_gagal(dom)]},
         ]
-        if owner:
-            bagian.append({'judul': 'Langganan dan Tampilan TV', 'kartu': self._kartu_langganan(properti)})
+        if owner:  # Status Langganan di pojok kiri atas
+            bagian.insert(0, {'judul': 'Langganan dan Tampilan TV', 'kartu': self._kartu_langganan(properti)})
         kategori = [label_tanggal(h) for h in periode['hari']]
         grafik = [
             self._grafik_hunian(dom, kamar, periode, kategori),
@@ -239,14 +220,13 @@ class Dasbor(models.AbstractModel):
                 {'nama': 'Check-out', 'warna': 'seri2',
                  'data': self._per_hari('stayloka.inap', dom, 'waktu_checkout', periode)},
             ]),
-            self._grafik_hapus_tv(dom, periode),
         ]
         return {
             'judul': properti.name,
             'subjudul': 'Pengelola' if pengelola else ('Owner' if owner else 'Front Desk'),
             'bagian': bagian,
             'grafik': grafik,
-            'daftar': [self._daftar_tv_offline(dom, False)],
+            'daftar': [],
         }
 
     @api.model
@@ -278,28 +258,16 @@ class Dasbor(models.AbstractModel):
                             subjudul='dibandingkan %d kamar aktif saat ini' % jumlah_kamar)
 
     @api.model
-    def _grafik_hapus_tv(self, dom, periode):
-        Inap = self.env['stayloka.inap']
-        hasil = dict(Inap._read_group(
-            dom + [('status', '=', 'selesai'), ('waktu_checkout', '>=', periode['utc_mulai']),
-                   ('waktu_checkout', '<', periode['utc_akhir'])], ['status_hapus_tv'], ['__count']))
-        label = dict(Inap._fields['status_hapus_tv']._description_selection(self.env))
-        urutan = ['berhasil', 'dicek', 'menunggu', 'gagal', 'tanpa_tv']
-        return self._grafik('hapus_tv', 'Data tamu di TV sesudah check-out', 'batang',
-                            [label[k] for k in urutan],
-                            [{'nama': 'Tamu', 'warna': 'seri1', 'data': [hasil.get(k, 0) for k in urutan]}],
-                            warna_item=[WARNA_HAPUS[k] for k in urutan],
-                            subjudul='tamu yang check-out pada periode ini',
-                            kosong='Belum ada tamu check-out pada periode ini.')
-
-    @api.model
     def _kartu_langganan(self, properti):
         status = dict(properti._fields['status']._description_selection(self.env))[properti.status]
         nada = {'aktif': 'baik', 'tenggang': 'waspada', 'ditangguhkan': 'bahaya', 'berhenti': 'bahaya'}
         buka = self._aksi('Properti', 'stayloka.properti', res_id=properti.id)
+        ikon = {'aktif': 'fa-check-circle', 'tenggang': 'fa-hourglass-half', 'ditangguhkan': 'fa-pause-circle',
+                'berhenti': 'fa-stop-circle'}
+        akhir = properti.tanggal_berakhir
         kartu = [self._kartu('Status Langganan', status, nada.get(properti.status, 'biasa'), buka,
-                             keterangan='berakhir %s' % format_date(self.env, properti.tanggal_berakhir)
-                             if properti.tanggal_berakhir else None, ikon='fa-calendar-check-o')]
+                             keterangan='berakhir %d %s %d' % (akhir.day, BULAN[akhir.month - 1], akhir.year)
+                             if akhir else None, ikon=ikon.get(properti.status, 'fa-pencil'), sorot=True)]
         if properti.status in ('aktif', 'tenggang'):
             kartu.append(self._kartu(
                 'Versi Terbit', properti.versi_terbit or '-', 'waspada' if properti.perlu_terbit else 'baik', buka,

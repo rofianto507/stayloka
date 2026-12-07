@@ -36,12 +36,29 @@ $dasbor-hijau: #2E7D5B;
         }
     }
     .stayloka-filter-aktif {
-        margin-top: 0.4rem;
-        color: $dasbor-batu;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
         font-size: 0.78rem;
 
-        span {
+        .stayloka-filter-label {
+            color: $dasbor-batu;
+            margin-right: 0.15rem;
+        }
+        .stayloka-filter-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.15rem 0.6rem;
+            border-radius: 1rem;
+            background-color: rgba($dasbor-malam, 0.07);
             color: $dasbor-malam;
+
+            .fa {
+                color: $dasbor-batu;
+            }
         }
     }
     .stayloka-preset .btn-primary {
@@ -61,7 +78,7 @@ $dasbor-hijau: #2E7D5B;
             z-index: 1;
         }
         select {
-            width: 14rem;
+            width: 17rem;
             padding-left: 1.9rem;
         }
     }
