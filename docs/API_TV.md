@@ -77,7 +77,7 @@ Token wajib. Query opsional `versi_app`. Dipakai selama menunggu dipasang (mis. 
 | `status_pasang` | Isi `data` |
 |---|---|
 | `menunggu` | `kode_pasangan`, `kode_berlaku`. Kode diganti otomatis bila sudah kedaluwarsa (15 menit); selalu tampilkan kode dari jawaban terakhir. |
-| `terpasang` | `properti {kode, nama}`, `kamar {nomor}`, `layanan` (`aktif` / `ditangguhkan` / `berhenti`), `versi_terbit` (0 = belum pernah terbit) |
+| `terpasang` | `properti {kode, nama}`, `kamar {nomor}`, `layanan` (`aktif` / `ditangguhkan` / `berhenti`), `versi_terbit` (0 = belum pernah terbit), `pin_setelan` (4-8 angka; TV memintanya sebelum membuka layar setelan) |
 | `dilepas` | Tidak ada isi lain. Hapus token dan data tamu, lalu `/daftar` lagi. |
 
 ### POST `/detak`

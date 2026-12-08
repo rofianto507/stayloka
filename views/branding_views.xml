@@ -38,6 +38,9 @@
                             <field name="wifi_nama"/>
                             <field name="wifi_sandi"/>
                         </group>
+                        <group string="Keamanan TV">
+                            <field name="pin_tv"/>
+                        </group>
                     </group>
                     <group string="Latar Belakang TV">
                         <field name="jenis_latar" widget="radio" options="{'horizontal': true}" colspan="2"/>

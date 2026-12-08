@@ -4,6 +4,7 @@ Model terpisah dari properti supaya owner bisa mengubah branding tanpa punya hak
 di properti (paket, kuota, masa aktif, dan status tetap di tangan Pengelola Stayloka).
 """
 import re
+import secrets
 from string import Formatter
 
 from odoo import api, fields, models
@@ -14,6 +15,7 @@ from .gambar import validasi_gambar, validasi_video
 WARNA_UTAMA = '#17224D'   # Malam (brand kit)
 WARNA_AKSEN = '#FF6B4A'   # Sambut (brand kit)
 POLA_WARNA = re.compile(r'#[0-9A-Fa-f]{6}')
+POLA_PIN = re.compile(r'[0-9]{4,8}')
 SALAM_BAWAAN = 'Selamat datang, {nama_tamu}'
 ISIAN_SALAM = {'nama_tamu'}
 BAHASA = [('id', 'Indonesia'), ('en', 'English')]
@@ -48,8 +50,23 @@ class Branding(models.Model):
     zona_waktu = fields.Selection(ZONA_WAKTU, string='Zona Waktu', required=True, default='Asia/Jakarta')
     wifi_nama = fields.Char('Nama Wi-Fi Tamu')
     wifi_sandi = fields.Char('Sandi Wi-Fi Tamu')
+    # Dihitung per record, supaya properti lama pun mendapat PIN acak masing-masing saat upgrade
+    pin_tv = fields.Char('PIN Setelan TV', compute='_compute_pin_tv', store=True, readonly=False, copy=False,
+                         help='Diminta TV sebelum layar setelan server dibuka. 4 sampai 8 angka. '
+                              'Berlaku tanpa perlu Terbitkan ke TV.')
 
     _properti_unik = models.Constraint('unique(properti_id)', 'Setiap properti hanya punya satu branding.')
+
+    @api.depends('properti_id')
+    def _compute_pin_tv(self):
+        for rec in self:
+            rec.pin_tv = rec.pin_tv or '%06d' % secrets.randbelow(10 ** 6)
+
+    @api.constrains('pin_tv')
+    def _check_pin(self):
+        for rec in self:
+            if not POLA_PIN.fullmatch(rec.pin_tv or ''):
+                raise ValidationError('PIN setelan TV harus 4 sampai 8 angka.')
 
     @api.constrains('warna_utama', 'warna_aksen')
     def _check_warna(self):

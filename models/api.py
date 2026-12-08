@@ -121,6 +121,8 @@ class Api(models.AbstractModel):
             'kamar': {'nomor': tv.kamar_id.nomor},
             'layanan': LAYANAN[properti.status],
             'versi_terbit': properti._publikasi_terakhir().versi or 0,
+            # Langsung dari draf branding: ganti PIN tidak perlu terbit ulang
+            'pin_setelan': properti.sudo().branding_ids[:1].pin_tv or None,
         }
 
     @api.model
