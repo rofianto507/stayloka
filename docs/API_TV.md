@@ -9,7 +9,7 @@ Aturan bisnis ada di `models/api.py`, rute di `controllers/tv.py`. Bila dokumen 
 | Hal | Ketentuan |
 |---|---|
 | Awalan | `https://<server>/stayloka/api/tv` |
-| Database | Header **`X-Odoo-Database: <nama database>`** di **setiap** permintaan. Server berisi beberapa database; tanpa header ini jawabannya 404. |
+| Database | Server di internet memilih database dari nama domain (`dbfilter = ^%d$`, mis. `stayloka.selstudio.id` → `stayloka`) atau karena hanya punya satu database, jadi TV tidak mengirim apa pun. Server dengan beberapa database tanpa aturan itu (komputer pengembangan) butuh header **`X-Odoo-Database: <nama database>`** di setiap permintaan; tanpa itu jawabannya 404. |
 | Autentikasi | Header **`Authorization: Bearer <token>`**. Token didapat sekali dari `/daftar`, simpan di penyimpanan aman perangkat. TV tidak memakai sesi atau cookie Odoo. |
 | Format | JSON UTF-8. Badan POST: `Content-Type: application/json`, paling besar 4 KB. |
 | Bentuk jawaban | Berhasil: `{"ok": true, "data": …}`. Gagal: `{"ok": false, "galat": "pesan untuk ditampilkan"}`. |
