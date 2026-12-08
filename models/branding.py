@@ -35,6 +35,9 @@ class Branding(models.Model):
     _inherit = ['stayloka.data.properti']
     _rec_name = 'properti_id'
 
+    # Terisi awal dari alamat properti; sesudah itu milik owner (properti tidak bisa ditulis owner)
+    alamat_tv = fields.Char('Alamat di TV', compute='_compute_alamat_tv', store=True, readonly=False,
+                            help='Tampil di bawah nama properti pada layar TV. Kosongkan bila tidak ingin tampil.')
     logo = fields.Image('Logo', max_width=512, max_height=512)
     gambar_latar = fields.Image('Gambar Latar', max_width=1920, max_height=1080)
     jenis_latar = fields.Selection(JENIS_LATAR, string='Jenis Latar', required=True, default='gambar')
@@ -59,6 +62,16 @@ class Branding(models.Model):
     perlu_terbit = fields.Boolean(related='properti_id.perlu_terbit')
 
     _properti_unik = models.Constraint('unique(properti_id)', 'Setiap properti hanya punya satu branding.')
+
+    @api.depends('properti_id')
+    def _compute_alamat_tv(self):
+        for rec in self:
+            properti = rec.properti_id
+            bagian = [b.strip(' ,') for b in (properti.alamat or '').splitlines()]
+            kota = (properti.kota or '').strip()
+            if kota and kota.lower() not in (properti.alamat or '').lower():
+                bagian.append(kota)
+            rec.alamat_tv = ', '.join(b for b in bagian if b) or False
 
     @api.depends('properti_id')
     def _compute_pin_tv(self):

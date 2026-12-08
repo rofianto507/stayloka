@@ -164,7 +164,8 @@ Isi `konfigurasi` (skema 1):
     "logo": {"sha1": "…40 heksadesimal…", "url": "/stayloka/api/tv/media/…"},
     "gambar_latar": {"sha1": "…", "url": "…"},
     "latar_jenis": "gambar",
-    "latar_video": null
+    "latar_video": null,
+    "alamat": "Jl. Contoh No. 1, Kota"
   },
   "kamar": [{"id": 5, "nomor": "101", "lantai": "1", "tipe": "Deluxe"}],
   "kanal": [{"id": 9, "nomor": 1, "nama": "Info Hotel", "sumber": "aplikasi", "nilai": "id.contoh.info",
@@ -191,6 +192,7 @@ Isi `konfigurasi` (skema 1):
   - `gambar_latar` **selalu ada** bila `latar_jenis` = `video`. Tampilkan sebagai cadangan selama video belum selesai diunduh dan bila video gagal diunduh atau diputar. Sediakan juga pengaturan di aplikasi untuk mematikan video pada TV yang lemah.
   - Unduh video lewat `/media` seperti gambar. Berkas dikirim utuh (tanpa dukungan `Range`) dan disimpan per `sha1`, jadi hanya diunduh ulang bila video diganti. Periksa `sha1` sebelum memutar.
   - Aplikasi lama yang tidak mengenal `latar_jenis` tetap berjalan: ia hanya memakai `gambar_latar`. Penambahan ini tidak mengubah `skema`.
+- `branding.alamat` (satu baris) hanya ada bila diisi. Tampil di bawah nama properti.
 - `konten.isi` adalah **teks biasa**, bukan HTML.
 - `tayang_mulai` / `tayang_selesai` (tanggal, zona waktu properti): **TV yang menyaring** konten di luar masa tayang setiap hari, tanpa perlu versi baru.
 - `zona_waktu`: `WIB` (Asia/Jakarta), `WITA` (Asia/Makassar), `WIT` (Asia/Jayapura).

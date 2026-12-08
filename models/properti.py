@@ -376,6 +376,8 @@ class Properti(models.Model):
                 'gambar_latar': self._media(b, 'gambar_latar'),
                 'latar_jenis': b.jenis_latar or 'gambar',
                 'latar_video': self._media(b, 'video_latar') if b.jenis_latar == 'video' else None,
+                # Hanya bila diisi, supaya properti tanpa alamat tidak dianggap berubah
+                **({'alamat': b.alamat_tv} if b.alamat_tv else {}),
             },
             'kamar': [{'id': k.id, 'nomor': k.nomor, 'lantai': k.lantai or None, 'tipe': k.tipe_id.name or None}
                       for k in cari('stayloka.kamar')],

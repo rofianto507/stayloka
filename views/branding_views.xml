@@ -38,6 +38,7 @@
                     </div>
                     <group>
                         <group string="Tampilan TV">
+                            <field name="alamat_tv" placeholder="Jalan, kota"/>
                             <field name="warna_utama" widget="color"/>
                             <field name="warna_aksen" widget="color"/>
                             <field name="salam_sambutan" placeholder="Selamat datang, {nama_tamu}"/>

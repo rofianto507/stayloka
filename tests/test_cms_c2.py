@@ -163,6 +163,21 @@ class TestCmsC2(TransactionCase):
         with self.assertRaises(AccessError):
             self.hotel_b.branding_ids.with_user(self.owner_a).action_terbitkan()
 
+    def test_alamat_di_tv(self):
+        self._isi_hotel_a()
+        self.assertNotIn('alamat', self.hotel_a._snapshot()['branding'], 'tanpa alamat tidak ada kuncinya')
+        hotel = self.env['stayloka.properti'].create(
+            {'name': 'Hotel Alamat', 'kode': 'C2-AL', 'alamat': 'Jl. Danau No. 1\nTuktuk', 'kota': 'Samosir'})
+        branding = hotel.branding_ids
+        self.assertEqual(branding.alamat_tv, 'Jl. Danau No. 1, Tuktuk, Samosir')
+        self.assertEqual(hotel._snapshot()['branding']['alamat'], branding.alamat_tv)
+        # Isian owner tidak ditimpa perubahan alamat properti
+        branding_a = self.hotel_a.branding_ids.with_user(self.owner_a)
+        branding_a.alamat_tv = 'Jl. Pantai 8, Bali'
+        self.hotel_a.alamat = 'Alamat lain'
+        self.assertEqual(branding_a.alamat_tv, 'Jl. Pantai 8, Bali')
+        self.assertEqual(self.hotel_a._snapshot()['branding']['alamat'], 'Jl. Pantai 8, Bali')
+
     def test_batas_terbit(self):
         self._isi_hotel_a()
         with self.assertRaises(AccessError):
