@@ -6,6 +6,7 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import TransactionCase, new_test_user, tagged
 
 PNG = b'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
+MP4 = base64.b64encode(b'\x00\x00\x00\x18ftypisom\x00\x00\x02\x00isomavc1')
 SVG = base64.b64encode(b'<svg xmlns="http://www.w3.org/2000/svg"/>')
 
 
@@ -176,6 +177,49 @@ class TestCmsC2(TransactionCase):
             self.hotel_a.branding_ids.with_user(self.staf_a).action_terbitkan()
         with self.assertRaises(AccessError):
             self.hotel_b.branding_ids.with_user(self.owner_a).action_terbitkan()
+
+    def test_slide_latar(self):
+        self._isi_hotel_a()
+        branding = self.hotel_a.branding_ids.with_user(self.owner_a)
+        with self.assertRaisesRegex(ValidationError, 'gambar latar pertama'), self.cr.savepoint():
+            branding.write({'slide_ids': [(0, 0, {'gambar': PNG})]})
+        self.env.invalidate_all()
+        branding.gambar_latar = PNG
+        self.assertNotIn('latar_slide', self.hotel_a._snapshot()['branding'], 'satu gambar bukan slide')
+        branding.write({'slide_ids': [(0, 0, {'urutan': 2, 'gambar': PNG}), (0, 0, {'urutan': 1, 'gambar': PNG})]})
+        self.assertEqual(branding.slide_ids.properti_id, self.hotel_a)
+        urut = branding.slide_ids.sorted('urutan')
+        rujukan = [m['rujukan'] for m in self.hotel_a._snapshot()['branding']['latar_slide']]
+        self.assertEqual(rujukan, ['stayloka.branding/%d/gambar_latar' % branding.id]
+                         + ['stayloka.branding.gambar/%d/gambar' % g.id for g in urut])
+        # Terbit menyalin semua gambarnya
+        branding.action_terbitkan()
+        publikasi = self.hotel_a._publikasi_terakhir()
+        self.assertEqual(len(publikasi.data['branding']['latar_slide']), 3)
+        # Latar video tidak memakai slide
+        branding.sudo().write({'jenis_latar': 'video', 'video_latar': MP4})
+        self.assertNotIn('latar_slide', self.hotel_a._snapshot()['branding'])
+        branding.sudo().write({'jenis_latar': 'gambar'})
+        with self.assertRaisesRegex(UserError, 'PNG, JPEG, atau WebP'):
+            branding.write({'slide_ids': [(0, 0, {'gambar': SVG})]})
+        with self.assertRaisesRegex(ValidationError, 'paling banyak 5'), self.cr.savepoint():
+            branding.write({'slide_ids': [(0, 0, {'gambar': PNG}) for _ in range(3)]})
+        self.env.invalidate_all()
+        branding.slide_ids.unlink()
+        self.assertNotIn('latar_slide', self.hotel_a._snapshot()['branding'])
+
+    def test_slide_latar_properti_lain(self):
+        Gambar = self.env['stayloka.branding.gambar']
+        branding_b = self.hotel_b.branding_ids
+        branding_b.gambar_latar = PNG
+        with self.assertRaises(AccessError), self.cr.savepoint():
+            Gambar.with_user(self.owner_a).create({'branding_id': branding_b.id, 'gambar': PNG})
+        self.env.invalidate_all()
+        milik_b = Gambar.with_user(self.pengelola).create({'branding_id': branding_b.id, 'gambar': PNG})
+        self.assertEqual((milik_b.properti_id, branding_b.properti_id), (self.hotel_b, self.hotel_b))
+        self.assertFalse(Gambar.with_user(self.owner_a).search([('id', '=', milik_b.id)]))
+        with self.assertRaises(AccessError):
+            Gambar.with_user(self.staf_a).search([])
 
     def test_alamat_di_tv(self):
         self._isi_hotel_a()

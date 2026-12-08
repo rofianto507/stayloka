@@ -6,6 +6,8 @@ access_stayloka_properti_pengelola,stayloka.properti pengelola,model_stayloka_pr
 access_stayloka_langganan_pengelola,stayloka.langganan pengelola,model_stayloka_langganan,stayloka.group_pengelola,1,1,1,0
 access_stayloka_branding_admin,stayloka.branding owner,model_stayloka_branding,stayloka.group_admin_properti,1,1,0,0
 access_stayloka_branding_pengelola,stayloka.branding pengelola,model_stayloka_branding,stayloka.group_pengelola,1,1,1,0
+access_stayloka_branding_gambar_admin,stayloka.branding.gambar owner,model_stayloka_branding_gambar,stayloka.group_admin_properti,1,1,1,1
+access_stayloka_branding_gambar_pengelola,stayloka.branding.gambar pengelola,model_stayloka_branding_gambar,stayloka.group_pengelola,1,1,1,1
 access_stayloka_kamar_tipe_staf,stayloka.kamar.tipe staf,model_stayloka_kamar_tipe,stayloka.group_staf,1,0,0,0
 access_stayloka_kamar_tipe_admin,stayloka.kamar.tipe owner,model_stayloka_kamar_tipe,stayloka.group_admin_properti,1,1,1,0
 access_stayloka_kamar_tipe_pengelola,stayloka.kamar.tipe pengelola,model_stayloka_kamar_tipe,stayloka.group_pengelola,1,1,1,0

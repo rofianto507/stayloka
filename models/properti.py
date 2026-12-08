@@ -360,6 +360,9 @@ class Properti(models.Model):
         env = p.env
         b = p.branding_ids[:1]
         cari = lambda model, *domain: env[model].search([('properti_id', '=', p.id), *domain])
+        # Latar video hanya memakai gambar pertama (cadangan)
+        slide = [] if b.jenis_latar == 'video' else [
+            self._media(g, 'gambar') for g in cari('stayloka.branding.gambar', ('branding_id', '=', b.id))]
         tanggal = lambda d: d.isoformat() if d else None
         return {
             'skema': SKEMA,
@@ -378,6 +381,7 @@ class Properti(models.Model):
                 'latar_video': self._media(b, 'video_latar') if b.jenis_latar == 'video' else None,
                 # Hanya bila diisi, supaya properti tanpa alamat tidak dianggap berubah
                 **({'alamat': b.alamat_tv} if b.alamat_tv else {}),
+                **({'latar_slide': [self._media(b, 'gambar_latar'), *slide]} if slide else {}),
             },
             'kamar': [{'id': k.id, 'nomor': k.nomor, 'lantai': k.lantai or None, 'tipe': k.tipe_id.name or None}
                       for k in cari('stayloka.kamar')],

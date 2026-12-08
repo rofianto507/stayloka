@@ -88,6 +88,19 @@
         <field name="perm_unlink" eval="False"/>
     </record>
 
+    <record id="rule_branding_gambar_admin_properti" model="ir.rule">
+        <field name="name">stayloka gambar latar: owner propertinya</field>
+        <field name="model_id" ref="model_stayloka_branding_gambar"/>
+        <field name="groups" eval="[(4, ref('group_admin_properti'))]"/>
+        <field name="domain_force">[('properti_id', '=', user.stayloka_properti_id.id)] if user.stayloka_properti_id else [(0, '=', 1)]</field>
+    </record>
+    <record id="rule_branding_gambar_pengelola" model="ir.rule">
+        <field name="name">stayloka gambar latar: pengelola semua</field>
+        <field name="model_id" ref="model_stayloka_branding_gambar"/>
+        <field name="groups" eval="[(4, ref('group_pengelola'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
     <record id="rule_kamar_tipe_staf" model="ir.rule">
         <field name="name">stayloka tipe kamar: staf lihat propertinya</field>
         <field name="model_id" ref="model_stayloka_kamar_tipe"/>

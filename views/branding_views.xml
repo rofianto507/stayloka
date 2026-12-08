@@ -60,6 +60,15 @@
                         <field name="video_nama" invisible="1"/>
                         <field name="gambar_latar" widget="image" string="Gambar" colspan="2"
                                options="{'size': [480, 270]}"/>
+                        <field name="slide_ids" invisible="jenis_latar != 'gambar'" colspan="2">
+                            <list>
+                                <field name="urutan" widget="handle"/>
+                                <field name="gambar" widget="image" options="{'size': [160, 90]}"/>
+                            </list>
+                            <form>
+                                <field name="gambar" widget="image" options="{'size': [480, 270]}"/>
+                            </form>
+                        </field>
                     </group>
                 </sheet>
             </form>

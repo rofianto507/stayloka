@@ -27,6 +27,7 @@ ZONA_WAKTU = [
 FIELD_GAMBAR = ('logo', 'gambar_latar')
 FIELD_VIDEO = ('video_latar',)
 JENIS_LATAR = [('gambar', 'Gambar'), ('video', 'Video')]
+MAKS_GAMBAR_TAMBAHAN = 4  # selain gambar pertama; lama tampil dan animasinya diatur aplikasi TV
 
 
 class Branding(models.Model):
@@ -40,6 +41,9 @@ class Branding(models.Model):
                             help='Tampil di bawah nama properti pada layar TV. Kosongkan bila tidak ingin tampil.')
     logo = fields.Image('Logo', max_width=512, max_height=512)
     gambar_latar = fields.Image('Gambar Latar', max_width=1920, max_height=1080)
+    slide_ids = fields.One2many('stayloka.branding.gambar', 'branding_id', string='Gambar Tambahan',
+                                help='Bila diisi, TV menampilkan gambar latar bergantian sebagai slide. '
+                                     'Paling banyak 4 selain gambar pertama.')
     jenis_latar = fields.Selection(JENIS_LATAR, string='Jenis Latar', required=True, default='gambar')
     video_latar = fields.Binary('Video Latar', attachment=True,
                                 help='MP4 dengan kodek H.264, paling besar 25 MB. Disarankan 1080p, 10-30 detik, '
@@ -98,6 +102,15 @@ class Branding(models.Model):
                 raise ValidationError('Latar video membutuhkan berkas video dan gambar latar '
                                       '(gambar dipakai sebagai cadangan).')
 
+    @api.constrains('gambar_latar', 'slide_ids')
+    def _check_slide(self):
+        for rec in self.with_context(bin_size=True):
+            if len(rec.slide_ids) > MAKS_GAMBAR_TAMBAHAN:
+                raise ValidationError('Gambar latar paling banyak %d, termasuk gambar pertama.'
+                                      % (MAKS_GAMBAR_TAMBAHAN + 1))
+            if rec.slide_ids and not rec.gambar_latar:
+                raise ValidationError('Isi gambar latar pertama sebelum menambah gambar tambahan.')
+
     @api.constrains('salam_sambutan')
     def _check_salam(self):
         for rec in self:
@@ -140,3 +153,37 @@ class Branding(models.Model):
             if milik:
                 aksi.update(view_mode='form', views=[(False, 'form')], res_id=milik.id)
         return aksi
+
+
+class BrandingGambar(models.Model):
+    """Gambar latar tambahan untuk slide di TV."""
+    _name = 'stayloka.branding.gambar'
+    _description = 'Gambar Latar Tambahan'
+    _inherit = ['stayloka.data.properti']
+    _order = 'urutan, id'
+
+    branding_id = fields.Many2one('stayloka.branding', string='Branding', required=True, index=True,
+                                  ondelete='cascade')
+    # Selalu mengikuti branding-nya; tanpa isian bawaan supaya tidak menimpa properti branding
+    properti_id = fields.Many2one(related='branding_id.properti_id', store=True, readonly=True, default=None,
+                                  required=False)
+    urutan = fields.Integer('Urutan', default=10)
+    gambar = fields.Image('Gambar', required=True, max_width=1920, max_height=1080)
+
+    @api.constrains('branding_id')
+    def _check_branding(self):
+        self.branding_id._check_slide()
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            validasi_gambar(vals, ('gambar',))
+        return super().create(vals_list)
+
+    def write(self, vals):
+        validasi_gambar(vals, ('gambar',))
+        return super().write(vals)
+
+    def unlink(self):
+        self._cek_boleh_diubah()
+        return super().unlink()
