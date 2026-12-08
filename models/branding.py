@@ -54,6 +54,9 @@ class Branding(models.Model):
     pin_tv = fields.Char('PIN Setelan TV', compute='_compute_pin_tv', store=True, readonly=False, copy=False,
                          help='Diminta TV sebelum layar setelan server dibuka. 4 sampai 8 angka. '
                               'Berlaku tanpa perlu Terbitkan ke TV.')
+    # Untuk peringatan dan tombol Terbitkan ke TV di halaman Branding
+    status_properti = fields.Selection(related='properti_id.status', string='Status Properti')
+    perlu_terbit = fields.Boolean(related='properti_id.perlu_terbit')
 
     _properti_unik = models.Constraint('unique(properti_id)', 'Setiap properti hanya punya satu branding.')
 
@@ -104,6 +107,11 @@ class Branding(models.Model):
         validasi_gambar(vals, FIELD_GAMBAR)
         validasi_video(vals, FIELD_VIDEO)
         return super().write(vals)
+
+    def action_terbitkan(self):
+        # Wewenang dan status diperiksa oleh properti
+        self.ensure_one()
+        return self.properti_id.action_terbitkan()
 
     @api.model
     def action_buka(self):

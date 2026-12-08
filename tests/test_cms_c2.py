@@ -142,6 +142,27 @@ class TestCmsC2(TransactionCase):
                                            'properti_id': self.hotel_b.id})
         self.assertNotIn('Milik B', str(self.hotel_a._snapshot()))
 
+    def test_terbit_dari_branding(self):
+        self._isi_hotel_a()
+        branding = self.hotel_a.branding_ids.with_user(self.owner_a)
+        self.assertEqual(branding.status_properti, 'aktif')
+        self.assertTrue(branding.perlu_terbit)
+        branding.action_terbitkan()
+        self.assertEqual(self.hotel_a._publikasi_terakhir().versi, 1)
+        self.env.invalidate_all()
+        self.assertFalse(branding.perlu_terbit)
+        # PIN berlaku tanpa terbit; tampilan perlu terbit
+        branding.pin_tv = '4321'
+        self.env.invalidate_all()
+        self.assertFalse(branding.perlu_terbit)
+        branding.salam_sambutan = 'Halo, {nama_tamu}'
+        self.env.invalidate_all()
+        self.assertTrue(branding.perlu_terbit)
+        with self.assertRaises(AccessError):
+            self.hotel_a.branding_ids.with_user(self.staf_a).action_terbitkan()
+        with self.assertRaises(AccessError):
+            self.hotel_b.branding_ids.with_user(self.owner_a).action_terbitkan()
+
     def test_batas_terbit(self):
         self._isi_hotel_a()
         with self.assertRaises(AccessError):
