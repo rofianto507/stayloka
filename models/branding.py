@@ -27,6 +27,7 @@ ZONA_WAKTU = [
 FIELD_GAMBAR = ('logo', 'gambar_latar')
 FIELD_VIDEO = ('video_latar',)
 JENIS_LATAR = [('gambar', 'Gambar'), ('video', 'Video')]
+PANJANG_TEKS_BERJALAN = 300
 MAKS_GAMBAR_TAMBAHAN = 4  # selain gambar pertama; lama tampil dan animasinya diatur aplikasi TV
 
 
@@ -53,6 +54,9 @@ class Branding(models.Model):
     warna_aksen = fields.Char('Warna Aksen', required=True, default=WARNA_AKSEN)
     salam_sambutan = fields.Char('Salam Sambutan', required=True, default=SALAM_BAWAAN,
                                  help='Gunakan {nama_tamu} untuk menyebut nama tamu.')
+    teks_berjalan = fields.Char('Teks Berjalan',
+                                help='Pengumuman yang berjalan di Beranda TV, misalnya jam sarapan. '
+                                     'Kosongkan bila tidak ada.')
     bahasa = fields.Selection(BAHASA, string='Bahasa Tampilan', required=True, default='id')
     zona_waktu = fields.Selection(ZONA_WAKTU, string='Zona Waktu', required=True, default='Asia/Jakarta')
     wifi_nama = fields.Char('Nama Wi-Fi Tamu')
@@ -101,6 +105,12 @@ class Branding(models.Model):
             if rec.jenis_latar == 'video' and not (rec.video_latar and rec.gambar_latar):
                 raise ValidationError('Latar video membutuhkan berkas video dan gambar latar '
                                       '(gambar dipakai sebagai cadangan).')
+
+    @api.constrains('teks_berjalan')
+    def _check_teks_berjalan(self):
+        for rec in self:
+            if len(rec.teks_berjalan or '') > PANJANG_TEKS_BERJALAN:
+                raise ValidationError('Teks berjalan paling panjang %d karakter.' % PANJANG_TEKS_BERJALAN)
 
     @api.constrains('gambar_latar', 'slide_ids')
     def _check_slide(self):

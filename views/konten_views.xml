@@ -107,6 +107,7 @@
                             <field name="kategori_id" options="{'no_create': True}"/>
                             <field name="tayang_mulai"/>
                             <field name="tayang_selesai"/>
+                            <field name="tautan" placeholder="https://wa.me/6281234567890"/>
                             <field name="active" invisible="1"/>
                         </group>
                         <group>

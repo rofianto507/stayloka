@@ -3,10 +3,15 @@
 Isi berupa teks biasa (bukan HTML) supaya aman dan mudah ditampilkan aplikasi TV.
 Masa tayang opsional; aplikasi TV menyaring berdasarkan tanggal.
 """
+import re
+
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 from .gambar import validasi_gambar
+
+POLA_TAUTAN = re.compile(r'https?://\S+', re.I)
+PANJANG_TAUTAN = 300  # makin panjang, makin rapat kode QR-nya dan makin sulit dipindai
 
 
 class KontenKategori(models.Model):
@@ -41,6 +46,8 @@ class Konten(models.Model):
     judul = fields.Char('Judul', required=True)
     gambar = fields.Image('Gambar', max_width=1280, max_height=720)
     isi = fields.Text('Isi')
+    tautan = fields.Char('Tautan QR', help='Bila diisi, TV menampilkan kode QR ke alamat ini, misalnya '
+                                          'WhatsApp resepsionis, menu restoran, atau peta lokasi.')
     sequence = fields.Integer('Urutan', default=10)
     tayang_mulai = fields.Date('Tayang Mulai')
     tayang_selesai = fields.Date('Tayang Sampai')
@@ -67,6 +74,14 @@ class Konten(models.Model):
             if rec.kategori_id.properti_id != rec.properti_id:
                 raise ValidationError('Kategori %s milik properti lain.' % rec.kategori_id.name)
 
+    @api.constrains('tautan')
+    def _check_tautan(self):
+        for rec in self:
+            if rec.tautan and not (POLA_TAUTAN.fullmatch(rec.tautan) and len(rec.tautan) <= PANJANG_TAUTAN):
+                raise ValidationError('%s: tautan QR harus diawali http:// atau https://, tanpa spasi, '
+                                      'paling panjang %d karakter. Contoh: https://wa.me/6281234567890'
+                                      % (rec.judul, PANJANG_TAUTAN))
+
     @api.constrains('tayang_mulai', 'tayang_selesai')
     def _check_masa_tayang(self):
         for rec in self:
@@ -77,8 +92,12 @@ class Konten(models.Model):
     def create(self, vals_list):
         for vals in vals_list:
             validasi_gambar(vals, ('gambar',))
+            if isinstance(vals.get('tautan'), str):
+                vals['tautan'] = vals['tautan'].strip()
         return super().create(vals_list)
 
     def write(self, vals):
         validasi_gambar(vals, ('gambar',))
+        if isinstance(vals.get('tautan'), str):
+            vals = dict(vals, tautan=vals['tautan'].strip())
         return super().write(vals)

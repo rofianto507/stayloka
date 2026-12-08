@@ -381,6 +381,7 @@ class Properti(models.Model):
                 'latar_video': self._media(b, 'video_latar') if b.jenis_latar == 'video' else None,
                 # Hanya bila diisi, supaya properti tanpa alamat tidak dianggap berubah
                 **({'alamat': b.alamat_tv} if b.alamat_tv else {}),
+                **({'teks_berjalan': b.teks_berjalan.strip()} if (b.teks_berjalan or '').strip() else {}),
                 **({'latar_slide': [self._media(b, 'gambar_latar'), *slide]} if slide else {}),
             },
             'kamar': [{'id': k.id, 'nomor': k.nomor, 'lantai': k.lantai or None, 'tipe': k.tipe_id.name or None}
@@ -391,7 +392,8 @@ class Properti(models.Model):
             'kategori': [{'id': k.id, 'nama': k.name} for k in cari('stayloka.konten.kategori')],
             'konten': [{'id': k.id, 'kategori_id': k.kategori_id.id, 'judul': k.judul, 'isi': k.isi or None,
                         'gambar': self._media(k, 'gambar'), 'tayang_mulai': tanggal(k.tayang_mulai),
-                        'tayang_selesai': tanggal(k.tayang_selesai)}
+                        'tayang_selesai': tanggal(k.tayang_selesai),
+                        **({'tautan': k.tautan} if k.tautan else {})}
                        for k in cari('stayloka.konten', ('kategori_id.active', '=', True))],
         }
 

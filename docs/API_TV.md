@@ -193,6 +193,8 @@ Isi `konfigurasi` (skema 1):
   - Unduh video lewat `/media` seperti gambar. Berkas dikirim utuh (tanpa dukungan `Range`) dan disimpan per `sha1`, jadi hanya diunduh ulang bila video diganti. Periksa `sha1` sebelum memutar.
   - Aplikasi lama yang tidak mengenal `latar_jenis` tetap berjalan: ia hanya memakai `gambar_latar`. Penambahan ini tidak mengubah `skema`.
   - **Slide gambar:** `latar_slide` hanya ada bila `latar_jenis` = `gambar` dan gambarnya lebih dari satu. Isinya daftar `{sha1, url}` berurutan (2–5), dengan gambar pertama sama dengan `gambar_latar`. TV menampilkannya bergantian: tiap gambar 8 detik, berganti memudar 1 detik, sama untuk semua properti. Aplikasi lama cukup memakai `gambar_latar`.
+- `branding.teks_berjalan` (≤ 300 karakter) hanya ada bila diisi. TV menjalankannya di Beranda.
+- `konten.tautan` (alamat `http(s)`, ≤ 300 karakter) hanya ada bila diisi. TV menampilkannya sebagai kode QR di halaman detail.
 - `branding.alamat` (satu baris) hanya ada bila diisi. Tampil di bawah nama properti.
 - `konten.isi` adalah **teks biasa**, bukan HTML.
 - `tayang_mulai` / `tayang_selesai` (tanggal, zona waktu properti): **TV yang menyaring** konten di luar masa tayang setiap hari, tanpa perlu versi baru.

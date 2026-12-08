@@ -221,6 +221,25 @@ class TestCmsC2(TransactionCase):
         with self.assertRaises(AccessError):
             Gambar.with_user(self.staf_a).search([])
 
+    def test_tautan_qr(self):
+        _, _, konten = self._isi_hotel_a()
+        self.assertNotIn('tautan', self.hotel_a._snapshot()['konten'][0], 'tanpa tautan tidak ada kuncinya')
+        konten.tautan = '  https://wa.me/6281234567890  '
+        self.assertEqual(self.hotel_a._snapshot()['konten'][0]['tautan'], 'https://wa.me/6281234567890')
+        for salah in ('wa.me/62812', 'javascript:alert(1)', 'https://contoh.id/a b', 'https://x.id/' + 'a' * 300):
+            with self.assertRaisesRegex(ValidationError, 'tautan QR', msg=salah), self.cr.savepoint():
+                konten.tautan = salah
+            self.env.invalidate_all()
+
+    def test_teks_berjalan(self):
+        self._isi_hotel_a()
+        self.assertNotIn('teks_berjalan', self.hotel_a._snapshot()['branding'])
+        branding = self.hotel_a.branding_ids.with_user(self.owner_a)
+        branding.teks_berjalan = '  Sarapan pukul 06.00 - 10.00 '
+        self.assertEqual(self.hotel_a._snapshot()['branding']['teks_berjalan'], 'Sarapan pukul 06.00 - 10.00')
+        with self.assertRaisesRegex(ValidationError, '300 karakter'):
+            branding.teks_berjalan = 'a' * 301
+
     def test_alamat_di_tv(self):
         self._isi_hotel_a()
         self.assertNotIn('alamat', self.hotel_a._snapshot()['branding'], 'tanpa alamat tidak ada kuncinya')
