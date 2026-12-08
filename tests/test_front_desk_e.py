@@ -4,7 +4,7 @@ from datetime import date, timedelta
 
 from odoo import fields
 from odoo.exceptions import AccessError, MissingError, UserError
-from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
+from odoo.tests import Form, HttpCase, TransactionCase, new_test_user, tagged
 
 from odoo.addons.stayloka.models.inap import BATAS_LAPOR_HAPUS
 
@@ -62,6 +62,16 @@ class TestFrontDesk(FrontDeskDasar, TransactionCase):
 
     def _detak(self, token=None):
         return self.api.detak(token or self.token_a, IP, {})
+
+    def test_checkin_lewat_dialog(self):
+        """Meniru tombol Check-in di Status Kamar: dialog dibuka dengan konteks aksinya lalu disimpan."""
+        for user, kamar in ((self.staf_a, self.k101), (self.owner_a, self.k102)):
+            aksi = kamar.with_user(user).action_checkin()
+            Inap = self.env['stayloka.inap'].with_user(user).with_context(**aksi['context'])
+            with Form(Inap, view=aksi['views'][0][0]) as dialog:
+                dialog.nama_tamu = 'Budi Santoso'
+            inap = dialog.record
+            self.assertEqual((inap.kamar_id, inap.properti_id, inap.nama_tamu), (kamar, self.hotel_a, 'Budi Santoso'))
 
     def test_checkin_sambut_lalu_checkout_hapus(self):
         inap = self._checkin(self.k101, '  Budi Santoso ')

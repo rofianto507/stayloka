@@ -9,7 +9,8 @@
             <form class="o_stayloka">
                 <group>
                     <field name="properti_id" invisible="1"/>
-                    <field name="kamar_id" readonly="1"/>
+                    <!-- force_save: isian hanya-baca tidak dikirim saat disimpan, padahal kamarnya wajib -->
+                    <field name="kamar_id" readonly="1" force_save="1"/>
                     <field name="nama_tamu" placeholder="Nama yang tampil di sambutan TV"/>
                 </group>
                 <footer>
