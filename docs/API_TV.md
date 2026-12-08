@@ -182,7 +182,7 @@ Isi `konfigurasi` (skema 1):
   | `sumber` | `nilai` |
   |---|---|
   | `iptv` | URL stream (`http(s)`, `udp`, `rtp`, `rtsp`, `rtmp`) |
-  | `tuner` | Nomor kanal/frekuensi tuner TV, teks bebas ≤ 50 karakter (mis. `LCN 21`) |
+  | `tuner` | Tidak dipakai (bisa string kosong). TV membuka aplikasi siaran bawaannya |
   | `hdmi` | Nomor input HDMI `1`–`4` |
   | `aplikasi` | Nama paket Android (mis. `com.google.android.youtube.tv`) |
 

@@ -31,7 +31,7 @@
                             <i t-else="" class="fa fa-android" title="Sumber"/>
                             <field name="sumber"/>
                         </div>
-                        <div class="stayloka-kanal-nilai">
+                        <div t-if="record.sumber.raw_value != 'tuner'" class="stayloka-kanal-nilai">
                             <field name="nilai"/>
                         </div>
                     </t>
@@ -50,7 +50,7 @@
                 <field name="logo" widget="image" options="{'size': [32, 32]}"/>
                 <field name="name"/>
                 <field name="sumber"/>
-                <field name="nilai"/>
+                <field name="nilai" invisible="sumber == 'tuner'"/>
             </list>
         </field>
     </record>
@@ -72,7 +72,8 @@
                             <field name="properti_id" groups="stayloka.group_pengelola" options="{'no_create': True}"/>
                             <field name="nomor"/>
                             <field name="sumber"/>
-                            <field name="nilai" placeholder="udp://239.1.1.1:5000"/>
+                            <field name="nilai" placeholder="udp://239.1.1.1:5000"
+                                   invisible="sumber == 'tuner'" required="sumber != 'tuner'"/>
                             <field name="active" invisible="1"/>
                         </group>
                     </group>

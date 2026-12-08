@@ -381,7 +381,7 @@ class Properti(models.Model):
             },
             'kamar': [{'id': k.id, 'nomor': k.nomor, 'lantai': k.lantai or None, 'tipe': k.tipe_id.name or None}
                       for k in cari('stayloka.kamar')],
-            'kanal': [{'id': k.id, 'nomor': k.nomor, 'nama': k.name, 'sumber': k.sumber, 'nilai': k.nilai,
+            'kanal': [{'id': k.id, 'nomor': k.nomor, 'nama': k.name, 'sumber': k.sumber, 'nilai': k.nilai or '',
                        'logo': self._media(k, 'logo')}
                       for k in cari('stayloka.kanal')],
             'kategori': [{'id': k.id, 'nama': k.name} for k in cari('stayloka.konten.kategori')],

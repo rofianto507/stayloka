@@ -75,12 +75,26 @@ class TestCmsC2(TransactionCase):
         for i, (sumber, nilai) in enumerate(benar, 1):
             Kanal.create({'nomor': i, 'name': 'Benar %d' % i, 'sumber': sumber, 'nilai': nilai})
         salah = [('iptv', 'contoh.id/kanal'), ('iptv', 'javascript:alert(1)'), ('hdmi', '5'),
-                 ('aplikasi', 'youtube'), ('tuner', '   ')]
+                 ('aplikasi', 'youtube'), ('hdmi', False)]
         for i, (sumber, nilai) in enumerate(salah, 50):
             with self.assertRaises(ValidationError, msg='%s %s' % (sumber, nilai)):
                 Kanal.create({'nomor': i, 'name': 'Salah %d' % i, 'sumber': sumber, 'nilai': nilai})
         with self.assertRaisesRegex(UserError, 'PNG, JPEG, atau WebP'):
             Kanal.create({'nomor': 99, 'name': 'Logo SVG', 'sumber': 'hdmi', 'nilai': '1', 'logo': SVG})
+
+    def test_tuner_tanpa_alamat_dan_nomor_otomatis(self):
+        Kanal = self.env['stayloka.kanal'].with_user(self.owner_a)
+        tuner = Kanal.create({'name': 'TV Antena', 'sumber': 'tuner'})
+        self.assertEqual((tuner.nomor, tuner.nilai), (1, False))
+        Kanal.create({'nomor': 7, 'name': 'Diarsipkan', 'sumber': 'tuner', 'active': False})
+        dua = Kanal.create([{'name': 'HDMI %d' % i, 'sumber': 'hdmi', 'nilai': '1'} for i in (1, 2)])
+        self.assertEqual(dua.mapped('nomor'), [8, 9])
+        # Properti lain punya urutan sendiri
+        lain = self.env['stayloka.kanal'].create({'properti_id': self.hotel_b.id, 'name': 'B', 'sumber': 'tuner'})
+        self.assertEqual(lain.nomor, 1)
+        # Mengubah kanal tidak menggeser nomornya
+        tuner.name = 'TV Kabel'
+        self.assertEqual(tuner.nomor, 1)
 
     def test_akses_kanal_dan_konten(self):
         self._isi_hotel_a()
