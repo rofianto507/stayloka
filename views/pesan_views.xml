@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ─── dialog kirim pesan (dari menu atau kartu kamar) ─── -->
+    <record id="view_stayloka_pesan_kirim_form" model="ir.ui.view">
+        <field name="name">stayloka.pesan.kirim.form</field>
+        <field name="model">stayloka.pesan</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <form class="o_stayloka">
+                <group>
+                    <field name="properti_id" invisible="1"/>
+                    <field name="tujuan" widget="radio"/>
+                    <!-- force_save: isian hanya-baca tidak ikut disimpan, padahal kamarnya wajib untuk satu kamar -->
+                    <field name="kamar_id" invisible="tujuan != 'kamar'" required="tujuan == 'kamar'"
+                           options="{'no_create': True}" force_save="1"/>
+                    <field name="teks" placeholder="Pesan yang tampil di TV tamu (paling banyak 300 karakter)"/>
+                </group>
+                <footer>
+                    <button string="Kirim" special="save" class="btn-primary"/>
+                    <button string="Batal" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_stayloka_pesan_kirim" model="ir.actions.act_window">
+        <field name="name">Kirim Pesan ke TV</field>
+        <field name="res_model">stayloka.pesan</field>
+        <field name="view_mode">form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_stayloka_pesan_kirim_form')})]"/>
+        <field name="target">new</field>
+    </record>
+
+    <!-- ─── riwayat pesan ─── -->
+    <record id="view_stayloka_pesan_list" model="ir.ui.view">
+        <field name="name">stayloka.pesan.list</field>
+        <field name="model">stayloka.pesan</field>
+        <field name="arch" type="xml">
+            <list class="o_stayloka" create="0" delete="0" edit="0">
+                <field name="properti_id" groups="stayloka.group_pengelola"/>
+                <field name="create_date" string="Dikirim"/>
+                <field name="create_uid" string="Oleh"/>
+                <field name="tujuan"/>
+                <field name="kamar_id"/>
+                <field name="teks"/>
+                <field name="ringkasan"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stayloka_pesan_form" model="ir.ui.view">
+        <field name="name">stayloka.pesan.form</field>
+        <field name="model">stayloka.pesan</field>
+        <field name="arch" type="xml">
+            <form class="o_stayloka" create="0" edit="0" delete="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="properti_id" groups="stayloka.group_pengelola"/>
+                            <field name="tujuan"/>
+                            <field name="kamar_id" invisible="tujuan != 'kamar'"/>
+                            <field name="create_uid" string="Dikirim oleh"/>
+                            <field name="create_date" string="Dikirim"/>
+                        </group>
+                        <group>
+                            <field name="ringkasan"/>
+                        </group>
+                    </group>
+                    <field name="teks"/>
+                    <notebook>
+                        <page string="Pengiriman ke TV" name="perintah">
+                            <field name="perintah_ids" readonly="1">
+                                <list decoration-danger="status == 'gagal'" decoration-muted="status == 'batal'">
+                                    <field name="tv_id"/>
+                                    <field name="status" widget="badge" decoration-success="status == 'selesai'"
+                                           decoration-danger="status == 'gagal'"/>
+                                    <field name="waktu_kirim"/>
+                                    <field name="waktu_selesai"/>
+                                    <field name="hasil"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_stayloka_pesan_search" model="ir.ui.view">
+        <field name="name">stayloka.pesan.search</field>
+        <field name="model">stayloka.pesan</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="teks"/>
+                <field name="kamar_id"/>
+                <field name="properti_id" groups="stayloka.group_pengelola"/>
+                <filter name="f_hari" string="Tanggal Kirim" date="create_date"/>
+                <group>
+                    <filter name="g_properti" string="Properti" context="{'group_by': 'properti_id'}"
+                            groups="stayloka.group_pengelola"/>
+                    <filter name="g_hari" string="Hari" context="{'group_by': 'create_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_stayloka_pesan" model="ir.actions.act_window">
+        <field name="name">Pesan Terkirim</field>
+        <field name="res_model">stayloka.pesan</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_stayloka_pesan_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_stayloka_pesan_form')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Belum ada pesan</p>
+            <p>Pesan dikirim dari menu <strong>Front Desk → Kirim Pesan ke TV</strong>.</p>
+        </field>
+    </record>
+</odoo>

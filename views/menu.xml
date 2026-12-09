@@ -18,6 +18,11 @@
               action="action_stayloka_status_kamar"/>
     <menuitem id="menu_stayloka_inap" name="Riwayat Tamu" parent="menu_stayloka_front_desk" sequence="20"
               action="action_stayloka_inap"/>
+    <menuitem id="menu_stayloka_pesan_kirim" name="Kirim Pesan ke TV" parent="menu_stayloka_front_desk" sequence="30"
+              action="action_stayloka_pesan_kirim"
+              groups="stayloka.group_staf,stayloka.group_admin_properti"/>
+    <menuitem id="menu_stayloka_pesan" name="Pesan Terkirim" parent="menu_stayloka_front_desk" sequence="40"
+              action="action_stayloka_pesan"/>
 
     <!-- ─── Tampilan TV ─── -->
     <menuitem id="menu_stayloka_tampilan" name="Tampilan TV" parent="menu_stayloka_root" sequence="20"

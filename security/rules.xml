@@ -276,6 +276,34 @@
         <field name="perm_unlink" eval="False"/>
     </record>
 
+    <!-- ─── pesan ke TV tamu: staf dan owner propertinya mengirim dan membaca; pengelola hanya baca ─── -->
+    <record id="rule_pesan_staf" model="ir.rule">
+        <field name="name">stayloka pesan: staf propertinya</field>
+        <field name="model_id" ref="model_stayloka_pesan"/>
+        <field name="groups" eval="[(4, ref('group_staf'))]"/>
+        <field name="domain_force">[('properti_id', '=', user.stayloka_properti_id.id)] if user.stayloka_properti_id else [(0, '=', 1)]</field>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_pesan_admin_properti" model="ir.rule">
+        <field name="name">stayloka pesan: owner propertinya</field>
+        <field name="model_id" ref="model_stayloka_pesan"/>
+        <field name="groups" eval="[(4, ref('group_admin_properti'))]"/>
+        <field name="domain_force">[('properti_id', '=', user.stayloka_properti_id.id)] if user.stayloka_properti_id else [(0, '=', 1)]</field>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_pesan_pengelola" model="ir.rule">
+        <field name="name">stayloka pesan: pengelola baca semua</field>
+        <field name="model_id" ref="model_stayloka_pesan"/>
+        <field name="groups" eval="[(4, ref('group_pengelola'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
     <!-- ─── perintah ke TV (E): hanya baca; dibuat check-in/out, diperbarui API ─── -->
     <record id="rule_tv_perintah_staf" model="ir.rule">
         <field name="name">stayloka perintah tv: staf lihat propertinya</field>

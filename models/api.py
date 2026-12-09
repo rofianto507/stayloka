@@ -139,6 +139,8 @@ class Api(models.AbstractModel):
                 raise UserError('Isian versi_konten harus bilangan bulat 0 atau lebih.')
             if versi_konten != tv.versi_terpasang:
                 tv.versi_terpasang = versi_konten
+        # Pesan yang sudah basi dibatalkan dulu, jadi tidak pernah sampai ke TV
+        self.env['stayloka.tv.perintah']._batalkan_kedaluwarsa(tv)
         # Perintah tetap dikirim saat layanan ditangguhkan: hapus data tamu tidak boleh tertahan
         perintah = self.env['stayloka.tv.perintah'].sudo().search(
             [('tv_id', '=', tv.id), ('status', 'in', STATUS_TERBUKA)], order='id')

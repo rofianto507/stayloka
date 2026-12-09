@@ -9,6 +9,7 @@ from . import kamar
 from . import kanal
 from . import konten
 from . import publikasi
+from . import pesan
 from . import perintah
 from . import tv
 from . import inap

@@ -193,6 +193,8 @@
                             <button name="action_checkout" type="object" string="Check-out"
                                     class="btn btn-sm btn-secondary" invisible="status_hunian != 'terisi'"
                                     confirm="Tamu check-out dan data tamu dihapus dari TV kamar. Lanjutkan?"/>
+                            <button name="action_kirim_pesan" type="object" string="Kirim Pesan"
+                                    class="btn btn-sm btn-secondary" invisible="status_hunian != 'terisi'"/>
                             <button name="action_kirim_ulang" type="object" string="Kirim Ulang"
                                     class="btn btn-sm btn-link" invisible="not perlu_dicek"/>
                             <button name="action_tandai_dicek" type="object" string="Sudah Dicek"
@@ -227,6 +229,9 @@
                         invisible="status_hunian != 'terisi'"
                         groups="stayloka.group_staf,stayloka.group_admin_properti"
                         confirm="Tamu check-out dan data tamu dihapus dari TV kamar. Lanjutkan?"/>
+                <button name="action_kirim_pesan" type="object" string="Kirim Pesan" class="btn btn-sm btn-secondary"
+                        invisible="status_hunian != 'terisi'"
+                        groups="stayloka.group_staf,stayloka.group_admin_properti"/>
                 <button name="action_kirim_ulang" type="object" string="Kirim Ulang" class="btn btn-sm btn-link"
                         invisible="not perlu_dicek" groups="stayloka.group_staf,stayloka.group_admin_properti"/>
                 <button name="action_tandai_dicek" type="object" string="Sudah Dicek" class="btn btn-sm btn-link"
@@ -251,6 +256,9 @@
                             invisible="status_hunian != 'terisi'"
                             groups="stayloka.group_staf,stayloka.group_admin_properti"
                             confirm="Tamu check-out dan data tamu dihapus dari TV kamar. Lanjutkan?"/>
+                    <button name="action_kirim_pesan" type="object" string="Kirim Pesan"
+                            invisible="status_hunian != 'terisi'"
+                            groups="stayloka.group_staf,stayloka.group_admin_properti"/>
                     <button name="action_kirim_ulang" type="object" string="Kirim Ulang Perintah Hapus"
                             invisible="not perlu_dicek" groups="stayloka.group_staf,stayloka.group_admin_properti"/>
                     <button name="action_tandai_dicek" type="object" string="Sudah Dicek"

@@ -94,6 +94,21 @@ class Kamar(models.Model):
             'context': {'default_kamar_id': self.id, 'default_properti_id': self.properti_id.id},
         }
 
+    def action_kirim_pesan(self):
+        self.ensure_one()
+        if not self.inap_aktif_id:
+            raise UserError('Kamar %s sedang kosong, jadi tidak ada tamu yang menerima pesan.' % self.nomor)
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Pesan untuk Kamar %s' % self.nomor,
+            'res_model': 'stayloka.pesan',
+            'view_mode': 'form',
+            'views': [(self.env.ref('stayloka.view_stayloka_pesan_kirim_form').id, 'form')],
+            'target': 'new',
+            'context': {'default_tujuan': 'kamar', 'default_kamar_id': self.id,
+                        'default_properti_id': self.properti_id.id},
+        }
+
     def action_checkout(self):
         self.ensure_one()
         if not self.inap_aktif_id:

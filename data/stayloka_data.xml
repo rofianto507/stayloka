@@ -47,6 +47,17 @@
             <field name="nextcall" eval="(DateTime.now() + timedelta(days=1)).strftime('%Y-%m-%d 17:10:00')"/>
         </record>
 
+        <!-- Pesan yang TV-nya mati melewati batas dibatalkan, supaya tidak tertinggal berstatus Antre -->
+        <record id="cron_batalkan_kedaluwarsa" model="ir.cron">
+            <field name="name">Stayloka: batalkan perintah ke TV yang kedaluwarsa</field>
+            <field name="model_id" ref="model_stayloka_tv_perintah"/>
+            <field name="state">code</field>
+            <field name="code">model._batalkan_kedaluwarsa()</field>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="interval_number">1</field>
+            <field name="interval_type">hours</field>
+        </record>
+
         <!-- Pendaftaran TV yang tidak pernah dipasang dan tidak terlihat lagi selama sehari -->
         <record id="cron_bersihkan_tv" model="ir.cron">
             <field name="name">Stayloka: hapus pendaftaran TV yang ditinggalkan</field>
