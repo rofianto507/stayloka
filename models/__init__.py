@@ -3,6 +3,7 @@ from . import paket
 from . import properti
 from . import langganan
 from . import perpanjang
+from . import uji_coba
 from . import branding
 from . import kamar
 from . import kanal

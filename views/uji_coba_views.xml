@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_stayloka_uji_coba_form" model="ir.ui.view">
+        <field name="name">stayloka.uji.coba.form</field>
+        <field name="model">stayloka.uji.coba</field>
+        <field name="arch" type="xml">
+            <form class="o_stayloka">
+                <div class="alert alert-warning" role="alert" invisible="not peringatan">
+                    <field name="peringatan" readonly="1" nolabel="1"/>
+                </div>
+                <group>
+                    <group string="Properti">
+                        <field name="nama" placeholder="Nama hotel atau penginapan"/>
+                        <field name="jenis"/>
+                        <field name="kota"/>
+                    </group>
+                    <group string="Kontak">
+                        <field name="kontak_nama"/>
+                        <field name="telepon" widget="phone"/>
+                        <field name="email" widget="email"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_buat" type="object" string="Buat Uji Coba" class="btn-primary"/>
+                    <button string="Batal" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_stayloka_uji_coba" model="ir.actions.act_window">
+        <field name="name">Buat Uji Coba</field>
+        <field name="res_model">stayloka.uji.coba</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

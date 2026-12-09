@@ -30,7 +30,9 @@
                     <group>
                         <group>
                             <field name="kuota_tv"/>
-                            <field name="durasi_bulan"/>
+                            <field name="durasi_bulan" invisible="uji_coba"/>
+                            <field name="uji_coba"/>
+                            <field name="durasi_hari" invisible="not uji_coba" required="uji_coba"/>
                         </group>
                         <group>
                             <field name="harga"/>

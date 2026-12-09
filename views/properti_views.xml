@@ -11,6 +11,7 @@
                 <field name="jenis"/>
                 <field name="kota"/>
                 <field name="paket_id"/>
+                <field name="uji_coba" optional="hide"/>
                 <field name="kuota_tv"/>
                 <field name="tanggal_berakhir"/>
                 <field name="status" widget="badge" decoration-success="status == 'aktif'"
@@ -64,6 +65,8 @@
                         </button>
                     </div>
                     <widget name="web_ribbon" title="Diarsipkan" bg_color="text-bg-danger" invisible="active"/>
+                    <widget name="web_ribbon" title="Uji Coba" bg_color="text-bg-info" invisible="not uji_coba or not active"/>
+                    <field name="uji_coba" invisible="1"/>
                     <div class="oe_title">
                         <label for="name"/>
                         <h1><field name="name" placeholder="Nama hotel atau penginapan"/></h1>
@@ -172,6 +175,7 @@
                 <filter name="f_ditangguhkan" string="Ditangguhkan" domain="[('status', '=', 'ditangguhkan')]"/>
                 <filter name="f_berhenti" string="Berhenti" domain="[('status', '=', 'berhenti')]"/>
                 <separator/>
+                <filter name="f_uji_coba" string="Uji Coba" domain="[('uji_coba', '=', True)]"/>
                 <filter name="f_jatuh_tempo" string="Menjelang Jatuh Tempo (30 hari)"
                         domain="[('status', '=', 'aktif'), ('tanggal_berakhir', '&lt;=', (context_today() + relativedelta(days=30)).strftime('%Y-%m-%d'))]"/>
                 <separator/>

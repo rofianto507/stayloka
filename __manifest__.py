@@ -33,6 +33,7 @@ Tahap H: data demo (properti, kamar, akun, kanal, konten, TV, dan tamu).
         'views/properti_views.xml',
         'views/langganan_views.xml',
         'views/perpanjang_views.xml',
+        'views/uji_coba_views.xml',
         'views/branding_views.xml',
         'views/kamar_views.xml',
         'views/kanal_views.xml',

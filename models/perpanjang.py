@@ -43,7 +43,11 @@ class Perpanjang(models.TransientModel):
         for rec in self:
             rec.paket_id = rec.properti_id.paket_id
             berakhir = rec.properti_id.tanggal_berakhir
-            rec.tanggal_mulai = berakhir + timedelta(days=1) if berakhir else fields.Date.context_today(rec)
+            hari_ini = fields.Date.context_today(rec)
+            mulai = berakhir + timedelta(days=1) if berakhir else hari_ini
+            # Uji coba tidak dibayar: periode berbayar dimulai paling cepat hari ini,
+            # jadi calon mitra yang baru memutuskan sesudah uji coba habis tidak kehilangan harinya
+            rec.tanggal_mulai = max(mulai, hari_ini) if rec.properti_id.uji_coba else mulai
 
     @api.depends('paket_id')
     def _compute_dari_paket(self):
@@ -68,6 +72,8 @@ class Perpanjang(models.TransientModel):
         properti.check_access('write')
         if properti.status not in STATUS_BERLANGGANAN:
             raise UserError('Hanya properti Aktif, Masa Tenggang, atau Ditangguhkan yang bisa diperpanjang.')
+        if self.paket_id.uji_coba:
+            raise UserError('Pilih paket berbayar, bukan paket uji coba.')
         if self.kuota_tv < 1:
             raise UserError('Kuota TV paling sedikit 1.')
         if properti.tanggal_berakhir and self.tanggal_berakhir <= properti.tanggal_berakhir:

@@ -8,6 +8,25 @@
             <field name="value">7</field>
         </record>
 
+        <!-- Paket uji coba gratis untuk calon mitra: 3 TV, 14 hari -->
+        <record id="paket_uji_coba" model="stayloka.paket">
+            <field name="name">Uji Coba</field>
+            <field name="sequence">1</field>
+            <field name="uji_coba" eval="True"/>
+            <field name="kuota_tv">3</field>
+            <field name="durasi_bulan">1</field>
+            <field name="durasi_hari">14</field>
+            <field name="harga">0</field>
+            <field name="keterangan">Uji coba gratis untuk calon mitra: 3 TV selama 14 hari.</field>
+        </record>
+
+        <record id="seq_uji_coba" model="ir.sequence">
+            <field name="name">Stayloka: kode properti uji coba</field>
+            <field name="code">stayloka.uji_coba</field>
+            <field name="prefix">UJI-</field>
+            <field name="padding">4</field>
+        </record>
+
         <record id="mail_act_tagih" model="mail.activity.type">
             <field name="name">Tagih Perpanjangan</field>
             <field name="summary">Tagih perpanjangan langganan</field>

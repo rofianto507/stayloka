@@ -36,3 +36,4 @@ access_stayloka_pasang_tv_pengelola,stayloka.pasang.tv pengelola,model_stayloka_
 access_stayloka_buat_akun_admin,stayloka.buat.akun owner,model_stayloka_buat_akun,stayloka.group_admin_properti,1,1,1,1
 access_stayloka_buat_akun_pengelola,stayloka.buat.akun pengelola,model_stayloka_buat_akun,stayloka.group_pengelola,1,1,1,1
 access_stayloka_perpanjang_pengelola,stayloka.perpanjang pengelola,model_stayloka_perpanjang,stayloka.group_pengelola,1,1,1,1
+access_stayloka_uji_coba_pengelola,stayloka.uji.coba pengelola,model_stayloka_uji_coba,stayloka.group_pengelola,1,1,1,1

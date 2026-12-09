@@ -33,6 +33,8 @@
     <menuitem id="menu_stayloka_properti_grup" name="Properti" parent="menu_stayloka_root" sequence="30"/>
     <menuitem id="menu_stayloka_properti" name="Properti" parent="menu_stayloka_properti_grup" sequence="10"
               action="action_stayloka_properti"/>
+    <menuitem id="menu_stayloka_uji_coba" name="Buat Uji Coba" parent="menu_stayloka_properti_grup" sequence="15"
+              action="action_stayloka_uji_coba" groups="stayloka.group_pengelola"/>
     <menuitem id="menu_stayloka_tv" name="TV" parent="menu_stayloka_properti_grup" sequence="20"
               action="action_stayloka_tv"
               groups="stayloka.group_staf,stayloka.group_admin_properti,stayloka.group_pengelola"/>

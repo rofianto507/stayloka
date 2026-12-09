@@ -74,6 +74,8 @@ class Properti(models.Model):
     kuota_tv = fields.Integer('Kuota TV', tracking=True)
     tanggal_mulai = fields.Date('Mulai Aktif', tracking=True, default=fields.Date.context_today)
     tanggal_berakhir = fields.Date('Berakhir', tracking=True, copy=False)
+    uji_coba = fields.Boolean('Uji Coba', related='paket_id.uji_coba',
+                              help='Properti dengan paket uji coba. Berubah sendiri saat diperpanjang ke paket berbayar.')
     sisa_hari = fields.Integer('Sisa Hari', compute='_compute_sisa_hari')
     batas_tenggang = fields.Date('Batas Masa Tenggang', compute='_compute_batas_tenggang',
                                  help='Lewat tanggal ini properti otomatis ditangguhkan.')
@@ -219,7 +221,8 @@ class Properti(models.Model):
             if kurang:
                 raise UserError('%s belum bisa diaktifkan. Lengkapi: %s.' % (rec.name, ', '.join(kurang)))
         self._ubah_status('aktif')
-        # Periode pertama dicatat sebagai tagihan, dengan nominal bawaan dari paket
+        # Periode pertama dicatat sebagai tagihan, dengan nominal bawaan dari paket.
+        # Uji coba gratis, jadi tidak ada tagihan; periode berbayar dimulai saat diperpanjang.
         self.env['stayloka.langganan'].create([{
             'properti_id': rec.id,
             'paket_id': rec.paket_id.id,
@@ -228,7 +231,7 @@ class Properti(models.Model):
             'tanggal_berakhir': rec.tanggal_berakhir,
             'currency_id': rec.paket_id.currency_id.id,
             'nominal': rec.paket_id.harga,
-        } for rec in self])
+        } for rec in self if not rec.uji_coba])
         # Tanggal berakhir yang sudah lewat langsung mengikuti siklus
         self._sesuaikan_status()
 
@@ -293,12 +296,22 @@ class Properti(models.Model):
             # h7 sudah mencakup h30; tahap yang sama tidak diulang
             if not tahap or rec.pengingat == tahap or rec.pengingat == 'h7':
                 continue
+            # Uji coba hanya singkat: pengingat H-30 akan berbunyi sejak hari pertama, jadi hanya H-7
+            if rec.uji_coba and tahap != 'h7':
+                continue
+            akhir = rec.tanggal_berakhir.strftime('%d-%m-%Y')
+            if rec.uji_coba:
+                summary = 'Tindak lanjut uji coba %s (%d hari lagi)' % (rec.name, sisa)
+                note = 'Uji coba %s berakhir %s. Hubungi calon mitra; bila setuju, catat lewat tombol Perpanjang.' % (
+                    rec.name, akhir)
+            else:
+                summary = 'Tagih perpanjangan %s (%d hari lagi)' % (rec.name, sisa)
+                note = 'Langganan %s berakhir %s. Hubungi mitra, lalu catat lewat tombol Perpanjang.' % (
+                    rec.name, akhir)
             for user in penerima:
                 rec.activity_schedule(
                     AKTIVITAS_TAGIH, date_deadline=rec.tanggal_berakhir, user_id=user.id,
-                    summary='Tagih perpanjangan %s (%d hari lagi)' % (rec.name, sisa),
-                    note='Langganan %s berakhir %s. Hubungi mitra, lalu catat lewat tombol Perpanjang.'
-                         % (rec.name, rec.tanggal_berakhir.strftime('%d-%m-%Y')))
+                    summary=summary, note=note)
             rec.pengingat = tahap
 
     def _tutup_pengingat(self, catatan):
