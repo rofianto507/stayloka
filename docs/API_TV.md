@@ -101,7 +101,8 @@ Jawaban: sama dengan `/status`. Bila `terpasang`, ada tambahan `perintah`:
   "perintah": [
     {"id": 41, "jenis": "sambut", "isi": {"inap_id": 17, "nama_tamu": "Budi Santoso", "kamar": "101"}},
     {"id": 42, "jenis": "hapus_tamu", "isi": {"inap_id": 16}},
-    {"id": 43, "jenis": "muat_ulang", "isi": {}}
+    {"id": 43, "jenis": "muat_ulang", "isi": {}},
+    {"id": 51, "jenis": "pesan", "isi": {"pesan_id": 9, "teks": "Tamu menunggu di lobi.", "kamar": "101"}}
   ]
 }}
 ```
@@ -115,6 +116,7 @@ Jawaban: sama dengan `/status`. Bila `terpasang`, ada tambahan `perintah`:
 | `sambut` | Simpan nama tamu, tampilkan sambutan memakai `branding.salam_sambutan` (ganti `{nama_tamu}`). |
 | `hapus_tamu` | Hapus semua data tamu `inap_id` itu: nama, riwayat tontonan, akun aplikasi yang sempat masuk (mis. YouTube), lalu kembali ke layar awal. Laporkan **gagal** bila ada yang tidak bisa dihapus. |
 | `muat_ulang` | Ambil ulang `/konfigurasi` (tanpa `versi`) dan muat ulang tampilan. |
+| `pesan` | Tampilkan `isi.teks` (paling banyak 300 karakter) di atas beranda sampai tamu menekan OK; pesan beruntun tampil satu per satu. Jangan disimpan ke penyimpanan TV. Laporkan **selesai** begitu pesan tampil (bukan saat dibaca). Tunda (jangan lapor) saat layar siaga atau layanan tidak aktif. Server membatalkan pesan yang tidak diterima dalam 12 jam, dan saat tamu check-out; `hapus_tamu` juga menghapus pesan yang belum dibaca. |
 
 ### POST `/perintah/<id>/selesai`
 
