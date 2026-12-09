@@ -399,8 +399,10 @@ class Properti(models.Model):
             },
             'kamar': [{'id': k.id, 'nomor': k.nomor, 'lantai': k.lantai or None, 'tipe': k.tipe_id.name or None}
                       for k in cari('stayloka.kamar')],
+            # simpan_akun hanya dikirim bila dimatikan: snapshot yang sudah terbit tidak dianggap berubah
             'kanal': [{'id': k.id, 'nomor': k.nomor, 'nama': k.name, 'sumber': k.sumber, 'nilai': k.nilai or '',
-                       'logo': self._media(k, 'logo')}
+                       'logo': self._media(k, 'logo'),
+                       **({'simpan_akun': False} if k.sumber == 'aplikasi' and not k.simpan_akun else {})}
                       for k in cari('stayloka.kanal')],
             'kategori': [{'id': k.id, 'nama': k.name} for k in cari('stayloka.konten.kategori')],
             'konten': [{'id': k.id, 'kategori_id': k.kategori_id.id, 'judul': k.judul, 'isi': k.isi or None,

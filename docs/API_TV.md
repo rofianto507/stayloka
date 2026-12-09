@@ -114,7 +114,7 @@ Jawaban: sama dengan `/status`. Bila `terpasang`, ada tambahan `perintah`:
 | Jenis | Yang dilakukan TV |
 |---|---|
 | `sambut` | Simpan nama tamu, tampilkan sambutan memakai `branding.salam_sambutan` (ganti `{nama_tamu}`). |
-| `hapus_tamu` | Hapus semua data tamu `inap_id` itu: nama, riwayat tontonan, akun aplikasi yang sempat masuk (mis. YouTube), lalu kembali ke layar awal. Laporkan **gagal** bila ada yang tidak bisa dihapus. |
+| `hapus_tamu` | Hapus semua data tamu `inap_id` itu: nama, riwayat tontonan, akun aplikasi yang sempat masuk (mis. YouTube), lalu kembali ke layar awal. Laporkan **gagal** bila ada yang tidak bisa dihapus. Kanal aplikasi dengan `simpan_akun: false` tidak dihitung: aplikasi itu tidak menyimpan akun tamu, jadi tidak menyebabkan laporan gagal. |
 | `muat_ulang` | Ambil ulang `/konfigurasi` (tanpa `versi`) dan muat ulang tampilan. |
 | `pesan` | Tampilkan `isi.teks` (paling banyak 300 karakter) di atas beranda sampai tamu menekan OK; pesan beruntun tampil satu per satu. Jangan disimpan ke penyimpanan TV. Laporkan **selesai** begitu pesan tampil (bukan saat dibaca). Tunda (jangan lapor) saat layar siaga atau layanan tidak aktif. Server membatalkan pesan yang tidak diterima dalam 12 jam, dan saat tamu check-out; `hapus_tamu` juga menghapus pesan yang belum dibaca. |
 
@@ -179,6 +179,7 @@ Isi `konfigurasi` (skema 1):
 ```
 
 - Nilai kosong selalu `null`. Kanal sudah urut `nomor`, kategori urut tampil, konten urut tampil di dalam kategorinya (kelompokkan per `kategori_id`, urutan daftar dipertahankan).
+- `kanal.simpan_akun`: hanya ada (dan bernilai `false`) untuk kanal aplikasi yang tidak menyimpan akun tamu. Bila tidak ada, anggap `true`.
 - `kanal.sumber` dan arti `nilai`:
 
   | `sumber` | `nilai` |

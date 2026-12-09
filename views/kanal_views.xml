@@ -74,6 +74,7 @@
                             <field name="sumber"/>
                             <field name="nilai" placeholder="udp://239.1.1.1:5000"
                                    invisible="sumber == 'tuner'" required="sumber != 'tuner'"/>
+                            <field name="simpan_akun" invisible="sumber != 'aplikasi'"/>
                             <field name="active" invisible="1"/>
                         </group>
                     </group>

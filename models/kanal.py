@@ -35,6 +35,10 @@ class Kanal(models.Model):
     sumber = fields.Selection(SUMBER, string='Sumber', required=True, default='iptv')
     nilai = fields.Char('Alamat / Input',
                         help='IPTV: URL stream. HDMI: nomor input 1-4. Aplikasi: nama paket Android.')
+    simpan_akun = fields.Boolean(
+        'Menyimpan Akun Tamu', default=True,
+        help='Hanya untuk aplikasi. Hilangkan tanda bila aplikasi ini tidak pernah menyimpan akun tamu, '
+             'supaya check-out tidak ditandai "Perlu dicek" hanya karena aplikasi ini.')
     active = fields.Boolean('Aktif', default=True)
 
     _nomor_unik = models.Constraint('unique(properti_id, nomor)', 'Nomor kanal sudah dipakai di properti ini.')
