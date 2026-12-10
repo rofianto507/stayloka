@@ -2,7 +2,7 @@
 from datetime import timedelta
 
 from odoo import fields
-from odoo.tests import TransactionCase, new_test_user, tagged
+from odoo.tests import Form, TransactionCase, new_test_user, tagged
 
 
 @tagged('post_install', '-at_install', 'stayloka')
@@ -50,3 +50,30 @@ class TestKanalAkun(TransactionCase):
         self.info.simpan_akun = False
         self.properti.invalidate_recordset()
         self.assertTrue(self.properti.perlu_terbit)
+
+    def test_pilih_aplikasi_mengisi_nama_paket(self):
+        with Form(self.env['stayloka.kanal'].with_context(default_properti_id=self.properti.id)) as f:
+            f.sumber = 'aplikasi'
+            f.aplikasi = 'netflix'
+            self.assertEqual(f.nilai, 'com.netflix.ninja')
+            self.assertEqual(f.name, 'Netflix')  # nama terisi bila masih kosong
+        kanal = f.record
+        self.assertEqual((kanal.nilai, kanal.aplikasi), ('com.netflix.ninja', 'netflix'))
+        self.assertEqual(self._kanal('Netflix')['nilai'], 'com.netflix.ninja')
+
+    def test_aplikasi_lainnya_dan_kanal_lama(self):
+        self.assertEqual(self.youtube.aplikasi, 'youtube')
+        self.assertEqual(self.info.aplikasi, 'lainnya')  # nama paket di luar daftar
+        baru = self.env['stayloka.kanal'].create({
+            'properti_id': self.properti.id, 'name': 'Spotify', 'sumber': 'aplikasi', 'aplikasi': 'spotify'})
+        self.assertEqual(baru.nilai, 'com.spotify.tv.android')
+
+    def test_ganti_sumber_membuang_isian_yang_tidak_cocok(self):
+        with Form(self.env['stayloka.kanal'].with_context(default_properti_id=self.properti.id)) as f:
+            f.name = 'Uji'
+            f.sumber = 'iptv'
+            f.nilai = 'https://contoh.id/a.m3u8'
+            f.sumber = 'aplikasi'
+            self.assertFalse(f.nilai)
+            self.assertFalse(f.aplikasi)  # harus memilih aplikasi
+

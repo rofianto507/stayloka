@@ -20,6 +20,24 @@ ATURAN_NILAI = {
     'hdmi': (re.compile(r'[1-4]'), '1 sampai 4'),
     'aplikasi': (re.compile(r'[a-zA-Z]\w*(\.[a-zA-Z]\w*)+'), 'com.google.android.youtube.tv'),
 }
+# Aplikasi yang sering dipasang di TV: kunci -> (nama, nama paket Android). Selain ini pakai "Lainnya".
+# Nama paket yang dikirim ke TV tetap `nilai`, jadi API dan aplikasi TV tidak berubah.
+APLIKASI = {
+    'youtube': ('YouTube', 'com.google.android.youtube.tv'),
+    'youtube_music': ('YouTube Music', 'com.google.android.youtube.tvmusic'),
+    'netflix': ('Netflix', 'com.netflix.ninja'),
+    'spotify': ('Spotify', 'com.spotify.tv.android'),
+    'prime': ('Prime Video', 'com.amazon.amazonvideo.livingroom'),
+    'disney': ('Disney+', 'com.disney.disneyplus'),
+    'vidio': ('Vidio', 'com.vidio.android.tv'),
+    'viu': ('Viu', 'com.vuclip.viu'),
+    'apple_tv': ('Apple TV', 'com.apple.atve.androidtv.appletv'),
+    'twitch': ('Twitch', 'tv.twitch.android.app'),
+    'plex': ('Plex', 'com.plexapp.android'),
+    'kodi': ('Kodi', 'org.xbmc.kodi'),
+}
+PILIHAN_APLIKASI = [(k, v[0]) for k, v in APLIKASI.items()] + [('lainnya', 'Lainnya (isi nama paket)')]
+PAKET_KE_APLIKASI = {v[1]: k for k, v in APLIKASI.items()}
 
 
 class Kanal(models.Model):
@@ -35,6 +53,10 @@ class Kanal(models.Model):
     sumber = fields.Selection(SUMBER, string='Sumber', required=True, default='iptv')
     nilai = fields.Char('Alamat / Input',
                         help='IPTV: URL stream. HDMI: nomor input 1-4. Aplikasi: nama paket Android.')
+    aplikasi = fields.Selection(
+        PILIHAN_APLIKASI, string='Aplikasi', compute='_compute_aplikasi', inverse='_inverse_aplikasi',
+        readonly=False, help='Pilih aplikasinya; nama paket Android terisi sendiri. Pilih "Lainnya" '
+                             'untuk aplikasi yang tidak ada di daftar.')
     simpan_akun = fields.Boolean(
         'Menyimpan Akun Tamu', default=True,
         help='Hanya untuk aplikasi. Hilangkan tanda bila aplikasi ini tidak pernah menyimpan akun tamu, '
@@ -59,10 +81,30 @@ class Kanal(models.Model):
             terakhir[properti] += 1
             rec.nomor = terakhir[properti]
 
+    @api.depends('nilai')
+    def _compute_aplikasi(self):
+        for rec in self:
+            nilai = (rec.nilai or '').strip()
+            rec.aplikasi = PAKET_KE_APLIKASI.get(nilai) or ('lainnya' if nilai else False)
+
+    def _inverse_aplikasi(self):
+        for rec in self:
+            if rec.aplikasi in APLIKASI:
+                rec.nilai = APLIKASI[rec.aplikasi][1]
+
+    @api.onchange('aplikasi')
+    def _onchange_aplikasi(self):
+        if self.aplikasi in APLIKASI:
+            self.nilai = APLIKASI[self.aplikasi][1]
+            if not self.name:
+                self.name = APLIKASI[self.aplikasi][0]
+
     @api.onchange('sumber')
     def _onchange_sumber(self):
         if self.sumber == 'tuner':
             self.nilai = False  # kolomnya disembunyikan; jangan menyimpan sisa alamat
+        elif self.nilai and not ATURAN_NILAI[self.sumber][0].fullmatch(self.nilai.strip()):
+            self.nilai = False  # sisa isian sumber lain (mis. URL) tidak cocok untuk sumber ini
 
     @api.constrains('sumber', 'nilai')
     def _check_nilai(self):

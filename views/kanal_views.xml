@@ -72,8 +72,10 @@
                             <field name="properti_id" groups="stayloka.group_pengelola" options="{'no_create': True}"/>
                             <field name="nomor"/>
                             <field name="sumber"/>
+                            <field name="aplikasi" invisible="sumber != 'aplikasi'" required="sumber == 'aplikasi'"/>
                             <field name="nilai" placeholder="udp://239.1.1.1:5000"
-                                   invisible="sumber == 'tuner'" required="sumber != 'tuner'"/>
+                                   invisible="sumber == 'tuner' or (sumber == 'aplikasi' and aplikasi != 'lainnya')"
+                                   required="sumber in ('iptv', 'hdmi') or (sumber == 'aplikasi' and aplikasi == 'lainnya')"/>
                             <field name="simpan_akun" invisible="sumber != 'aplikasi'"/>
                             <field name="active" invisible="1"/>
                         </group>
