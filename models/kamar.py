@@ -3,6 +3,8 @@ lewat tombol di kartu Status Kamar (tahap E)."""
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
+from .layanan import STATUS_BELUM_SELESAI
+
 
 class KamarTipe(models.Model):
     _name = 'stayloka.kamar.tipe'
@@ -50,6 +52,8 @@ class Kamar(models.Model):
     tanggal_pulang = fields.Date('Tanggal Pulang', compute='_compute_pulang')
     pulang_hari_ini = fields.Boolean('Pulang Hari Ini', compute='_compute_pulang',
                                      search='_search_pulang_hari_ini')
+    permintaan_ids = fields.One2many('stayloka.permintaan', 'kamar_id', string='Permintaan Tamu')
+    permintaan_terbuka = fields.Char('Permintaan Belum Selesai', compute='_compute_permintaan_terbuka')
     perlu_dicek = fields.Boolean('Perlu Dicek', compute='_compute_hunian', search='_search_perlu_dicek',
                                  help='Data tamu sebelumnya belum dipastikan terhapus dari TV.')
 
@@ -141,6 +145,24 @@ class Kamar(models.Model):
             'res_id': self.inap_aktif_id.id,
             'views': [(self.env.ref('stayloka.view_stayloka_inap_pulang_form').id, 'form')],
             'target': 'new',
+        }
+
+    @api.depends('permintaan_ids.status')
+    def _compute_permintaan_terbuka(self):
+        for rec in self:
+            terbuka = rec.permintaan_ids.filtered(lambda p: p.status in STATUS_BELUM_SELESAI)
+            rec.permintaan_terbuka = ', '.join(terbuka.sorted('id').mapped('name')) or False
+
+    def action_lihat_permintaan(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Permintaan Kamar %s' % self.nomor,
+            'res_model': 'stayloka.permintaan',
+            'view_mode': 'list,form',
+            'views': [(False, 'list'), (False, 'form')],
+            'domain': [('kamar_id', '=', self.id)],
+            'context': {'search_default_f_terbuka': 1},
         }
 
     def _inap_perlu_dicek(self):

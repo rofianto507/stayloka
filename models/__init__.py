@@ -13,6 +13,7 @@ from . import pesan
 from . import perintah
 from . import tv
 from . import inap
+from . import layanan
 from . import pasang_tv
 from . import api
 from . import dasbor

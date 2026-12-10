@@ -178,6 +178,7 @@
                 <field name="status_tv"/>
                 <field name="perlu_dicek"/>
                 <field name="pulang_hari_ini"/>
+                <field name="permintaan_terbuka"/>
                 <templates>
                     <t t-name="card">
                         <div class="stayloka-kartu-properti" groups="stayloka.group_pengelola">
@@ -210,6 +211,10 @@
                                 <i class="fa fa-sign-out" title="Pulang hari ini"/>
                                 Pulang hari ini
                             </span>
+                            <span t-if="record.permintaan_terbuka.raw_value" class="text-danger fw-bold">
+                                <i class="fa fa-bell" title="Permintaan tamu"/>
+                                <t t-esc="record.permintaan_terbuka.value"/>
+                            </span>
                             <span t-if="record.perlu_dicek.raw_value" class="stayloka-cek">
                                 <i class="fa fa-exclamation-triangle" title="Perlu dicek"/>
                                 Perlu dicek
@@ -223,6 +228,8 @@
                                     confirm="Tamu check-out dan data tamu dihapus dari TV kamar. Lanjutkan?"/>
                             <button name="action_kirim_pesan" type="object" string="Kirim Pesan"
                                     class="btn btn-sm btn-secondary" invisible="status_hunian != 'terisi'"/>
+                            <button name="action_lihat_permintaan" type="object" string="Lihat Permintaan"
+                                    class="btn btn-sm btn-link" invisible="not permintaan_terbuka"/>
                             <button name="action_kirim_ulang" type="object" string="Kirim Ulang"
                                     class="btn btn-sm btn-link" invisible="not perlu_dicek"/>
                             <button name="action_tandai_dicek" type="object" string="Sudah Dicek"
@@ -252,6 +259,7 @@
                 <field name="status_tv" decoration-danger="status_tv == 'offline'"
                        decoration-muted="status_tv == 'tanpa'"/>
                 <field name="perlu_dicek" optional="show"/>
+                <field name="permintaan_terbuka" optional="show" decoration-danger="permintaan_terbuka"/>
                 <button name="action_checkin" type="object" string="Check-in" class="btn btn-sm btn-secondary"
                         invisible="status_hunian == 'terisi'"
                         groups="stayloka.group_staf,stayloka.group_admin_properti"/>
@@ -318,6 +326,7 @@
                         <group>
                             <field name="nama_tamu" invisible="status_hunian != 'terisi'"/>
                             <field name="tanggal_pulang" invisible="status_hunian != 'terisi'"/>
+                            <field name="permintaan_terbuka" invisible="not permintaan_terbuka"/>
                             <field name="status_tv"/>
                             <field name="tv_id" invisible="not tv_id"/>
                         </group>

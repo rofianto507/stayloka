@@ -6,5 +6,7 @@
         <function model="stayloka.properti" name="_pastikan_branding_semua"/>
         <!-- Publikasi yang dibuat sebelum tahap F belum menyimpan salinan gambarnya -->
         <function model="stayloka.publikasi" name="_pastikan_media_semua"/>
+        <!-- Properti yang dibuat sebelum ada layanan kamar -->
+        <function model="stayloka.properti" name="_pastikan_layanan_semua"/>
     </data>
 </odoo>

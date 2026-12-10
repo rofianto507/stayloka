@@ -16,6 +16,8 @@
               groups="stayloka.group_staf,stayloka.group_admin_properti,stayloka.group_pengelola"/>
     <menuitem id="menu_stayloka_status_kamar" name="Status Kamar" parent="menu_stayloka_front_desk" sequence="10"
               action="action_stayloka_status_kamar"/>
+    <menuitem id="menu_stayloka_permintaan" name="Permintaan Tamu" parent="menu_stayloka_front_desk" sequence="15"
+              action="action_stayloka_permintaan"/>
     <menuitem id="menu_stayloka_inap" name="Riwayat Tamu" parent="menu_stayloka_front_desk" sequence="20"
               action="action_stayloka_inap"/>
     <menuitem id="menu_stayloka_pesan" name="Pesan ke TV" parent="menu_stayloka_front_desk" sequence="30"
@@ -52,6 +54,8 @@
               action="action_stayloka_kamar_tipe"/>
     <menuitem id="menu_stayloka_konten_kategori" name="Kategori Konten" parent="menu_stayloka_konfigurasi"
               sequence="15" action="action_stayloka_konten_kategori"/>
+    <menuitem id="menu_stayloka_layanan" name="Layanan Kamar" parent="menu_stayloka_konfigurasi" sequence="17"
+              action="action_stayloka_layanan"/>
     <menuitem id="menu_stayloka_paket" name="Paket" parent="menu_stayloka_konfigurasi" sequence="20"
               action="action_stayloka_paket" groups="stayloka.group_pengelola"/>
 </odoo>

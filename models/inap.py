@@ -220,6 +220,7 @@ class Inap(models.Model):
             if rec.status != 'menginap':
                 raise UserError('%s sudah check-out.' % rec.display_name)
         self._ubah({'status': 'selesai', 'waktu_checkout': fields.Datetime.now(), 'checkout_oleh': self.env.uid})
+        self.env['stayloka.permintaan']._batalkan_untuk(self)
         self._minta_hapus()
 
     def action_kirim_ulang(self):

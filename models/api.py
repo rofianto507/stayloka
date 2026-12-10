@@ -146,7 +146,21 @@ class Api(models.AbstractModel):
             [('tv_id', '=', tv.id), ('status', 'in', STATUS_TERBUKA)], order='id')
         perintah.filtered(lambda p: p.status == 'antre').write(
             {'status': 'terkirim', 'waktu_kirim': fields.Datetime.now()})
-        return dict(hasil, perintah=perintah._data_api())
+        # permintaan: null bila kamar kosong, jadi TV tahu tombol Layanan Kamar tidak bisa dipakai
+        return dict(hasil, perintah=perintah._data_api(),
+                    permintaan=self.env['stayloka.permintaan']._data_tv(tv))
+
+    @api.model
+    def minta_layanan(self, token, isian):
+        """Tamu meminta layanan dari TV. Meminta ulang yang belum selesai mengembalikan permintaan itu."""
+        tv = self._tv_terpasang(token)
+        if LAYANAN[tv.properti_id.status] != 'aktif':
+            raise AccessError('Layanan tidak aktif.')
+        isian = isian if isinstance(isian, dict) else {}
+        layanan_id = isian.get('layanan_id')
+        if isinstance(layanan_id, bool) or not isinstance(layanan_id, int) or layanan_id <= 0:
+            raise UserError('Isian layanan_id harus bilangan bulat.')
+        return self.env['stayloka.permintaan']._dari_tv(tv, layanan_id)._data_api()[0]
 
     @api.model
     def _tv_terpasang(self, token):

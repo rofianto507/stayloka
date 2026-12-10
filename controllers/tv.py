@@ -103,6 +103,11 @@ class TvApi(http.Controller):
     def detak(self):
         return jalankan(lambda api, ip: api.detak(token(), ip, baca_isian()))
 
+    @http.route('/stayloka/api/tv/permintaan', type='http', auth='public', methods=['POST'], csrf=False,
+                save_session=False)
+    def permintaan(self):
+        return jalankan(lambda api, ip: api.minta_layanan(token(), baca_isian()))
+
     @http.route('/stayloka/api/tv/perintah/<int:perintah_id>/selesai', type='http', auth='public',
                 methods=['POST'], csrf=False, save_session=False)
     def perintah_selesai(self, perintah_id):

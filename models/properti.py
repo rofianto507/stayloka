@@ -14,6 +14,7 @@ from dateutil.relativedelta import relativedelta
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
+from .layanan import LAYANAN_BAWAAN
 from .publikasi import SKEMA
 
 JENIS = [
@@ -195,6 +196,7 @@ class Properti(models.Model):
                 self._tolak_ubah_status(vals)
         records = super().create([self._rapikan(dict(vals)) for vals in vals_list])
         records._pastikan_branding()
+        records._pastikan_layanan()
         return records
 
     def write(self, vals):
@@ -377,6 +379,7 @@ class Properti(models.Model):
         slide = [] if b.jenis_latar == 'video' else [
             self._media(g, 'gambar') for g in cari('stayloka.branding.gambar', ('branding_id', '=', b.id))]
         tanggal = lambda d: d.isoformat() if d else None
+        layanan = cari('stayloka.layanan')
         return {
             'skema': SKEMA,
             'properti': {'kode': p.kode, 'nama': p.name, 'jenis': p.jenis},
@@ -410,6 +413,9 @@ class Properti(models.Model):
                         'tayang_selesai': tanggal(k.tayang_selesai),
                         **({'tautan': k.tautan} if k.tautan else {})}
                        for k in cari('stayloka.konten', ('kategori_id.active', '=', True))],
+            # Hanya bila ada: tanpa layanan aktif, TV tidak menampilkan tombol Layanan Kamar
+            **({'layanan_kamar': [{'id': l.id, 'nama': l.name, 'nama_en': l.nama_en or None} for l in layanan]}
+               if layanan else {}),
         }
 
     def _cek_pemilik_atau_pengelola(self, pesan):
@@ -464,6 +470,19 @@ class Properti(models.Model):
     @api.model
     def _pastikan_branding_semua(self):
         self.sudo().with_context(active_test=False).search([])._pastikan_branding()
+
+    # ── Layanan kamar ─────────────────────────────────────────────────────
+    def _pastikan_layanan(self):
+        """Isi layanan bawaan untuk properti yang belum punya satu pun (yang diarsipkan ikut dihitung)."""
+        Layanan = self.env['stayloka.layanan'].sudo().with_context(active_test=False)
+        for properti in self:
+            if not Layanan.search_count([('properti_id', '=', properti.id)]):
+                Layanan.create([{'properti_id': properti.id, 'name': nama, 'nama_en': nama_en, 'sequence': urutan * 10}
+                                for urutan, (nama, nama_en) in enumerate(LAYANAN_BAWAAN, 1)])
+
+    @api.model
+    def _pastikan_layanan_semua(self):
+        self.sudo().with_context(active_test=False).search([])._pastikan_layanan()
 
     def action_buka_kamar(self):
         self.ensure_one()

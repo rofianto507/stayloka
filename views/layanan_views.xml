@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ─── permintaan tamu (Front Desk) ─── -->
+    <record id="view_stayloka_permintaan_list" model="ir.ui.view">
+        <field name="name">stayloka.permintaan.list</field>
+        <field name="model">stayloka.permintaan</field>
+        <field name="arch" type="xml">
+            <list class="o_stayloka" create="0" delete="0" edit="0" decoration-bf="status == 'baru'"
+                  decoration-muted="status in ('selesai', 'batal')">
+                <field name="properti_id" groups="stayloka.group_pengelola"/>
+                <field name="create_date" string="Diminta"/>
+                <field name="kamar_id"/>
+                <field name="name"/>
+                <field name="nama_tamu"/>
+                <field name="status" widget="badge" decoration-danger="status == 'baru'"
+                       decoration-warning="status == 'diproses'" decoration-success="status == 'selesai'"/>
+                <field name="waktu_selesai" optional="hide"/>
+                <field name="selesai_oleh" optional="hide"/>
+                <button name="action_proses" type="object" string="Proses" class="btn btn-sm btn-primary"
+                        invisible="status != 'baru'" groups="stayloka.group_staf,stayloka.group_admin_properti"/>
+                <button name="action_selesai" type="object" string="Selesai" class="btn btn-sm btn-secondary"
+                        invisible="status not in ('baru', 'diproses')"
+                        groups="stayloka.group_staf,stayloka.group_admin_properti"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stayloka_permintaan_form" model="ir.ui.view">
+        <field name="name">stayloka.permintaan.form</field>
+        <field name="model">stayloka.permintaan</field>
+        <field name="arch" type="xml">
+            <form class="o_stayloka" create="0" delete="0" edit="0">
+                <header>
+                    <button name="action_proses" type="object" string="Proses" class="btn-primary"
+                            invisible="status != 'baru'" groups="stayloka.group_staf,stayloka.group_admin_properti"/>
+                    <button name="action_selesai" type="object" string="Selesai"
+                            invisible="status not in ('baru', 'diproses')"
+                            groups="stayloka.group_staf,stayloka.group_admin_properti"/>
+                    <field name="status" widget="statusbar" statusbar_visible="baru,diproses,selesai"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="properti_id" groups="stayloka.group_pengelola"/>
+                            <field name="kamar_id"/>
+                            <field name="nama_tamu"/>
+                            <field name="create_date" string="Diminta"/>
+                        </group>
+                        <group>
+                            <field name="diproses_oleh" invisible="not diproses_oleh"/>
+                            <field name="waktu_diproses" invisible="not waktu_diproses"/>
+                            <field name="selesai_oleh" invisible="not selesai_oleh"/>
+                            <field name="waktu_selesai" invisible="not waktu_selesai"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_stayloka_permintaan_search" model="ir.ui.view">
+        <field name="name">stayloka.permintaan.search</field>
+        <field name="model">stayloka.permintaan</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="kamar_id"/>
+                <field name="properti_id" groups="stayloka.group_pengelola"/>
+                <filter name="f_terbuka" string="Belum Selesai" domain="[('status', 'in', ('baru', 'diproses'))]"/>
+                <filter name="f_selesai" string="Selesai" domain="[('status', '=', 'selesai')]"/>
+                <separator/>
+                <filter name="f_tanggal" string="Tanggal" date="create_date"/>
+                <group>
+                    <filter name="g_properti" string="Properti" context="{'group_by': 'properti_id'}"
+                            groups="stayloka.group_pengelola"/>
+                    <filter name="g_layanan" string="Layanan" context="{'group_by': 'layanan_id'}"/>
+                    <filter name="g_status" string="Status" context="{'group_by': 'status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_stayloka_permintaan" model="ir.actions.act_window">
+        <field name="name">Permintaan Tamu</field>
+        <field name="res_model">stayloka.permintaan</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_f_terbuka': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Tidak ada permintaan</p>
+            <p>Permintaan yang dikirim tamu dari TV kamar muncul di sini.</p>
+        </field>
+    </record>
+
+    <!-- ─── daftar layanan (Konfigurasi) ─── -->
+    <record id="view_stayloka_layanan_list" model="ir.ui.view">
+        <field name="name">stayloka.layanan.list</field>
+        <field name="model">stayloka.layanan</field>
+        <field name="arch" type="xml">
+            <list class="o_stayloka" editable="bottom" delete="0">
+                <field name="sequence" widget="handle"/>
+                <field name="properti_id" groups="stayloka.group_pengelola"/>
+                <field name="name"/>
+                <field name="nama_en"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stayloka_layanan_search" model="ir.ui.view">
+        <field name="name">stayloka.layanan.search</field>
+        <field name="model">stayloka.layanan</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="properti_id" groups="stayloka.group_pengelola"/>
+                <filter name="f_arsip" string="Diarsipkan" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="g_properti" string="Properti" context="{'group_by': 'properti_id'}"
+                            groups="stayloka.group_pengelola"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_stayloka_layanan" model="ir.actions.act_window">
+        <field name="name">Layanan Kamar</field>
+        <field name="res_model">stayloka.layanan</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Belum ada layanan</p>
+            <p>Layanan yang aktif bisa diminta tamu dari TV kamar, setelah diterbitkan ke TV.</p>
+        </field>
+    </record>
+</odoo>

@@ -92,7 +92,7 @@ Badan (opsional):
 
 `versi_konten` adalah versi konfigurasi yang sedang ditampilkan TV (bilangan bulat ≥ 0, 0 = belum ada). Nilai ini terlihat di Odoo untuk memantau TV yang tertinggal.
 
-Jawaban: sama dengan `/status`. Bila `terpasang`, ada tambahan `perintah`:
+Jawaban: sama dengan `/status`. Bila `terpasang`, ada tambahan `perintah` dan `permintaan` (lihat `/permintaan`):
 
 ```json
 {"ok": true, "data": {
@@ -117,6 +117,29 @@ Jawaban: sama dengan `/status`. Bila `terpasang`, ada tambahan `perintah`:
 | `hapus_tamu` | Hapus semua data tamu `inap_id` itu: nama, riwayat tontonan, akun aplikasi yang sempat masuk (mis. YouTube), lalu kembali ke layar awal. Laporkan **gagal** bila ada yang tidak bisa dihapus. Kanal aplikasi dengan `simpan_akun: false` tidak dihitung: aplikasi itu tidak menyimpan akun tamu, jadi tidak menyebabkan laporan gagal. |
 | `muat_ulang` | Ambil ulang `/konfigurasi` (tanpa `versi`) dan muat ulang tampilan. |
 | `pesan` | Tampilkan `isi.teks` (paling banyak 300 karakter) di atas beranda sampai tamu menekan OK; pesan beruntun tampil satu per satu. Jangan disimpan ke penyimpanan TV. Laporkan **selesai** begitu pesan tampil (bukan saat dibaca). Tunda (jangan lapor) saat layar siaga atau layanan tidak aktif. Server membatalkan pesan yang tidak diterima dalam 12 jam, dan saat tamu check-out; `hapus_tamu` juga menghapus pesan yang belum dibaca. |
+
+### POST `/permintaan`
+
+Token wajib. Tamu meminta layanan kamar. `layanan_id` diambil dari `konfigurasi.layanan_kamar`.
+
+```json
+{"layanan_id": 3}
+```
+
+Jawaban: `{"ok": true, "data": {"id": 12, "layanan_id": 3, "status": "baru"}}`.
+
+- Meminta layanan yang permintaannya belum selesai tidak membuat yang baru; jawabannya permintaan yang lama.
+- Kamar belum check-in: 400. Layanan tidak ada atau sudah dinonaktifkan: 404. Layanan properti tidak aktif: 403.
+- Bila gagal (termasuk jaringan putus), beri tahu tamu untuk menghubungi resepsionis. Jangan diantre untuk dikirim belakangan.
+
+Status terbaru datang di jawaban `/detak`:
+
+```json
+"permintaan": [{"id": 12, "layanan_id": 3, "status": "diproses"}]
+```
+
+- `null` = kamar belum check-in: tombol Layanan Kamar tidak bisa dipakai. `[]` = terisi, belum ada permintaan.
+- Berisi permintaan tamu yang sedang menginap, yang terakhir per layanan. `status`: `baru`, `diproses`, `selesai`. Yang dibatalkan tidak dikirim.
 
 ### POST `/perintah/<id>/selesai`
 
@@ -174,7 +197,8 @@ Isi `konfigurasi` (skema 1):
              "logo": {"sha1": "…", "url": "…"}}],
   "kategori": [{"id": 3, "nama": "Fasilitas"}],
   "konten": [{"id": 12, "kategori_id": 3, "judul": "Kolam Renang", "isi": "Buka 07.00-21.00",
-              "gambar": null, "tayang_mulai": "2026-12-01", "tayang_selesai": null}]
+              "gambar": null, "tayang_mulai": "2026-12-01", "tayang_selesai": null}],
+  "layanan_kamar": [{"id": 3, "nama": "Handuk tambahan", "nama_en": "Extra towels"}]
 }
 ```
 
@@ -196,6 +220,7 @@ Isi `konfigurasi` (skema 1):
   - Unduh video lewat `/media` seperti gambar. Berkas dikirim utuh (tanpa dukungan `Range`) dan disimpan per `sha1`, jadi hanya diunduh ulang bila video diganti. Periksa `sha1` sebelum memutar.
   - Aplikasi lama yang tidak mengenal `latar_jenis` tetap berjalan: ia hanya memakai `gambar_latar`. Penambahan ini tidak mengubah `skema`.
   - **Slide gambar:** `latar_slide` hanya ada bila `latar_jenis` = `gambar` dan gambarnya lebih dari satu. Isinya daftar `{sha1, url}` berurutan (2–5), dengan gambar pertama sama dengan `gambar_latar`. TV menampilkannya bergantian: tiap gambar 8 detik, berganti memudar 1 detik, sama untuk semua properti. Aplikasi lama cukup memakai `gambar_latar`.
+- `layanan_kamar` hanya ada bila properti punya layanan aktif; tanpa itu TV tidak menampilkan tombol Layanan Kamar. Urut tampil. Pakai `nama_en` bila `branding.bahasa` = `en` dan nilainya tidak `null`; selain itu `nama` (≤ 40 karakter).
 - `branding.teks_berjalan` (≤ 300 karakter) hanya ada bila diisi. TV menjalankannya di Beranda.
 - `konten.tautan` (alamat `http(s)`, ≤ 300 karakter) hanya ada bila diisi. TV menampilkannya sebagai kode QR di halaman detail.
 - `branding.alamat` (satu baris) hanya ada bila diisi. Tampil di bawah nama properti.

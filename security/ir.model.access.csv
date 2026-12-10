@@ -31,6 +31,12 @@ access_stayloka_inap_pengelola,stayloka.inap pengelola,model_stayloka_inap,stayl
 access_stayloka_pesan_staf,stayloka.pesan staf,model_stayloka_pesan,stayloka.group_staf,1,0,1,0
 access_stayloka_pesan_admin,stayloka.pesan owner,model_stayloka_pesan,stayloka.group_admin_properti,1,0,1,0
 access_stayloka_pesan_pengelola,stayloka.pesan pengelola,model_stayloka_pesan,stayloka.group_pengelola,1,0,0,0
+access_stayloka_layanan_staf,stayloka.layanan staf,model_stayloka_layanan,stayloka.group_staf,1,0,0,0
+access_stayloka_layanan_admin,stayloka.layanan owner,model_stayloka_layanan,stayloka.group_admin_properti,1,1,1,0
+access_stayloka_layanan_pengelola,stayloka.layanan pengelola,model_stayloka_layanan,stayloka.group_pengelola,1,1,1,0
+access_stayloka_permintaan_staf,stayloka.permintaan staf,model_stayloka_permintaan,stayloka.group_staf,1,1,0,0
+access_stayloka_permintaan_admin,stayloka.permintaan owner,model_stayloka_permintaan,stayloka.group_admin_properti,1,1,0,0
+access_stayloka_permintaan_pengelola,stayloka.permintaan pengelola,model_stayloka_permintaan,stayloka.group_pengelola,1,0,0,0
 access_stayloka_tv_perintah_staf,stayloka.tv.perintah staf,model_stayloka_tv_perintah,stayloka.group_staf,1,0,0,0
 access_stayloka_tv_perintah_admin,stayloka.tv.perintah owner,model_stayloka_tv_perintah,stayloka.group_admin_properti,1,0,0,0
 access_stayloka_tv_perintah_pengelola,stayloka.tv.perintah pengelola,model_stayloka_tv_perintah,stayloka.group_pengelola,1,0,0,0
