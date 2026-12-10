@@ -24,7 +24,9 @@ TUJUAN = [
 class Pesan(models.Model):
     _name = 'stayloka.pesan'
     _description = 'Pesan ke TV Tamu'
-    _inherit = ['stayloka.data.properti']
+    _inherit = ['stayloka.data.properti', 'mail.thread']
+    # Semua yang boleh membaca pesan boleh mengomentari (staf/owner tidak punya hak tulis pada pesan)
+    _mail_post_access = 'read'
     _order = 'id desc'
     _rec_name = 'teks'
 
@@ -74,10 +76,19 @@ class Pesan(models.Model):
         records = super().create(vals_list)
         for rec in records:
             rec._kirim()
+            rec._message_log(body=rec._catatan_kirim())
         return records
 
     def write(self, vals):
+        if set(vals) <= {'message_main_attachment_id'}:  # tulisan teknis chatter
+            return super().write(vals)
         raise UserError('Pesan yang sudah dikirim tidak bisa diubah.')
+
+    def _catatan_kirim(self):
+        self.ensure_one()
+        perintah = self.sudo().perintah_ids
+        kamar = ', '.join(sorted(perintah.mapped('tv_id.kamar_id.nomor')))
+        return 'Pesan dikirim ke %d TV (kamar %s).' % (len(perintah), kamar)
 
     def _kirim(self):
         self.ensure_one()

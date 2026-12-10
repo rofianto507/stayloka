@@ -113,6 +113,21 @@ class TestPesan(FrontDeskDasar, TransactionCase):
         with self.assertRaises(AccessError):
             pesan.with_user(self.staf_a).unlink()
 
+    def test_chatter_mencatat_dan_bisa_dikomentari(self):
+        self._checkin(self.k101)
+        pesan = self._kirim()
+        catatan = pesan.sudo().message_ids.mapped('body')
+        self.assertTrue(any('dikirim ke 1 TV' in str(b) and '101' in str(b) for b in catatan), catatan)
+        # staf pengirim dan pengelola (hanya baca) bisa berkomentar; isi pesan tetap terkunci
+        pesan.with_user(self.staf_a).message_post(body='TV sudah menampilkan.')
+        pesan.with_user(self.pengelola).message_post(body='Dicek pengelola.')
+        self.assertEqual(len(pesan.sudo().message_ids.filtered(lambda m: m.message_type == 'comment')), 2)
+        with self.assertRaises(UserError):
+            pesan.with_user(self.staf_a).write({'teks': 'Diubah'})
+        # properti lain tidak bisa membaca maupun berkomentar
+        with self.assertRaises(AccessError):
+            pesan.with_user(self.staf_b).message_post(body='Mengintip')
+
     # ── Isi ────────────────────────────────────────────────────────────────
     def test_isi_pesan(self):
         self._checkin(self.k101)
