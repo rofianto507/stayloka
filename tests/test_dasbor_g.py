@@ -79,7 +79,8 @@ class TestDasbor(TransactionCase):
         self.assertEqual(data['judul'], 'Hotel G A')
         kartu = self._kartu(data)
         self.assertEqual(kartu['Kamar Terisi']['nilai'], 1, 'tamu hotel B tidak ikut dihitung')
-        self.assertEqual(kartu['Kamar Kosong']['nilai'], 2)
+        self.assertEqual(kartu['Kamar Terisi']['keterangan'], 'dari 3 kamar, 2 kosong')
+        self.assertEqual((kartu['Permintaan Tamu']['nilai'], kartu['Permintaan Tamu']['nada']), (0, 'baik'))
         self.assertEqual(kartu['TV Terpasang']['nilai'], 2)
         self.assertEqual(kartu['TV Terpasang']['keterangan'], '1 online, kuota 4')
         self.assertEqual(kartu['TV Offline']['nilai'], 1)
@@ -92,6 +93,23 @@ class TestDasbor(TransactionCase):
         self.assertEqual(data['bagian'][0]['kartu'][0]['keterangan'][:9], 'berakhir ')
         self.assertNotIn('/', data['bagian'][0]['kartu'][0]['keterangan'])
         self._cek_aksi_bisa_dibuka(self.owner_a, data)
+
+    def test_kartu_permintaan_tamu(self):
+        Permintaan = self.env['stayloka.permintaan']
+        for tv, nama in ((self.tv_a[0], 'Handuk tambahan'), (self.tv_a[0], 'Air minum'),
+                         (self.tv_b[0], 'Air minum')):
+            layanan = self.env['stayloka.layanan'].search(
+                [('properti_id', '=', tv.properti_id.id), ('name', '=', nama)])
+            Permintaan._dari_tv(tv, layanan.id)
+        kartu = self._kartu(self._data(self.staf_a))['Permintaan Tamu']
+        self.assertEqual((kartu['nilai'], kartu['nada'], kartu['keterangan']), (2, 'bahaya', '2 baru, 0 diproses'),
+                         'permintaan hotel B tidak ikut dihitung')
+        milik_a = Permintaan.search([('properti_id', '=', self.hotel_a.id)])
+        milik_a.with_user(self.staf_a).action_proses()
+        kartu = self._kartu(self._data(self.staf_a))['Permintaan Tamu']
+        self.assertEqual((kartu['nilai'], kartu['nada']), (2, 'waspada'))
+        milik_a.with_user(self.staf_a).action_selesai()
+        self.assertEqual(self._kartu(self._data(self.owner_a))['Permintaan Tamu']['nilai'], 0)
 
     def test_dasbor_staf(self):
         data = self._data(self.staf_a)

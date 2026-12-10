@@ -16,6 +16,8 @@ import pytz
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 
+from .layanan import STATUS_BELUM_SELESAI
+
 JATUH_TEMPO_HARI = 30
 GAGAL_SEJAK = timedelta(days=7)
 BARIS_MAKS = 8
@@ -168,6 +170,18 @@ class Dasbor(models.AbstractModel):
                            keterangan='7 hari terakhir', ikon='fa-exclamation-triangle')
 
     @api.model
+    def _kartu_permintaan(self, domain_properti):
+        """Permintaan tamu yang belum selesai. Merah selama ada yang belum disentuh."""
+        Permintaan = self.env['stayloka.permintaan']
+        domain = domain_properti + [('status', 'in', list(STATUS_BELUM_SELESAI))]
+        jumlah = Permintaan.search_count(domain)
+        baru = Permintaan.search_count(domain_properti + [('status', '=', 'baru')])
+        return self._kartu('Permintaan Tamu', jumlah, 'bahaya' if baru else 'waspada' if jumlah else 'baik',
+                           self._aksi('Permintaan Belum Selesai', 'stayloka.permintaan', domain),
+                           keterangan='%d baru, %d diproses' % (baru, jumlah - baru) if jumlah else 'belum selesai',
+                           ikon='fa-bell')
+
+    @api.model
     def _per_hari(self, model, domain, kolom, periode):
         """Jumlah record per tanggal lokal untuk kolom datetime, urut sesuai periode['hari']."""
         hitung = Counter()
@@ -190,9 +204,8 @@ class Dasbor(models.AbstractModel):
         bagian = [
             {'judul': 'Front Desk', 'kartu': [
                 self._kartu('Kamar Terisi', terisi, 'biasa', self._aksi_status_kamar('f_terisi', properti),
-                            keterangan='dari %d kamar' % kamar, ikon='fa-bed'),
-                self._kartu('Kamar Kosong', kamar - terisi, 'baik' if kamar - terisi else 'biasa',
-                            self._aksi_status_kamar('f_kosong', properti), ikon='fa-key'),
+                            keterangan='dari %d kamar, %d kosong' % (kamar, kamar - terisi), ikon='fa-bed'),
+                self._kartu_permintaan(dom),
                 self._kartu('Perlu Dicek', dicek, 'bahaya' if dicek else 'baik',
                             self._aksi_status_kamar('f_perlu_dicek', properti),
                             keterangan='data tamu belum pasti terhapus dari TV' if dicek else None,
