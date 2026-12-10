@@ -414,7 +414,8 @@ class Properti(models.Model):
                         **({'tautan': k.tautan} if k.tautan else {})}
                        for k in cari('stayloka.konten', ('kategori_id.active', '=', True))],
             # Hanya bila ada: tanpa layanan aktif, TV tidak menampilkan tombol Layanan Kamar
-            **({'layanan_kamar': [{'id': l.id, 'nama': l.name, 'nama_en': l.nama_en or None} for l in layanan]}
+            **({'layanan_kamar': [{'id': l.id, 'nama': l.name, 'nama_en': l.nama_en or None, 'ikon': l.ikon or 'lainnya'}
+                                  for l in layanan]}
                if layanan else {}),
         }
 

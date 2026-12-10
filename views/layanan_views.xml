@@ -105,6 +105,7 @@
                 <field name="properti_id" groups="stayloka.group_pengelola"/>
                 <field name="name"/>
                 <field name="nama_en"/>
+                <field name="ikon"/>
                 <field name="active" widget="boolean_toggle"/>
             </list>
         </field>

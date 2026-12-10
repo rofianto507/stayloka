@@ -18,6 +18,35 @@ LAYANAN_BAWAAN = [
     ('Minta dihubungi', 'Please call me'),
 ]
 NAMA_MAKS = 40  # harus muat di tombol pada layar TV
+# Ikon di kartu layanan pada TV. Kuncinya dikenal aplikasi TV (docs/API_TV.md).
+IKON = [
+    ('handuk', 'Handuk'),
+    ('bersih', 'Bersih-bersih'),
+    ('minum', 'Minuman'),
+    ('telepon', 'Telepon'),
+    ('bantal', 'Bantal / Selimut'),
+    ('mandi', 'Perlengkapan Mandi'),
+    ('laundry', 'Laundry'),
+    ('makan', 'Makanan'),
+    ('kopi', 'Kopi / Teh'),
+    ('perbaikan', 'Perbaikan'),
+    ('taksi', 'Taksi / Antar Jemput'),
+    ('lainnya', 'Lainnya (lonceng)'),
+]
+# Tebakan ikon dari nama layanan; yang pertama cocok dipakai
+KATA_IKON = [
+    ('handuk', ('handuk', 'towel')),
+    ('mandi', ('mandi', 'sabun', 'sampo', 'sikat', 'toiletr')),
+    ('bersih', ('bersih', 'clean')),
+    ('kopi', ('kopi', 'teh ', 'coffee')),
+    ('minum', ('minum', 'air ', 'water', 'drink')),
+    ('telepon', ('hubungi', 'telepon', 'call', 'phone')),
+    ('bantal', ('bantal', 'selimut', 'sprei', 'seprai', 'pillow', 'blanket')),
+    ('laundry', ('laundry', 'cuci', 'setrika')),
+    ('makan', ('makan', 'sarapan', 'food', 'breakfast')),
+    ('perbaikan', ('perbaik', 'rusak', 'teknisi', 'ac ', 'repair')),
+    ('taksi', ('taksi', 'taxi', 'jemput', 'antar')),
+]
 STATUS_PERMINTAAN = [
     ('baru', 'Baru'),
     ('diproses', 'Diproses'),
@@ -37,10 +66,22 @@ class Layanan(models.Model):
     name = fields.Char('Nama Layanan', required=True)
     nama_en = fields.Char('Nama (Inggris)', help='Dipakai TV bila bahasa di Branding adalah Inggris. '
                                                  'Bila kosong, nama biasa yang tampil.')
+    ikon = fields.Selection(IKON, string='Ikon di TV', compute='_compute_ikon', store=True, readonly=False,
+                            precompute=True, help='Terisi sendiri dari nama layanan; boleh diganti.')
     sequence = fields.Integer('Urutan', default=10)
     active = fields.Boolean('Aktif', default=True)
 
     _nama_unik = models.Constraint('unique(properti_id, name)', 'Nama layanan sudah dipakai di properti ini.')
+
+    @api.depends('name')
+    def _compute_ikon(self):
+        for rec in self:
+            if rec.ikon and rec.ikon != 'lainnya':
+                continue  # pilihan owner tidak ditimpa saat nama diubah
+            nama = '%s ' % (rec.name or '').lower()
+            kata_nama = ' ' + nama
+            rec.ikon = next((ikon for ikon, daftar in KATA_IKON
+                             if any((' ' + k if k.endswith(' ') else k) in kata_nama for k in daftar)), 'lainnya')
 
     @api.constrains('name', 'nama_en')
     def _check_nama(self):

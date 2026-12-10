@@ -43,7 +43,8 @@ class TestPermintaan(FrontDeskDasar, TransactionCase):
     def test_snapshot_hanya_memuat_layanan_aktif(self):
         handuk = self._layanan()
         isi = self.hotel_a._snapshot()['layanan_kamar']
-        self.assertEqual(isi[0], {'id': handuk.id, 'nama': 'Handuk tambahan', 'nama_en': 'Extra towels'})
+        self.assertEqual(isi[0], {'id': handuk.id, 'nama': 'Handuk tambahan', 'nama_en': 'Extra towels',
+                                  'ikon': 'handuk'})
         handuk.active = False
         self.assertNotIn(handuk.id, [l['id'] for l in self.hotel_a._snapshot()['layanan_kamar']])
         self.env['stayloka.layanan'].search([('properti_id', '=', self.hotel_a.id)]).active = False
@@ -58,6 +59,18 @@ class TestPermintaan(FrontDeskDasar, TransactionCase):
             Layanan.with_user(self.staf_a).create({'name': 'Setrika'})
         with self.assertRaises(AccessError):
             self._layanan(self.hotel_b).with_user(self.owner_a).write({'name': 'Diubah'})
+
+    def test_ikon_ditebak_dari_nama_dan_boleh_diganti(self):
+        layanan = self.env['stayloka.layanan'].search([('properti_id', '=', self.hotel_a.id)])
+        self.assertEqual(layanan.mapped('ikon'), ['handuk', 'bersih', 'minum', 'telepon'])
+        Layanan = self.env['stayloka.layanan'].with_user(self.owner_a)
+        for nama, ikon in (('Bantal tambahan', 'bantal'), ('Kopi dan teh', 'kopi'), ('Servis AC', 'perbaikan'),
+                           ('Payung', 'lainnya')):
+            self.assertEqual(Layanan.create({'name': nama}).ikon, ikon, nama)
+        pilihan = Layanan.create({'name': 'Cuci mobil', 'ikon': 'taksi'})
+        self.assertEqual(pilihan.ikon, 'taksi')
+        pilihan.name = 'Cuci kendaraan'
+        self.assertEqual(pilihan.ikon, 'taksi', 'pilihan owner tidak ditimpa')
 
     def test_nama_terlalu_panjang(self):
         with self.assertRaisesRegex(UserError, 'paling panjang'):
