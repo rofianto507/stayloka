@@ -23,21 +23,12 @@
         </field>
     </record>
 
-    <record id="action_stayloka_pesan_kirim" model="ir.actions.act_window">
-        <field name="name">Kirim Pesan ke TV</field>
-        <field name="res_model">stayloka.pesan</field>
-        <field name="view_mode">form</field>
-        <field name="view_ids" eval="[(5, 0, 0),
-            (0, 0, {'view_mode': 'form', 'view_id': ref('view_stayloka_pesan_kirim_form')})]"/>
-        <field name="target">new</field>
-    </record>
-
     <!-- ─── riwayat pesan ─── -->
     <record id="view_stayloka_pesan_list" model="ir.ui.view">
         <field name="name">stayloka.pesan.list</field>
         <field name="model">stayloka.pesan</field>
         <field name="arch" type="xml">
-            <list class="o_stayloka" create="0" delete="0" edit="0">
+            <list class="o_stayloka" delete="0" edit="0">
                 <field name="properti_id" groups="stayloka.group_pengelola"/>
                 <field name="create_date" string="Dikirim"/>
                 <field name="create_uid" string="Oleh"/>
@@ -53,22 +44,24 @@
         <field name="name">stayloka.pesan.form</field>
         <field name="model">stayloka.pesan</field>
         <field name="arch" type="xml">
-            <form class="o_stayloka" create="0" edit="0" delete="0">
+            <form class="o_stayloka" delete="0">
                 <sheet>
                     <group>
                         <group>
-                            <field name="properti_id" groups="stayloka.group_pengelola"/>
-                            <field name="tujuan"/>
-                            <field name="kamar_id" invisible="tujuan != 'kamar'"/>
-                            <field name="create_uid" string="Dikirim oleh"/>
-                            <field name="create_date" string="Dikirim"/>
+                            <field name="properti_id" groups="stayloka.group_pengelola" readonly="id"/>
+                            <field name="tujuan" widget="radio" readonly="id"/>
+                            <field name="kamar_id" invisible="tujuan != 'kamar'" required="tujuan == 'kamar'"
+                                   readonly="id" options="{'no_create': True}"/>
+                            <field name="create_uid" string="Dikirim oleh" invisible="not id"/>
+                            <field name="create_date" string="Dikirim" invisible="not id"/>
                         </group>
                         <group>
-                            <field name="ringkasan"/>
+                            <field name="ringkasan" invisible="not id"/>
                         </group>
                     </group>
-                    <field name="teks"/>
-                    <notebook>
+                    <field name="teks" readonly="id"
+                           placeholder="Pesan yang tampil di TV tamu (paling banyak 300 karakter)"/>
+                    <notebook invisible="not id">
                         <page string="Pengiriman ke TV" name="perintah">
                             <field name="perintah_ids" readonly="1">
                                 <list decoration-danger="status == 'gagal'" decoration-muted="status == 'batal'">
@@ -106,7 +99,7 @@
     </record>
 
     <record id="action_stayloka_pesan" model="ir.actions.act_window">
-        <field name="name">Pesan Terkirim</field>
+        <field name="name">Pesan ke TV</field>
         <field name="res_model">stayloka.pesan</field>
         <field name="view_mode">list,form</field>
         <field name="view_ids" eval="[(5, 0, 0),
@@ -114,7 +107,7 @@
             (0, 0, {'view_mode': 'form', 'view_id': ref('view_stayloka_pesan_form')})]"/>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Belum ada pesan</p>
-            <p>Pesan dikirim dari menu <strong>Front Desk → Kirim Pesan ke TV</strong>.</p>
+            <p>Tekan <strong>Baru</strong>, tulis pesan, lalu simpan untuk mengirimnya ke TV.</p>
         </field>
     </record>
 </odoo>
