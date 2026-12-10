@@ -12,9 +12,29 @@
                     <!-- force_save: isian hanya-baca tidak dikirim saat disimpan, padahal kamarnya wajib -->
                     <field name="kamar_id" readonly="1" force_save="1"/>
                     <field name="nama_tamu" placeholder="Nama yang tampil di sambutan TV"/>
+                    <field name="tanggal_pulang"/>
                 </group>
                 <footer>
                     <button string="Check-in" special="save" class="btn-primary"/>
+                    <button string="Batal" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ─── dialog ubah jadwal pulang (dari detail kamar) ─── -->
+    <record id="view_stayloka_inap_pulang_form" model="ir.ui.view">
+        <field name="name">stayloka.inap.pulang.form</field>
+        <field name="model">stayloka.inap</field>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <form class="o_stayloka" create="0" delete="0">
+                <group>
+                    <field name="nama_tamu" readonly="1"/>
+                    <field name="tanggal_pulang"/>
+                </group>
+                <footer>
+                    <button string="Simpan" special="save" class="btn-primary"/>
                     <button string="Batal" special="cancel"/>
                 </footer>
             </form>
@@ -32,6 +52,7 @@
                 <field name="kamar_id"/>
                 <field name="nama_tamu"/>
                 <field name="waktu_checkin"/>
+                <field name="tanggal_pulang" optional="show"/>
                 <field name="waktu_checkout"/>
                 <field name="status" widget="badge" decoration-info="status == 'menginap'"/>
                 <field name="status_hapus_tv" widget="badge" decoration-success="status_hapus_tv in ('berhasil', 'dicek')"
@@ -74,6 +95,7 @@
                             <field name="kamar_id" readonly="1"/>
                             <field name="waktu_checkin"/>
                             <field name="create_uid" string="Check-in Oleh" readonly="1"/>
+                            <field name="tanggal_pulang" readonly="status != 'menginap'"/>
                         </group>
                         <group>
                             <field name="waktu_checkout" invisible="status != 'selesai'"/>
@@ -113,6 +135,7 @@
                 <field name="properti_id" groups="stayloka.group_pengelola"/>
                 <filter name="f_menginap" string="Menginap" domain="[('status', '=', 'menginap')]"/>
                 <filter name="f_selesai" string="Sudah Check-out" domain="[('status', '=', 'selesai')]"/>
+                <filter name="f_pulang" string="Pulang Hari Ini" domain="[('pulang_hari_ini', '=', True)]"/>
                 <separator/>
                 <filter name="f_perlu_dicek" string="Perlu Dicek" domain="[('perlu_dicek', '=', True)]"/>
                 <separator/>
@@ -154,6 +177,7 @@
                 <field name="status_hunian"/>
                 <field name="status_tv"/>
                 <field name="perlu_dicek"/>
+                <field name="pulang_hari_ini"/>
                 <templates>
                     <t t-name="card">
                         <div class="stayloka-kartu-properti" groups="stayloka.group_pengelola">
@@ -181,6 +205,10 @@
                                 <i class="fa fa-television" title="Status TV"/>
                                 <t t-if="record.status_tv.raw_value == 'tanpa'">Belum ada TV</t>
                                 <t t-else="">TV <t t-esc="record.status_tv.value.toLowerCase()"/></t>
+                            </span>
+                            <span t-if="record.pulang_hari_ini.raw_value" class="text-warning fw-bold">
+                                <i class="fa fa-sign-out" title="Pulang hari ini"/>
+                                Pulang hari ini
                             </span>
                             <span t-if="record.perlu_dicek.raw_value" class="stayloka-cek">
                                 <i class="fa fa-exclamation-triangle" title="Perlu dicek"/>
@@ -219,6 +247,8 @@
                 <field name="lantai" optional="show"/>
                 <field name="status_hunian" widget="badge" decoration-info="status_hunian == 'terisi'"/>
                 <field name="nama_tamu"/>
+                <field name="tanggal_pulang" optional="show" decoration-warning="pulang_hari_ini"/>
+                <field name="pulang_hari_ini" column_invisible="1"/>
                 <field name="status_tv" decoration-danger="status_tv == 'offline'"
                        decoration-muted="status_tv == 'tanpa'"/>
                 <field name="perlu_dicek" optional="show"/>
@@ -259,6 +289,9 @@
                     <button name="action_kirim_pesan" type="object" string="Kirim Pesan"
                             invisible="status_hunian != 'terisi'"
                             groups="stayloka.group_staf,stayloka.group_admin_properti"/>
+                    <button name="action_ubah_pulang" type="object" string="Ubah Tanggal Pulang"
+                            invisible="status_hunian != 'terisi'"
+                            groups="stayloka.group_staf,stayloka.group_admin_properti"/>
                     <button name="action_kirim_ulang" type="object" string="Kirim Ulang Perintah Hapus"
                             invisible="not perlu_dicek" groups="stayloka.group_staf,stayloka.group_admin_properti"/>
                     <button name="action_tandai_dicek" type="object" string="Sudah Dicek"
@@ -284,6 +317,7 @@
                         </group>
                         <group>
                             <field name="nama_tamu" invisible="status_hunian != 'terisi'"/>
+                            <field name="tanggal_pulang" invisible="status_hunian != 'terisi'"/>
                             <field name="status_tv"/>
                             <field name="tv_id" invisible="not tv_id"/>
                         </group>
@@ -344,6 +378,7 @@
                 <field name="properti_id" groups="stayloka.group_pengelola"/>
                 <filter name="f_kosong" string="Kosong" domain="[('status_hunian', '=', 'kosong')]"/>
                 <filter name="f_terisi" string="Terisi" domain="[('status_hunian', '=', 'terisi')]"/>
+                <filter name="f_pulang" string="Pulang Hari Ini" domain="[('pulang_hari_ini', '=', True)]"/>
                 <separator/>
                 <filter name="f_perlu_dicek" string="Perlu Dicek" domain="[('perlu_dicek', '=', True)]"/>
                 <group>

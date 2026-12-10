@@ -47,6 +47,9 @@ class Kamar(models.Model):
     # Disimpan supaya bisa dikelompokkan, digrafikkan, dan dipivot
     status_hunian = fields.Selection([('kosong', 'Kosong'), ('terisi', 'Terisi')], string='Hunian',
                                      compute='_compute_status_hunian', store=True)
+    tanggal_pulang = fields.Date('Tanggal Pulang', compute='_compute_pulang')
+    pulang_hari_ini = fields.Boolean('Pulang Hari Ini', compute='_compute_pulang',
+                                     search='_search_pulang_hari_ini')
     perlu_dicek = fields.Boolean('Perlu Dicek', compute='_compute_hunian', search='_search_perlu_dicek',
                                  help='Data tamu sebelumnya belum dipastikan terhapus dari TV.')
 
@@ -114,6 +117,31 @@ class Kamar(models.Model):
         if not self.inap_aktif_id:
             raise UserError('Kamar %s sedang kosong.' % self.nomor)
         self.inap_aktif_id.action_checkout()
+
+    @api.depends('inap_ids.status', 'inap_ids.tanggal_pulang')
+    def _compute_pulang(self):
+        for rec in self:
+            aktif = rec.inap_ids.filtered(lambda i: i.status == 'menginap')[:1]
+            rec.tanggal_pulang = aktif.tanggal_pulang
+            rec.pulang_hari_ini = aktif.pulang_hari_ini
+
+    def _search_pulang_hari_ini(self, operator, value):
+        if operator != 'in':
+            return NotImplemented
+        return [('inap_ids', 'any', [('pulang_hari_ini', '=', True)])]
+
+    def action_ubah_pulang(self):
+        self.ensure_one()
+        if not self.inap_aktif_id:
+            raise UserError('Kamar %s sedang kosong.' % self.nomor)
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Jadwal Pulang Kamar %s' % self.nomor,
+            'res_model': 'stayloka.inap',
+            'res_id': self.inap_aktif_id.id,
+            'views': [(self.env.ref('stayloka.view_stayloka_inap_pulang_form').id, 'form')],
+            'target': 'new',
+        }
 
     def _inap_perlu_dicek(self):
         return self.inap_ids.filtered('perlu_dicek')

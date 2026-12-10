@@ -59,6 +59,9 @@ class Branding(models.Model):
                                      'Kosongkan bila tidak ada.')
     bahasa = fields.Selection(BAHASA, string='Bahasa Tampilan', required=True, default='id')
     zona_waktu = fields.Selection(ZONA_WAKTU, string='Zona Waktu', required=True, default='Asia/Jakarta')
+    jam_checkout = fields.Float('Jam Check-out', required=True, default=12.0,
+                                help='Disebut dalam pengingat check-out di TV pada hari tamu pulang. '
+                                     'Berlaku tanpa perlu Terbitkan ke TV.')
     wifi_nama = fields.Char('Nama Wi-Fi Tamu')
     wifi_sandi = fields.Char('Sandi Wi-Fi Tamu')
     # Dihitung per record, supaya properti lama pun mendapat PIN acak masing-masing saat upgrade
@@ -85,6 +88,12 @@ class Branding(models.Model):
     def _compute_pin_tv(self):
         for rec in self:
             rec.pin_tv = rec.pin_tv or '%06d' % secrets.randbelow(10 ** 6)
+
+    @api.constrains('jam_checkout')
+    def _check_jam_checkout(self):
+        for rec in self:
+            if not 8 <= rec.jam_checkout < 24:
+                raise ValidationError('Jam check-out harus antara 08.00 dan 23.59.')
 
     @api.constrains('pin_tv')
     def _check_pin(self):
