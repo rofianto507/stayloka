@@ -16,6 +16,9 @@ class TestHalamanDepan(HttpCase):
         for berkas in ('Regular', 'SemiBold', 'Bold', 'ExtraBold'):
             jawaban = self.url_open('/stayloka/static/landing/fonts/PlusJakartaSans-%s.ttf' % berkas)
             self.assertEqual(jawaban.status_code, 200, berkas)
+        for gambar in ('tv-id.jpg', 'tv-en.jpg', 'pratinjau.jpg'):
+            jawaban = self.url_open('/stayloka/static/landing/gambar/%s' % gambar)
+            self.assertEqual(jawaban.status_code, 200, gambar)
 
     def test_yang_sudah_masuk_langsung_ke_aplikasi(self):
         new_test_user(self.env, login='uji.depan', password='uji.depan.sandi', groups='base.group_user')
