@@ -12,6 +12,20 @@ class TestHalamanDepan(HttpCase):
         self.assertIn('Sambut tamu di', jawaban.text)
         self.assertIn('href="/web/login"', jawaban.text)
 
+    def test_halaman_privasi_dan_ketentuan(self):
+        for alamat, isi in (('/privasi', 'Kebijakan Privasi'), ('/privacy', 'Privacy Policy'),
+                            ('/ketentuan', 'Syarat &amp; Ketentuan'), ('/terms', 'Terms &amp; Conditions')):
+            jawaban = self.url_open(alamat, allow_redirects=False)
+            self.assertEqual(jawaban.status_code, 200, alamat)
+            self.assertIn('text/html', jawaban.headers['Content-Type'], alamat)
+            self.assertIn(isi, jawaban.text, alamat)
+        self.assertEqual(self.url_open('/stayloka/static/landing/halaman.css').status_code, 200)
+
+    def test_footer_menautkan_halaman_legal(self):
+        jawaban = self.url_open('/')
+        self.assertIn('href="/privasi"', jawaban.text)
+        self.assertIn('href="/ketentuan"', jawaban.text)
+
     def test_berkas_yang_dipakai_halaman_tersedia(self):
         for berkas in ('Regular', 'SemiBold', 'Bold', 'ExtraBold'):
             jawaban = self.url_open('/stayloka/static/landing/fonts/PlusJakartaSans-%s.ttf' % berkas)
