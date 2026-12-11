@@ -26,6 +26,12 @@ class TestHalamanDepan(HttpCase):
         self.assertIn('href="/privasi"', jawaban.text)
         self.assertIn('href="/ketentuan"', jawaban.text)
 
+    def test_landing_memuat_bagian_faq(self):
+        jawaban = self.url_open('/')
+        self.assertIn('id="faq"', jawaban.text)
+        self.assertIn('href="#faq"', jawaban.text)
+        self.assertGreaterEqual(jawaban.text.count('class="tanya"'), 8)
+
     def test_berkas_yang_dipakai_halaman_tersedia(self):
         for berkas in ('Regular', 'SemiBold', 'Bold', 'ExtraBold'):
             jawaban = self.url_open('/stayloka/static/landing/fonts/PlusJakartaSans-%s.ttf' % berkas)

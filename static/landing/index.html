@@ -141,6 +141,19 @@ html[lang=id] .tv img.en,html[lang=en] .tv img.id{display:none}
 .paket article:not(.unggulan) .tombol{border-color:var(--malam)}
 .catatan{text-align:center;color:var(--batu);font-size:13px;margin-top:24px}
 
+/* FAQ */
+#faq{background:var(--kabut)}
+.faq{max-width:820px;margin:40px auto 0;display:grid;gap:12px}
+.tanya{background:#fff;border-radius:16px;border:2px solid #E3E5EF;transition:border-color .2s}
+.tanya[open]{border-color:var(--sambut)}
+.tanya summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;font-weight:700;font-size:16px}
+.tanya summary::-webkit-details-marker{display:none}
+.tanya summary::after{content:"+";flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--kabut);color:var(--malam);font-size:20px;font-weight:700;line-height:1;transition:transform .25s,background .25s}
+.tanya[open] summary::after{transform:rotate(45deg);background:var(--sambut)}
+.tanya summary:focus-visible{outline:3px solid var(--pelita);outline-offset:2px;border-radius:14px}
+.tanya p{padding:0 22px 20px;color:var(--batu);font-size:15px}
+.tanya p a,.catatan .tautan{color:var(--bata);font-weight:700;text-decoration:underline}
+
 /* Ajakan + kaki */
 .ajakan{position:relative;overflow:hidden;display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center;background:radial-gradient(640px 360px at 95% 0%,#2B3A78 0,transparent 65%),radial-gradient(420px 300px at 0% 110%,rgba(255,107,74,.28) 0,transparent 70%),var(--malam);color:#fff;border-radius:32px;padding:60px 56px}
 .ajakan>*{position:relative}
@@ -213,6 +226,7 @@ footer .logo{color:#fff}
       <a href="#fitur"><span class="id">Fitur</span><span class="en">Features</span></a>
       <a href="#cara"><span class="id">Cara Kerja</span><span class="en">How It Works</span></a>
       <a href="#harga"><span class="id">Harga</span><span class="en">Pricing</span></a>
+      <a href="#faq"><span class="id">FAQ</span><span class="en">FAQ</span></a>
     </div>
     <div class="bahasa" role="group" aria-label="Bahasa / Language">
       <button type="button" data-bahasa="id" aria-pressed="true">ID</button>
@@ -521,7 +535,61 @@ footer .logo{color:#fff}
   </div>
 </section>
 
-<section style="padding-top:0">
+<section id="faq">
+  <div class="wadah">
+    <h2><span class="id">Pertanyaan yang sering diajukan</span><span class="en">Frequently asked questions</span></h2>
+    <p class="pengantar"><span class="id">Belum menemukan jawabannya? Tanyakan langsung lewat WhatsApp.</span><span class="en">Can’t find your answer? Ask us directly on WhatsApp.</span></p>
+    <div class="faq">
+      <details class="tanya">
+        <summary><span class="id">Perangkat apa yang saya butuhkan?</span><span class="en">What equipment do I need?</span></summary>
+        <p><span class="id">TV Android atau Google TV yang sudah ada. TV biasa pun bisa dengan kotak Android (Android TV box). Perangkat dan instalasinya tidak termasuk dalam harga paket.</span><span class="en">Your existing Android TV or Google TV. A regular TV works too with an Android TV box. Devices and installation are not included in the plan price.</span></p>
+      </details>
+      <details class="tanya">
+        <summary><span class="id">Bagaimana cara memasangnya?</span><span class="en">How do I set it up?</span></summary>
+        <p><span class="id">Pasang aplikasi Stayloka di TV, lalu masukkan kode yang tampil di layar ke panel web. Atur konten, tekan Terbitkan, dan TV langsung menampilkannya. Tidak perlu keahlian teknis.</span><span class="en">Install the Stayloka app on the TV, then enter the code shown on screen into the web panel. Set up your content, press Publish, and the TV shows it right away. No technical skills needed.</span></p>
+      </details>
+      <details class="tanya">
+        <summary><span class="id">Apakah TV harus terhubung ke internet?</span><span class="en">Does the TV need an internet connection?</span></summary>
+        <p><span class="id">Ya. TV memuat konten, cuaca, dan pesan dari server Stayloka lewat internet, jadi pastikan Wi-Fi atau LAN di kamar stabil.</span><span class="en">Yes. The TV loads content, weather, and messages from the Stayloka server over the internet, so make sure the Wi-Fi or LAN in the room is stable.</span></p>
+      </details>
+      <details class="tanya">
+        <summary><span class="id">Bagaimana TV menyapa tamu dengan namanya?</span><span class="en">How does the TV greet guests by name?</span></summary>
+        <p><span class="id">Saat check-in, resepsionis mengisi nama tamu di panel web. TV kamar langsung menampilkan sapaan seperti “Selamat datang, Andi Wijaya”, lengkap dengan bahasa pilihan tamu. Nama tamu hanya tampil di layar TV dan tidak disimpan di perangkat.</span><span class="en">At check-in, the front desk enters the guest name in the web panel. The room TV immediately shows a greeting such as “Welcome, Andi Wijaya”, in the guest’s chosen language. The name is only shown on the TV screen and is not stored on the device.</span></p>
+      </details>
+      <details class="tanya">
+        <summary><span class="id">Bisakah resepsionis mengirim pesan ke tamu?</span><span class="en">Can the front desk send messages to guests?</span></summary>
+        <p><span class="id">Bisa. Kirim pesan pribadi ke satu kamar, misalnya paket tamu sudah tiba, atau satu pengumuman ke semua TV sekaligus, misalnya jadwal air mati.</span><span class="en">Yes. Send a personal message to one room, for example a parcel has arrived, or one announcement to every TV at once, for example a planned water outage.</span></p>
+      </details>
+      <details class="tanya">
+        <summary><span class="id">Apa saja yang bisa saya tampilkan di TV?</span><span class="en">What can I show on the TV?</span></summary>
+        <p><span class="id">Promo, restoran, fasilitas, wisata sekitar, dan kanal TV Anda sendiri, lengkap dengan logo, warna, dan foto properti Anda. Tamu bisa memindai kode QR untuk membuka detail lengkapnya di ponsel. Cuaca setempat tampil otomatis.</span><span class="en">Promotions, restaurants, facilities, nearby attractions, and your own TV channels, with your own logo, colours, and photos. Guests can scan a QR code to open the full details on their phone. Local weather appears automatically.</span></p>
+      </details>
+      <details class="tanya">
+        <summary><span class="id">Bisakah beberapa staf mengelola kontennya?</span><span class="en">Can several staff manage the content?</span></summary>
+        <p><span class="id">Bisa di paket Hotel dan Premium: tiap staf punya akun dengan peran berbeda, misalnya resepsionis hanya mengurus check-in dan pesan. Anda juga bisa memantau status semua TV dari satu layar.</span><span class="en">Yes, on the Hotel and Premium plans: each staff member has an account with a different role, for example the front desk only handles check-in and messages. You can also monitor the status of all TVs from one screen.</span></p>
+      </details>
+      <details class="tanya">
+        <summary><span class="id">Bagaimana kalau jumlah TV saya bertambah?</span><span class="en">What if I add more TVs?</span></summary>
+        <p><span class="id">Tiap paket punya batas TV: Villa sampai 10, Hotel sampai 50, Premium sampai 200. Bila kamar bertambah, hubungi kami lewat WhatsApp untuk pindah paket.</span><span class="en">Each plan has a TV limit: Villa up to 10, Hotel up to 50, Premium up to 200. If you add rooms, contact us on WhatsApp to switch plans.</span></p>
+      </details>
+      <details class="tanya">
+        <summary><span class="id">Bagaimana cara mencoba gratis?</span><span class="en">How do I try it for free?</span></summary>
+        <p><span class="id">Tekan tombol Coba Gratis 14 Hari. Pesan WhatsApp sudah terisi dan kami akan membantu menyiapkan akun uji coba Anda. Selama masa coba Anda bisa memakai sampai 3 TV.</span><span class="en">Press the Try Free for 14 Days button. The WhatsApp message is pre-filled and we will help set up your trial account. During the trial you can use up to 3 TVs.</span></p>
+      </details>
+      <details class="tanya">
+        <summary><span class="id">Apakah hak siar kanal TV sudah termasuk?</span><span class="en">Are TV channel broadcast rights included?</span></summary>
+        <p><span class="id">Tidak. Stayloka menyediakan platform untuk menampilkan kanal dan konten Anda. Hak siar kanal menjadi tanggung jawab pemilik properti.</span><span class="en">No. Stayloka provides the platform to show your channels and content. Broadcast rights remain the property owner’s responsibility.</span></p>
+      </details>
+      <details class="tanya">
+        <summary><span class="id">Bagaimana dengan data dan privasi tamu?</span><span class="en">What about guest data and privacy?</span></summary>
+        <p><span class="id">Kami hanya memproses data yang diperlukan agar layanan berjalan, dan tidak memakai pelacak iklan. Penjelasan lengkapnya ada di <a href="/privasi">Kebijakan Privasi</a>.</span><span class="en">We only process the data needed to run the service, and we use no advertising trackers. Full details are in our <a href="/privasi">Privacy Policy</a>.</span></p>
+      </details>
+    </div>
+    <p class="catatan"><a class="tautan" data-wa="tanya" href="#"><span class="id">Tanya lewat WhatsApp</span><span class="en">Ask on WhatsApp</span></a></p>
+  </div>
+</section>
+
+<section style="padding-top:80px">
   <div class="wadah">
     <div class="ajakan aktif">
       <svg class="hiasan" viewBox="0 0 100 100" fill="none" aria-hidden="true"><path d="M47 47H25C13 47 9 36 9 9c27 0 38 4 38 16Z" fill="#fff"/><path d="M53 47V25c0-12 11-16 38-16 0 27-4 38-16 38Z" fill="#FF6B4A"/><path d="M47 53v22c0 12-11 16-38 16 0-27 4-38 16-38Z" fill="#FF6B4A"/><path d="M53 53h22c12 0 16 11 16 38-27 0-38-4-38-16Z" fill="#fff"/></svg>
@@ -563,6 +631,7 @@ footer .logo{color:#fff}
         <li><a href="#fitur"><span class="id">Fitur</span><span class="en">Features</span></a></li>
         <li><a href="#cara"><span class="id">Cara Kerja</span><span class="en">How It Works</span></a></li>
         <li><a href="#harga"><span class="id">Harga</span><span class="en">Pricing</span></a></li>
+        <li><a href="#faq"><span class="id">FAQ</span><span class="en">FAQ</span></a></li>
         <li><a href="/web/login"><span class="id">Masuk</span><span class="en">Log In</span></a></li>
       </ul>
     </nav>
