@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stayloka — Sambut tamu di setiap layar</title>
+<meta name="description" content="TV kamar yang menyambut tamu atas nama hotel Anda. Kelola dari satu tempat.">
+<link rel="icon" href="/stayloka/static/description/icon.png">
+<style>
+@font-face{font-family:Jakarta;font-display:swap;font-weight:400;src:url(/stayloka/static/landing/fonts/PlusJakartaSans-Regular.ttf) format("truetype")}
+@font-face{font-family:Jakarta;font-weight:600;src:url(/stayloka/static/landing/fonts/PlusJakartaSans-SemiBold.ttf) format("truetype")}
+@font-face{font-family:Jakarta;font-weight:700;src:url(/stayloka/static/landing/fonts/PlusJakartaSans-Bold.ttf) format("truetype")}
+@font-face{font-family:Jakarta;font-weight:800;src:url(/stayloka/static/landing/fonts/PlusJakartaSans-ExtraBold.ttf) format("truetype")}
+:root{--malam:#17224D;--sambut:#FF6B4A;--bata:#B93A1F;--pelita:#FFC857;--kabut:#F4F5FA;--batu:#4A5272}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Jakarta,system-ui,sans-serif;color:var(--malam);background:#fff;line-height:1.6}
+html[lang=id] .en,html[lang=en] .id{display:none}
+a{color:inherit;text-decoration:none}
+.wadah{max-width:1120px;margin:0 auto;padding:0 24px}
+h1,h2,h3{line-height:1.2;text-wrap:balance}
+h2{font-size:clamp(26px,3.6vw,38px);font-weight:800;text-align:center}
+.pengantar{color:var(--batu);text-align:center;max-width:620px;margin:12px auto 0}
+section{padding:80px 0}
+.logo{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:24px;letter-spacing:-.5px}
+.logo svg{width:34px;height:34px}
+.logo b{color:var(--pelita);font-weight:800}
+.tombol{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 16px Jakarta,sans-serif;border-radius:999px;padding:13px 26px;border:2px solid transparent;cursor:pointer;transition:transform .15s,filter .15s}
+.tombol:hover{transform:translateY(-1px);filter:brightness(1.07)}
+.tombol.utama{background:var(--sambut);color:var(--malam)}
+.tombol.garis{border-color:rgba(255,255,255,.4);color:#fff;background:transparent}
+.tombol.gelap{background:var(--malam);color:#fff}
+:focus-visible{outline:3px solid var(--sambut);outline-offset:3px}
+
+/* Kepala + pembuka */
+.atas{background:radial-gradient(1100px 600px at 85% 10%,#2B3A78 0,transparent 60%),var(--malam);color:#fff}
+nav{display:flex;align-items:center;gap:28px;padding-top:20px;padding-bottom:20px}
+nav .menu{display:flex;gap:26px;margin-left:auto;font-weight:600;font-size:15px;color:#D6DAEB}
+nav .menu a:hover{color:#fff}
+.bahasa{display:flex;border:1px solid rgba(255,255,255,.3);border-radius:999px;overflow:hidden}
+.bahasa button{background:none;border:0;color:#D6DAEB;font:700 13px Jakarta,sans-serif;padding:7px 12px;cursor:pointer}
+.bahasa button[aria-pressed=true]{background:var(--pelita);color:var(--malam)}
+nav .masuk{padding:8px 20px;font-size:14px}
+.pembuka{display:grid;grid-template-columns:1fr 1.15fr;gap:48px;align-items:center;padding-top:48px;padding-bottom:88px}
+.pembuka h1{font-size:clamp(36px,5vw,58px);font-weight:800;letter-spacing:-1.5px}
+.pembuka h1 em{font-style:normal;color:var(--pelita)}
+.pembuka p{margin-top:18px;font-size:18px;color:#D6DAEB;max-width:480px}
+.aksi{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.kecil{font-size:14px;color:#AEB5D1;margin-top:14px}
+
+/* Gambaran layar TV: digambar dengan CSS, memakai hotel contoh */
+.tv{background:#05070F;border-radius:16px;padding:9px;box-shadow:0 30px 70px rgba(0,0,0,.45)}
+.layar{aspect-ratio:16/9;border-radius:9px;overflow:hidden;container-type:inline-size;position:relative;
+  background:linear-gradient(180deg,rgba(8,20,30,.15),rgba(8,20,30,.8)),radial-gradient(60% 45% at 72% 38%,#F6B26B 0,#C9705C 35%,transparent 70%),linear-gradient(180deg,#27506B 0,#6C6A86 45%,#123240 62%,#0A202B 100%)}
+.layar .isi{position:absolute;inset:0;padding:3.6cqw 4.2cqw;display:flex;flex-direction:column;color:#fff;line-height:1.25}
+.baris{display:flex;align-items:center;gap:1.4cqw}
+.lencana{width:5cqw;height:5cqw;border-radius:1.1cqw;background:var(--pelita);color:#0A202B;display:grid;place-items:center;font-weight:800;font-size:2cqw}
+.nama{font-weight:700;font-size:2.4cqw}
+.redup{color:#C8D0DA;font-size:1.45cqw}
+.jam{margin-left:auto;text-align:right;font-weight:600;font-size:3.2cqw;line-height:1}
+.jam .redup{display:block;font-weight:400;margin-top:.5cqw}
+.cuaca{border-left:2px solid rgba(255,255,255,.3);padding-left:1.8cqw;font-weight:600;font-size:3.2cqw;line-height:1}
+.cuaca .redup{display:block;font-weight:400;margin-top:.5cqw}
+.cuaca .redup i{font-style:normal;color:var(--pelita);font-weight:700}
+.judul{font-size:1.9cqw;font-weight:600;margin:3cqw 0 1.2cqw;color:#E3E8EE}
+.petak{display:grid;grid-template-columns:repeat(6,1fr);gap:1.4cqw}
+.petak div{background:rgba(0,0,0,.45);border-radius:1.1cqw;height:9cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8cqw;font-size:1.45cqw}
+.petak div:first-child{outline:.35cqw solid #fff}
+.petak span.bulat{width:3.6cqw;height:3.6cqw;border-radius:50%;background:var(--bulat);display:grid;place-items:center;font-weight:800;font-size:1.2cqw}
+.foto{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4cqw}
+.foto div{height:12cqw;border-radius:1.1cqw;background:var(--foto);display:flex;align-items:flex-end;padding:1.1cqw;font-weight:600;font-size:1.65cqw}
+.bawah{margin-top:auto;display:flex;align-items:center;gap:1.3cqw;font-size:1.45cqw}
+.pil{background:rgba(0,0,0,.55);border-radius:5cqw;padding:.8cqw 1.6cqw}
+.pil.aksen{background:var(--pelita);color:#0A202B;font-weight:700}
+.pil b{color:var(--pelita)}
+
+/* Fitur */
+.kisi{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:44px}
+.kartu{background:var(--kabut);border-radius:20px;padding:26px}
+.kartu svg{width:44px;height:44px;padding:10px;border-radius:12px;background:var(--malam);stroke:var(--pelita);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.kartu h3{font-size:18px;margin:16px 0 6px}
+.kartu p{color:var(--batu);font-size:15px}
+
+/* Cara kerja */
+.langkah{background:var(--kabut)}
+.langkah .kisi{counter-reset:l}
+.langkah .kartu{background:#fff}
+.langkah .kartu::before{counter-increment:l;content:counter(l);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--sambut);font-weight:800;font-size:19px}
+
+/* Harga */
+.sakelar{display:flex;justify-content:center;margin-top:28px}
+.sakelar div{display:inline-flex;background:var(--kabut);border-radius:999px;padding:5px;gap:4px}
+.sakelar button{border:0;background:none;border-radius:999px;padding:10px 22px;font:700 15px Jakarta,sans-serif;color:var(--batu);cursor:pointer;display:flex;align-items:center;gap:8px}
+.sakelar button[aria-pressed=true]{background:var(--malam);color:#fff}
+.sakelar small{background:var(--pelita);color:var(--malam);border-radius:999px;padding:2px 9px;font-size:11px;font-weight:800}
+.paket{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:36px;align-items:stretch}
+.paket article{border:2px solid #E3E5EF;border-radius:24px;padding:30px;display:flex;flex-direction:column}
+.paket article.unggulan{background:var(--malam);border-color:var(--malam);color:#fff;position:relative}
+.cap{position:absolute;top:-14px;left:30px;background:var(--sambut);color:var(--malam);font-size:12px;font-weight:800;border-radius:999px;padding:4px 14px}
+.paket h3{font-size:24px;font-weight:800}
+.paket .untuk{color:var(--batu);font-size:14px}
+.unggulan .untuk,.unggulan .per,.unggulan .pertv{color:#C3C9E2}
+.nominal{margin-top:20px;font-size:34px;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.per{font-size:15px;font-weight:600;color:var(--batu);letter-spacing:0}
+.pertv{font-size:14px;color:var(--batu)}
+.hemat{margin-top:12px;align-self:flex-start;background:#E3F5E8;color:#17663A;font-weight:700;font-size:13px;border-radius:10px;padding:6px 12px}
+[data-periode=bulanan] .tahunan,[data-periode=tahunan] .bulanan{display:none!important}
+.paket ul{list-style:none;margin:22px 0 28px;display:grid;gap:10px;font-size:15px}
+.paket li{display:flex;gap:10px}
+.paket li::before{content:"✓";font-weight:800;color:var(--sambut)}
+.paket .tombol{margin-top:auto}
+.paket article:not(.unggulan) .tombol{border-color:var(--malam)}
+.catatan{text-align:center;color:var(--batu);font-size:13px;margin-top:24px}
+
+/* Ajakan + kaki */
+.ajakan{background:var(--sambut);border-radius:28px;padding:48px 32px;text-align:center}
+.ajakan p{margin:10px auto 26px;max-width:520px}
+footer{background:var(--malam);color:#C3C9E2;padding:40px 0;font-size:14px}
+footer .wadah{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+footer .logo{color:#fff}
+.wa{position:fixed;right:20px;bottom:20px;width:58px;height:58px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:5}
+.wa svg{width:30px;height:30px;fill:#fff}
+
+@media (max-width:900px){
+  .pembuka{grid-template-columns:1fr;padding-top:24px;padding-bottom:56px}
+  .kisi,.paket{grid-template-columns:1fr}
+  nav .menu{display:none}
+  nav .bahasa{margin-left:auto}
+  nav{gap:12px}
+  section{padding:56px 0}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tombol{transition:none}}
+</style>
+</head>
+<body data-periode="bulanan">
+
+<div class="atas">
+  <nav class="wadah">
+    <a href="#" class="logo"><svg aria-hidden="true" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M47 47H25C13 47 9 36 9 9c27 0 38 4 38 16Z" fill="#FFFFFF"/><path d="M53 47V25c0-12 11-16 38-16 0 27-4 38-16 38Z" fill="#FF6B4A"/><path d="M47 53v22c0 12-11 16-38 16 0-27 4-38 16-38Z" fill="#FF6B4A"/><path d="M53 53h22c12 0 16 11 16 38-27 0-38-4-38-16Z" fill="#FFFFFF"/><circle cx="50" cy="50" r="5" fill="#FFC857"/></svg><span>stay<b>loka</b></span></a>
+    <div class="menu">
+      <a href="#fitur"><span class="id">Fitur</span><span class="en">Features</span></a>
+      <a href="#cara"><span class="id">Cara Kerja</span><span class="en">How It Works</span></a>
+      <a href="#harga"><span class="id">Harga</span><span class="en">Pricing</span></a>
+    </div>
+    <div class="bahasa" role="group" aria-label="Bahasa / Language">
+      <button type="button" data-bahasa="id" aria-pressed="true">ID</button>
+      <button type="button" data-bahasa="en" aria-pressed="false">EN</button>
+    </div>
+    <a href="/web/login" class="tombol garis masuk"><span class="id">Masuk</span><span class="en">Log In</span></a>
+  </nav>
+
+  <header class="wadah pembuka">
+    <div>
+      <h1 class="id">Sambut tamu di <em>setiap layar.</em></h1>
+      <h1 class="en">Every stay, <em>warmly welcomed.</em></h1>
+      <p class="id">TV kamar yang menyambut tamu atas nama hotel Anda. Ubah promo dan informasi dari satu tempat, tanpa keliling kamar.</p>
+      <p class="en">A room TV that greets guests in your hotel's name. Update promos and information from one place, without visiting each room.</p>
+      <div class="aksi">
+        <a class="tombol utama" data-wa="coba" href="#"><span class="id">Coba Gratis 14 Hari</span><span class="en">Try Free for 14 Days</span></a>
+        <a class="tombol garis" href="#harga"><span class="id">Lihat Harga</span><span class="en">See Pricing</span></a>
+      </div>
+      <div class="kecil"><span class="id">Uji coba sampai 3 TV. Untuk hotel, villa, dan penginapan.</span><span class="en">Trial covers up to 3 TVs. For hotels, villas, and guesthouses.</span></div>
+    </div>
+
+    <div class="tv" aria-hidden="true">
+      <div class="layar"><div class="isi">
+        <div class="baris">
+          <div class="lencana">SK</div>
+          <div><div class="nama">Samudra Kirana Resort</div><div class="redup"><span class="id">Kamar 102</span><span class="en">Room 102</span></div></div>
+          <div class="jam"><span class="id">16.45</span><span class="en">16:45</span><span class="redup"><span class="id">Jumat, 11 Desember</span><span class="en">Friday, 11 December</span></span></div>
+          <div class="cuaca">⛅ 28°<span class="redup"><span class="id">Cerah Berawan</span><span class="en">Partly Cloudy</span> · <i>BMKG</i></span></div>
+        </div>
+        <div class="judul"><span class="id">Kanal TV</span><span class="en">TV Channels</span></div>
+        <div class="petak">
+          <div><span class="bulat" style="--bulat:#2A7FC9">TV</span><span class="id">TV Antena</span><span class="en">Antenna TV</span></div>
+          <div><span class="bulat" style="--bulat:#D63A2F">▶</span>YouTube</div>
+          <div><span class="bulat" style="--bulat:#4A5272">H1</span>HDMI 1</div>
+          <div><span class="bulat" style="--bulat:#8A3A14">NW</span>News</div>
+          <div><span class="bulat" style="--bulat:#1D6A3A">SP</span>Sport</div>
+          <div><span class="bulat" style="--bulat:#4A2A85">KD</span>Kids</div>
+        </div>
+        <div class="judul"><span class="id">Informasi Hotel</span><span class="en">Hotel Information</span></div>
+        <div class="foto">
+          <div style="--foto:linear-gradient(180deg,#4FB6D6,#0B4F70)"><span class="id">Fasilitas</span><span class="en">Amenities</span></div>
+          <div style="--foto:linear-gradient(180deg,#E8975A,#7A3212)"><span class="id">Restoran</span><span class="en">Restaurant</span></div>
+          <div style="--foto:linear-gradient(180deg,#9C77D6,#3E2374)">Promo</div>
+          <div style="--foto:linear-gradient(180deg,#63BD83,#175C31)"><span class="id">Wisata</span><span class="en">Nearby</span></div>
+        </div>
+        <div class="bawah">
+          <span class="pil aksen"><span class="id">Layanan Kamar</span><span class="en">Guest Services</span></span>
+          <span class="pil"><span class="id"><b>ID</b> | EN</span><span class="en">ID | <b>EN</b></span></span>
+          <span class="pil"><b>Wi-Fi</b>&nbsp; SamudraKirana-Guest</span>
+        </div>
+      </div></div>
+    </div>
+  </header>
+</div>
+
+<section id="fitur">
+  <div class="wadah">
+    <h2><span class="id">Semua yang tamu butuhkan, di TV kamar</span><span class="en">Everything your guests need, on the room TV</span></h2>
+    <p class="pengantar"><span class="id">Tampil dengan logo, warna, dan foto hotel Anda sendiri.</span><span class="en">Shown with your own logo, colours, and photos.</span></p>
+    <div class="kisi">
+      <div class="kartu"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4.5 5-6 8-6s6.500 1.500 8 6"/></svg>
+        <h3><span class="id">Sambutan atas nama tamu</span><span class="en">Personal welcome</span></h3>
+        <p><span class="id">Begitu check-in, TV kamar menyapa tamu dengan namanya. Saat check-out, datanya dihapus dari layar.</span><span class="en">On check-in, the TV greets guests by name. On check-out, their name is cleared from the screen.</span></p></div>
+      <div class="kartu"><svg viewBox="0 0 24 24"><path d="M5 17h14M6 17a6 6 0 0 1 12 0M12 8V6M10 6h4M4 20h16"/></svg>
+        <h3><span class="id">Layanan kamar dari remote</span><span class="en">Room service by remote</span></h3>
+        <p><span class="id">Tamu meminta handuk atau bersih-bersih dari TV. Resepsionis langsung mendapat pemberitahuan berbunyi.</span><span class="en">Guests request towels or housekeeping from the TV. The front desk gets an audible alert right away.</span></p></div>
+      <div class="kartu"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/></svg>
+        <h3><span class="id">Informasi dan promo hotel</span><span class="en">Hotel info and promos</span></h3>
+        <p><span class="id">Fasilitas, restoran, dan wisata sekitar dengan foto dan kode QR. Diubah sekali, tampil di semua kamar.</span><span class="en">Amenities, dining, and nearby sights with photos and QR codes. Edit once, show it in every room.</span></p></div>
+      <div class="kartu"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
+        <h3><span class="id">Dua bahasa</span><span class="en">Two languages</span></h3>
+        <p><span class="id">Indonesia dan Inggris. Dipilih saat check-in, dan tamu bisa menggantinya dari TV.</span><span class="en">Indonesian and English. Set at check-in, and guests can switch it on the TV.</span></p></div>
+      <div class="kartu"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M8 3l4 4 4-4"/></svg>
+        <h3><span class="id">Kanal TV dan aplikasi</span><span class="en">TV channels and apps</span></h3>
+        <p><span class="id">Antena, IPTV, HDMI, atau aplikasi seperti YouTube, mengikuti kemampuan TV Anda.</span><span class="en">Antenna, IPTV, HDMI, or apps such as YouTube, depending on what your TV supports.</span></p></div>
+      <div class="kartu"><svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-7.970A6 6 0 0 0 6 11a3.500 3.500 0 0 0 1 7Z"/></svg>
+        <h3><span class="id">Cuaca, jam, dan pesan</span><span class="en">Weather, time, and messages</span></h3>
+        <p><span class="id">Prakiraan cuaca BMKG, teks berjalan, pesan ke kamar tertentu, dan pengingat check-out.</span><span class="en">BMKG weather forecasts, a news ticker, messages to a specific room, and check-out reminders.</span></p></div>
+    </div>
+  </div>
+</section>
+
+<section id="cara" class="langkah">
+  <div class="wadah">
+    <h2><span class="id">Siap dalam tiga langkah</span><span class="en">Ready in three steps</span></h2>
+    <p class="pengantar"><span class="id">Memakai TV Android atau Google TV yang sudah ada, atau TV biasa dengan kotak Android.</span><span class="en">Works with your existing Android TV or Google TV, or any TV with an Android box.</span></p>
+    <div class="kisi">
+      <div class="kartu"><h3><span class="id">Pasang di TV</span><span class="en">Install on the TV</span></h3>
+        <p><span class="id">Pasang aplikasi Stayloka, lalu masukkan kode yang tampil di layar. TV langsung terhubung ke kamarnya.</span><span class="en">Install the Stayloka app and enter the code shown on screen. The TV is linked to its room.</span></p></div>
+      <div class="kartu"><h3><span class="id">Isi konten hotel</span><span class="en">Add your content</span></h3>
+        <p><span class="id">Unggah logo, foto, dan informasi lewat peramban, lalu tekan Terbitkan ke TV.</span><span class="en">Upload your logo, photos, and information in the browser, then publish to the TVs.</span></p></div>
+      <div class="kartu"><h3><span class="id">Sambut tamu</span><span class="en">Welcome guests</span></h3>
+        <p><span class="id">Resepsionis mencatat check-in, dan TV kamar menyapa tamu dengan namanya.</span><span class="en">The front desk checks the guest in, and the room TV greets them by name.</span></p></div>
+    </div>
+  </div>
+</section>
+
+<section id="harga">
+  <div class="wadah">
+    <h2><span class="id">Harga yang jelas</span><span class="en">Simple pricing</span></h2>
+    <p class="pengantar"><span class="id">Coba gratis dulu 14 hari. Pilih paket sesuai jumlah TV.</span><span class="en">Start with a free 14-day trial. Pick a plan by number of TVs.</span></p>
+
+    <div class="sakelar"><div role="group" aria-label="Periode bayar / Billing period">
+      <button type="button" data-pilih="bulanan" aria-pressed="true"><span class="id">Bulanan</span><span class="en">Monthly</span></button>
+      <button type="button" data-pilih="tahunan" aria-pressed="false"><span class="id">Tahunan</span><span class="en">Yearly</span><small><span class="id">GRATIS 2 BULAN</span><span class="en">2 MONTHS FREE</span></small></button>
+    </div></div>
+
+    <div class="paket">
+      <article>
+        <h3>Villa</h3>
+        <div class="untuk"><span class="id">Untuk properti kecil</span><span class="en">For small properties</span></div>
+        <div class="bulanan">
+          <div class="nominal">Rp 600.000 <span class="per"><span class="id">/ bulan</span><span class="en">/ month</span></span></div>
+          <div class="pertv"><span class="id">Rp 60.000 per TV per bulan</span><span class="en">Rp 60.000 per TV per month</span></div>
+        </div>
+        <div class="tahunan">
+          <div class="nominal">Rp 6.000.000 <span class="per"><span class="id">/ tahun</span><span class="en">/ year</span></span></div>
+          <div class="pertv"><span class="id">Rp 50.000 per TV per bulan</span><span class="en">Rp 50.000 per TV per month</span></div>
+        </div>
+        <div class="hemat tahunan"><span class="id">Hemat Rp 1.200.000 per tahun</span><span class="en">Save Rp 1.200.000 a year</span></div>
+        <ul>
+          <li><span class="id">Sampai 10 TV</span><span class="en">Up to 10 TVs</span></li>
+          <li><span class="id">Konten, kanal, dan brand sendiri</span><span class="en">Your own content, channels, and branding</span></li>
+          <li><span class="id">Sambutan tamu dan layanan kamar</span><span class="en">Guest welcome and room service</span></li>
+          <li><span class="id">Dua bahasa dan cuaca</span><span class="en">Two languages and weather</span></li>
+        </ul>
+        <a class="tombol" data-wa="Villa" href="#"><span class="id">Pilih Villa</span><span class="en">Choose Villa</span></a>
+      </article>
+
+      <article class="unggulan">
+        <span class="cap"><span class="id">PALING COCOK UNTUK HOTEL</span><span class="en">BEST FOR HOTELS</span></span>
+        <h3>Hotel</h3>
+        <div class="untuk"><span class="id">Untuk banyak kamar</span><span class="en">For many rooms</span></div>
+        <div class="bulanan">
+          <div class="nominal">Rp 2.400.000 <span class="per"><span class="id">/ bulan</span><span class="en">/ month</span></span></div>
+          <div class="pertv"><span class="id">Rp 48.000 per TV per bulan</span><span class="en">Rp 48.000 per TV per month</span></div>
+        </div>
+        <div class="tahunan">
+          <div class="nominal">Rp 24.000.000 <span class="per"><span class="id">/ tahun</span><span class="en">/ year</span></span></div>
+          <div class="pertv"><span class="id">Rp 40.000 per TV per bulan</span><span class="en">Rp 40.000 per TV per month</span></div>
+        </div>
+        <div class="hemat tahunan"><span class="id">Hemat Rp 4.800.000 per tahun</span><span class="en">Save Rp 4.800.000 a year</span></div>
+        <ul>
+          <li><span class="id">Sampai 50 TV</span><span class="en">Up to 50 TVs</span></li>
+          <li><span class="id">Semua fitur Villa</span><span class="en">Everything in Villa</span></li>
+          <li><span class="id">Akun staf dengan peran berbeda</span><span class="en">Staff accounts with roles</span></li>
+          <li><span class="id">Pantau status semua TV</span><span class="en">Monitor the status of every TV</span></li>
+        </ul>
+        <a class="tombol utama" data-wa="Hotel" href="#"><span class="id">Pilih Hotel</span><span class="en">Choose Hotel</span></a>
+      </article>
+
+      <article>
+        <h3>Premium</h3>
+        <div class="untuk"><span class="id">Untuk grup atau mitra khusus</span><span class="en">For groups and special partners</span></div>
+        <div class="bulanan">
+          <div class="nominal">Rp 6.000.000 <span class="per"><span class="id">/ bulan</span><span class="en">/ month</span></span></div>
+          <div class="pertv"><span class="id">Rp 30.000 per TV per bulan</span><span class="en">Rp 30.000 per TV per month</span></div>
+        </div>
+        <div class="tahunan">
+          <div class="nominal">Rp 60.000.000 <span class="per"><span class="id">/ tahun</span><span class="en">/ year</span></span></div>
+          <div class="pertv"><span class="id">Rp 25.000 per TV per bulan</span><span class="en">Rp 25.000 per TV per month</span></div>
+        </div>
+        <div class="hemat tahunan"><span class="id">Hemat Rp 12.000.000 per tahun</span><span class="en">Save Rp 12.000.000 a year</span></div>
+        <ul>
+          <li><span class="id">Sampai 200 TV</span><span class="en">Up to 200 TVs</span></li>
+          <li><span class="id">Semua fitur Hotel</span><span class="en">Everything in Hotel</span></li>
+          <li><span class="id">Beberapa properti dalam satu grup</span><span class="en">Several properties in one group</span></li>
+          <li><span class="id">Aplikasi dengan ikon sendiri</span><span class="en">App with your own icon</span></li>
+        </ul>
+        <a class="tombol" data-wa="Premium" href="#"><span class="id">Hubungi Kami</span><span class="en">Contact Us</span></a>
+      </article>
+    </div>
+    <p class="catatan"><span class="id">Perangkat, instalasi, dan hak siar kanal tidak termasuk dalam harga.</span><span class="en">Devices, installation, and broadcast rights are not included.</span></p>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wadah">
+    <div class="ajakan">
+      <h2><span class="id">Coba dulu di satu kamar</span><span class="en">Try it in one room first</span></h2>
+      <p><span class="id">Gratis 14 hari. Kami bantu memeriksa apakah TV Anda cocok.</span><span class="en">Free for 14 days. We'll help you check that your TVs are compatible.</span></p>
+      <a class="tombol gelap" data-wa="coba" href="#">WhatsApp 0856-0885-5007</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wadah">
+    <div class="logo"><svg aria-hidden="true" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M47 47H25C13 47 9 36 9 9c27 0 38 4 38 16Z" fill="#FFFFFF"/><path d="M53 47V25c0-12 11-16 38-16 0 27-4 38-16 38Z" fill="#FF6B4A"/><path d="M47 53v22c0 12-11 16-38 16 0-27 4-38 16-38Z" fill="#FF6B4A"/><path d="M53 53h22c12 0 16 11 16 38-27 0-38-4-38-16Z" fill="#FFFFFF"/><circle cx="50" cy="50" r="5" fill="#FFC857"/></svg><span>stay<b>loka</b></span></div>
+    <div>WhatsApp 0856-0885-5007</div>
+    <div>© 2026 Cv Sel Studio</div>
+  </div>
+</footer>
+
+<a class="wa" data-wa="tanya" href="#" aria-label="WhatsApp">
+  <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.100-1.330A10 10 0 1 0 12 2Zm0 18.200a8.200 8.200 0 0 1-4.180-1.150l-.300-.180-3.020.790.810-2.950-.200-.310A8.200 8.200 0 1 1 12 20.200Zm4.500-6.130c-.250-.120-1.460-.720-1.690-.800s-.390-.120-.560.120-.640.800-.780.970-.290.180-.540.060a6.700 6.700 0 0 1-3.350-2.930c-.250-.430.250-.400.720-1.340.080-.160.040-.300-.020-.420s-.560-1.340-.760-1.840c-.200-.480-.410-.420-.560-.420h-.480a.920.920 0 0 0-.660.310 2.800 2.800 0 0 0-.870 2.070 4.800 4.800 0 0 0 1.010 2.560 11.100 11.100 0 0 0 4.250 3.760c1.580.680 2.200.740 2.990.620.480-.070 1.460-.600 1.670-1.180s.210-1.070.140-1.180-.220-.190-.470-.300Z"/></svg>
+</a>
+
+<script>
+(function () {
+  var NOMOR = '6285608855007';
+  var PESAN = {
+    id: {coba: 'Halo Stayloka, saya ingin mencoba gratis 14 hari.', tanya: 'Halo Stayloka, saya ingin bertanya.', paket: 'Halo Stayloka, saya tertarik dengan paket '},
+    en: {coba: 'Hello Stayloka, I would like to start the 14-day free trial.', tanya: 'Hello Stayloka, I have a question.', paket: 'Hello Stayloka, I am interested in the plan: '}
+  };
+  function aturBahasa(b) {
+    document.documentElement.lang = b;
+    document.querySelectorAll('[data-bahasa]').forEach(function (t) { t.setAttribute('aria-pressed', t.dataset.bahasa === b); });
+    document.querySelectorAll('[data-wa]').forEach(function (a) {
+      var k = a.dataset.wa, teks = PESAN[b][k] || PESAN[b].paket + k + '.';
+      a.href = 'https://wa.me/' + NOMOR + '?text=' + encodeURIComponent(teks);
+      a.target = '_blank';
+      a.rel = 'noopener';
+    });
+    try { localStorage.setItem('stayloka_bahasa', b); } catch (e) {}
+  }
+  document.querySelectorAll('[data-bahasa]').forEach(function (t) {
+    t.addEventListener('click', function () { aturBahasa(t.dataset.bahasa); });
+  });
+  document.querySelectorAll('[data-pilih]').forEach(function (t) {
+    t.addEventListener('click', function () {
+      document.body.dataset.periode = t.dataset.pilih;
+      document.querySelectorAll('[data-pilih]').forEach(function (x) { x.setAttribute('aria-pressed', x === t); });
+    });
+  });
+  var tersimpan = null;
+  try { tersimpan = localStorage.getItem('stayloka_bahasa'); } catch (e) {}
+  aturBahasa(tersimpan || ((navigator.language || 'id').slice(0, 2) === 'en' ? 'en' : 'id'));
+})();
+</script>
+</body>
+</html>

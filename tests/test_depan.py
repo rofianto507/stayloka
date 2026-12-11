@@ -1,0 +1,25 @@
+"""Halaman depan di alamat utama."""
+from odoo.tests import HttpCase, new_test_user, tagged
+
+
+@tagged('post_install', '-at_install', 'stayloka')
+class TestHalamanDepan(HttpCase):
+
+    def test_pengunjung_melihat_halaman_depan(self):
+        jawaban = self.url_open('/', allow_redirects=False)
+        self.assertEqual(jawaban.status_code, 200)
+        self.assertIn('text/html', jawaban.headers['Content-Type'])
+        self.assertIn('Sambut tamu di', jawaban.text)
+        self.assertIn('href="/web/login"', jawaban.text)
+
+    def test_berkas_yang_dipakai_halaman_tersedia(self):
+        for berkas in ('Regular', 'SemiBold', 'Bold', 'ExtraBold'):
+            jawaban = self.url_open('/stayloka/static/landing/fonts/PlusJakartaSans-%s.ttf' % berkas)
+            self.assertEqual(jawaban.status_code, 200, berkas)
+
+    def test_yang_sudah_masuk_langsung_ke_aplikasi(self):
+        new_test_user(self.env, login='uji.depan', password='uji.depan.sandi', groups='base.group_user')
+        self.authenticate('uji.depan', 'uji.depan.sandi')
+        jawaban = self.url_open('/', allow_redirects=False)
+        self.assertEqual(jawaban.status_code, 303)
+        self.assertIn('/odoo', jawaban.headers['Location'])
