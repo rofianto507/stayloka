@@ -170,7 +170,7 @@
         <field name="name">stayloka.kamar.kanban</field>
         <field name="model">stayloka.kamar</field>
         <field name="arch" type="xml">
-            <kanban class="o_stayloka stayloka-status-kamar" create="0" delete="0" group_create="0" quick_create="0"
+            <kanban class="o_stayloka stayloka-status-kamar" js_class="stayloka_kanban_segar" create="0" delete="0" group_create="0" quick_create="0"
                     sample="0">
                 <field name="lantai"/>
                 <field name="nama_tamu"/>
@@ -247,7 +247,7 @@
         <field name="model">stayloka.kamar</field>
         <field name="priority">20</field>
         <field name="arch" type="xml">
-            <list class="o_stayloka" create="0" delete="0" edit="0">
+            <list class="o_stayloka" js_class="stayloka_list_segar" create="0" delete="0" edit="0">
                 <field name="properti_id" groups="stayloka.group_pengelola"/>
                 <field name="nomor"/>
                 <field name="tipe_id" optional="show"/>

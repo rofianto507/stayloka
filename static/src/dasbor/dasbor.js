@@ -10,7 +10,8 @@ import {
 } from "@odoo/owl";
 import { loadCSS, loadJS } from "@web/core/assets";
 import { registry } from "@web/core/registry";
-import { useService } from "@web/core/utils/hooks";
+import { useBus, useService } from "@web/core/utils/hooks";
+import { PERMINTAAN_BARU } from "../permintaan/permintaan";
 
 // Pustaka grafik dan kalender dimuat hanya saat dasbor dibuka (lihat static/lib/VERSI.txt).
 const PUSTAKA_JS = ["/stayloka/static/lib/echarts/echarts.min.js", "/stayloka/static/lib/flatpickr/flatpickr.min.js"];
@@ -230,6 +231,8 @@ export class StaylokaDasbor extends Component {
         this.state = useState({ data: null, memuat: false, preset: "30", tabel: {}, properti: false });
         this.grafik = new Map(); // id -> { chart, data }
         this.kalender = null;
+        // Kartu Permintaan Tamu ikut berubah tanpa memuat ulang halaman
+        useBus(this.env.bus, PERMINTAAN_BARU, () => this.muatUlang());
 
         onWillStart(async () => {
             await Promise.all([

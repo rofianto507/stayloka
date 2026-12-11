@@ -1,4 +1,6 @@
 """Layanan kamar: daftar layanan, permintaan dari TV, proses oleh front desk, hak akses, dan check-out."""
+from unittest.mock import patch
+
 from odoo.exceptions import AccessError, MissingError, UserError
 from odoo.tests import TransactionCase, tagged
 
@@ -95,6 +97,17 @@ class TestPermintaan(FrontDeskDasar, TransactionCase):
         self.assertFalse(self.k101.permintaan_terbuka)
         with self.assertRaises(UserError):
             permintaan.with_user(self.staf_a).action_selesai()
+
+    def test_pemberitahuan_hanya_ke_staf_dan_owner_properti(self):
+        self._checkin()
+        terkirim = []
+        with patch.object(self.env.registry['res.partner'], '_bus_send', autospec=True,
+                          side_effect=lambda partner, jenis, isi, **kw: terkirim.append((partner.id, jenis, isi))):
+            self._minta()
+            self._minta()  # menekan ulang tidak membunyikan bel lagi
+        bel = [(p, isi) for p, jenis, isi in terkirim if jenis == 'stayloka_permintaan']
+        self.assertEqual(sorted(p for p, _isi in bel), sorted((self.staf_a | self.owner_a).partner_id.ids))
+        self.assertEqual(bel[0][1], {'kamar': '101', 'nama': 'Handuk tambahan'})
 
     def test_minta_ulang_tidak_menggandakan(self):
         self._checkin()

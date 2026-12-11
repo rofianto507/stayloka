@@ -191,17 +191,13 @@ class Permintaan(models.Model):
         return permintaan
 
     def _beri_tahu_staf(self):
-        """Pemberitahuan di layar Odoo untuk staf dan owner properti yang sedang membuka Odoo."""
+        """Bel dan pemberitahuan untuk staf dan owner properti yang sedang membuka Odoo
+        (static/src/permintaan/permintaan.js)."""
         self.ensure_one()
         akun = self.env['res.users'].sudo().search([('stayloka_properti_id', '=', self.properti_id.id)]).filtered(
             lambda u: u.has_group('stayloka.group_staf') or u.has_group('stayloka.group_admin_properti'))
         for partner in akun.partner_id:
-            partner._bus_send('simple_notification', {
-                'title': 'Permintaan Tamu',
-                'message': 'Kamar %s: %s' % (self.kamar_id.nomor, self.name),
-                'type': 'warning',
-                'sticky': True,
-            })
+            partner._bus_send('stayloka_permintaan', {'kamar': self.kamar_id.nomor, 'nama': self.name})
 
     def _data_api(self):
         return [{'id': p.id, 'layanan_id': p.layanan_id.id, 'status': p.status} for p in self]

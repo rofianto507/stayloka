@@ -56,6 +56,7 @@ Tahap H: data demo (properti, kamar, akun, kanal, konten, TV, dan tamu).
             'stayloka/static/src/dasbor/dasbor.scss',
             'stayloka/static/src/dasbor/dasbor.js',
             'stayloka/static/src/dasbor/dasbor.xml',
+            'stayloka/static/src/permintaan/permintaan.js',
         ],
     },
     'installable': True,
