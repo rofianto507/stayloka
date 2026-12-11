@@ -42,7 +42,7 @@ section{padding:80px 0}
 :focus-visible{outline:3px solid var(--sambut);outline-offset:3px}
 
 /* Kepala + pembuka */
-.atas{background:radial-gradient(1100px 600px at 85% 10%,#2B3A78 0,transparent 60%),var(--malam);color:#fff}
+.atas{overflow:clip;background:radial-gradient(1100px 600px at 85% 10%,#2B3A78 0,transparent 60%),var(--malam);color:#fff}
 nav.wadah{display:flex;align-items:center;gap:28px;padding-top:20px;padding-bottom:20px}
 nav .menu{display:flex;gap:26px;margin-left:auto;font-weight:600;font-size:15px;color:#D6DAEB}
 nav .menu a:hover{color:#fff}
@@ -50,10 +50,47 @@ nav .menu a:hover{color:#fff}
 .bahasa button{background:none;border:0;color:#D6DAEB;font:700 13px Jakarta,sans-serif;padding:7px 12px;cursor:pointer}
 .bahasa button[aria-pressed=true]{background:var(--pelita);color:var(--malam)}
 nav .masuk{flex-shrink:0;padding:8px 20px;font-size:14px}
-.pembuka{display:grid;grid-template-columns:1fr 1.15fr;gap:48px;align-items:center;padding-top:48px;padding-bottom:88px}
-.pembuka h1{font-size:clamp(36px,5vw,58px);font-weight:800;letter-spacing:-1.5px}
-.pembuka h1 em{font-style:normal;color:var(--pelita)}
+.pembuka{padding-top:40px;padding-bottom:36px}
+.pembuka .ht{font-size:clamp(34px,4.7vw,56px);font-weight:800;letter-spacing:-1.5px;text-align:left}
+.pembuka .ht em{font-style:normal;color:var(--pelita)}
 .pembuka p{margin-top:18px;font-size:18px;color:#D6DAEB;max-width:480px}
+
+/* Slider: semua slide menumpuk di satu sel supaya tinggi tidak melompat */
+.slides{display:grid}
+.slide{grid-area:1/1;display:grid;grid-template-columns:1fr 1.15fr;gap:48px;align-items:center;min-height:440px;visibility:hidden;opacity:0;transition:opacity .35s,visibility 0s .35s}
+.slide.aktif{visibility:visible;opacity:1;transition:opacity .5s}
+/* Gerak tiap elemen: masuk berurutan sesuai --d */
+.gerak{opacity:0;transform:translateY(30px);transition:opacity .3s,transform .3s}
+.aktif .gerak{opacity:1;transform:none;transition:opacity .75s cubic-bezier(.2,.7,.2,1) var(--d,0s),transform .75s cubic-bezier(.2,.7,.2,1) var(--d,0s)}
+.peraga{position:relative;padding-bottom:30px}
+.peraga .tv{transform:translateX(80px) scale(.92) rotate(1.5deg);opacity:0;transition:opacity .3s,transform .3s}
+.aktif .peraga .tv{transform:none;opacity:1;transition:opacity .8s ease .15s,transform .9s cubic-bezier(.2,.8,.2,1) .15s}
+.chip{position:absolute;left:-28px;bottom:-4px;display:flex;align-items:center;gap:12px;background:#fff;color:var(--malam);border-radius:16px;padding:11px 18px 11px 12px;box-shadow:0 18px 40px rgba(0,0,0,.35);font-size:14px;line-height:1.35;opacity:0;max-width:360px;white-space:nowrap}
+.chip.atas-kanan{left:auto;right:-14px;top:-14px;bottom:auto}
+.chip b{display:block;font-size:15px}
+.chip span.sub{color:var(--batu);font-size:13px}
+.chip.qr{padding:9px 20px 9px 9px;border-radius:18px}
+@media (min-width:901px){.chip.qr{bottom:18px}.chip.kanan-bawah{top:auto;bottom:-4px}}
+.chip.qr img{flex:none;width:108px;height:108px;border-radius:8px}
+.chip .ikon{flex:none;width:38px;height:38px;border-radius:12px;background:var(--sambut);display:grid;place-items:center}
+.chip .ikon.hijau{background:#2FA866}
+.chip .ikon svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.aktif .chip{animation:muncul .7s cubic-bezier(.34,1.56,.64,1) var(--d,1s) both,melayang 5s ease-in-out calc(var(--d,1s) + .8s) infinite}
+@keyframes muncul{from{opacity:0;transform:scale(.6) translateY(16px)}to{opacity:1;transform:none}}
+@keyframes melayang{50%{translate:0 -8px}}
+.aktif .chip .ikon svg.lonceng{animation:goyang 1.4s ease-in-out calc(var(--d,1s) + .6s) 2}
+@keyframes goyang{0%,100%{transform:rotate(0)}15%{transform:rotate(14deg)}30%{transform:rotate(-12deg)}45%{transform:rotate(9deg)}60%{transform:rotate(-6deg)}75%{transform:rotate(0)}}
+.kendali{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:28px}
+.panah{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:none;color:#fff;cursor:pointer;display:grid;place-items:center;transition:background .15s}
+.panah:hover{background:rgba(255,255,255,.12)}
+.panah svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.titik{border:0;background:none;padding:14px 4px;cursor:pointer}
+.batang{display:block;position:relative;width:10px;height:10px;border-radius:99px;background:rgba(255,255,255,.3);overflow:hidden;transition:width .3s}
+.titik.aktif .batang{width:46px}
+.batang i{position:absolute;inset:0;background:var(--pelita);transform:scaleX(0);transform-origin:0 50%}
+.titik.aktif .batang i{animation:isi 7s linear forwards}
+@keyframes isi{to{transform:scaleX(1)}}
+@media (hover:hover){.pembuka:hover .titik.aktif .batang i{animation-play-state:paused}}
 .aksi{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
 .kecil{font-size:14px;color:#AEB5D1;margin-top:14px}
 
@@ -110,7 +147,12 @@ footer .logo{color:#fff}
 .wa svg{width:30px;height:30px;fill:#fff}
 
 @media (max-width:900px){
-  .pembuka{grid-template-columns:1fr;padding-top:24px;padding-bottom:56px}
+  .slide{grid-template-columns:1fr;gap:30px;min-height:0}
+  .pembuka{padding-top:24px;padding-bottom:40px}
+  .chip{left:8px;white-space:normal;max-width:calc(100% - 16px)}
+  .chip.atas-kanan{right:8px;top:-12px}
+  .chip.qr img{width:92px;height:92px}
+  .peraga .tv{transform:translateY(40px) scale(.94)}
   .kisi,.paket{grid-template-columns:1fr}
   nav .menu{display:none}
   nav .bahasa{margin-left:auto}
@@ -124,7 +166,7 @@ footer .logo{color:#fff}
   nav .masuk{padding:7px 14px}
   .bahasa button{padding:7px 10px}
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tombol{transition:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tombol,.slide,.gerak,.peraga .tv{transition:none!important}.gerak,.peraga .tv,.chip{opacity:1;transform:none}.slide:not(.aktif){opacity:0}.aktif .chip{animation:none}.titik.aktif .batang i{animation:none;transform:scaleX(1)}.chip .ikon svg{animation:none!important}}
 </style>
 </head>
 <body data-periode="bulanan">
@@ -144,22 +186,114 @@ footer .logo{color:#fff}
     <a href="/web/login" class="tombol garis masuk"><span class="id">Masuk</span><span class="en">Log In</span></a>
   </nav>
 
-  <header class="wadah pembuka">
-    <div>
-      <h1 class="id">Sambut tamu di <em>setiap layar.</em></h1>
-      <h1 class="en">Every stay, <em>warmly welcomed.</em></h1>
-      <p class="id">TV kamar yang menyambut tamu atas nama hotel Anda. Ubah promo dan informasi dari satu tempat, tanpa keliling kamar.</p>
-      <p class="en">A room TV that greets guests in your hotel's name. Update promos and information from one place, without visiting each room.</p>
-      <div class="aksi">
+  <header class="wadah pembuka" aria-roledescription="carousel" aria-label="Stayloka">
+    <div class="slides">
+    <div class="slide aktif" role="group" aria-roledescription="slide">
+      <div>
+        <h1 class="ht id gerak" style="--d:.1s">Sambut tamu di <em>setiap layar.</em></h1>
+        <h1 class="ht en gerak" style="--d:.1s">Every stay, <em>warmly welcomed.</em></h1>
+        <p class="id gerak" style="--d:.25s">TV kamar yang menyambut tamu atas nama hotel Anda. Ubah promo dan informasi dari satu tempat, tanpa keliling kamar.</p>
+        <p class="en gerak" style="--d:.25s">A room TV that greets guests in your hotel's name. Update promos and information from one place, without visiting each room.</p>
+        <div class="aksi gerak" style="--d:.4s">
         <a class="tombol utama" data-wa="coba" href="#"><span class="id">Coba Gratis 14 Hari</span><span class="en">Try Free for 14 Days</span></a>
         <a class="tombol garis" href="#harga"><span class="id">Lihat Harga</span><span class="en">See Pricing</span></a>
       </div>
-      <div class="kecil"><span class="id">Uji coba sampai 3 TV. Untuk hotel, villa, dan penginapan.</span><span class="en">Trial covers up to 3 TVs. For hotels, villas, and guesthouses.</span></div>
-    </div>
-
-    <div class="tv">
+      <div class="kecil gerak" style="--d:.5s"><span class="id">Uji coba sampai 3 TV. Untuk hotel, villa, dan penginapan.</span><span class="en">Trial covers up to 3 TVs. For hotels, villas, and guesthouses.</span></div>
+      </div>
+      <div class="peraga">
+        <div class="tv">
       <img class="id" src="/stayloka/static/landing/gambar/tv-id.jpg" width="1280" height="720" alt="Layar TV kamar Stayloka di hotel contoh">
-      <img class="en" src="/stayloka/static/landing/gambar/tv-en.jpg" width="1280" height="720" alt="Stayloka room TV screen at a sample hotel">
+      <img class="en" src="/stayloka/static/landing/gambar/tv-en.jpg" width="1280" height="720" alt="Stayloka room TV screen at a sample hotel" loading="lazy">
+        </div>
+        <div class="chip atas-kanan" style="--d:1.2s"><div class="ikon hijau"><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-7-7-1Z"/></svg></div><div><b><span class="id">Promo diterbitkan</span><span class="en">Promo published</span></b><span class="sub"><span class="id">Tampil di 24 TV kamar</span><span class="en">Live on 24 room TVs</span></span></div></div>
+      </div>
+    </div>
+    <div class="slide" role="group" aria-roledescription="slide">
+      <div>
+        <h2 class="ht id gerak" style="--d:.1s">Tamu butuh handuk? <em>Cukup dari remote.</em></h2>
+        <h2 class="ht en gerak" style="--d:.1s">Need extra towels? <em>Just use the remote.</em></h2>
+        <p class="id gerak" style="--d:.25s">Tamu memilih layanan di TV. Resepsionis langsung mendapat pemberitahuan berbunyi dan memantau statusnya sampai selesai.</p>
+        <p class="en gerak" style="--d:.25s">Guests pick a service on the TV. The front desk gets an audible alert and tracks each request until it's done.</p>
+        <div class="aksi gerak" style="--d:.4s">
+        <a class="tombol utama" data-wa="coba" href="#"><span class="id">Coba Gratis 14 Hari</span><span class="en">Try Free for 14 Days</span></a>
+        <a class="tombol garis" href="#harga"><span class="id">Lihat Harga</span><span class="en">See Pricing</span></a>
+      </div>
+      </div>
+      <div class="peraga">
+        <div class="tv">
+      <img class="id" src="/stayloka/static/landing/gambar/tv-layanan-id.jpg" width="1280" height="720" alt="Layar TV kamar Stayloka di hotel contoh" loading="lazy">
+      <img class="en" src="/stayloka/static/landing/gambar/tv-layanan-en.jpg" width="1280" height="720" alt="Stayloka room TV screen at a sample hotel" loading="lazy">
+        </div>
+        <div class="chip" style="--d:1.2s"><div class="ikon"><svg class="lonceng" viewBox="0 0 24 24"><path d="M6 17h12l-1.500-2V11a4.500 4.500 0 0 0-9 0v4L6 17ZM10 20h4"/></svg></div><div><b><span class="id">Kamar 102 · Pembersihan kamar</span><span class="en">Room 102 · Housekeeping</span></b><span class="sub"><span class="id">Permintaan baru, baru saja</span><span class="en">New request, just now</span></span></div></div>
+      </div>
+    </div>
+    <div class="slide" role="group" aria-roledescription="slide">
+      <div>
+        <h2 class="ht id gerak" style="--d:.1s">Disapa dengan <em>nama sendiri.</em></h2>
+        <h2 class="ht en gerak" style="--d:.1s">Greeted <em>by name.</em></h2>
+        <p class="id gerak" style="--d:.25s">Begitu check-in dicatat, TV kamar menyapa tamu dengan namanya. Saat check-out, nama itu hilang dari layar.</p>
+        <p class="en gerak" style="--d:.25s">As soon as check-in is recorded, the room TV greets the guest by name. On check-out, the name is cleared from the screen.</p>
+        <div class="aksi gerak" style="--d:.4s">
+        <a class="tombol utama" data-wa="coba" href="#"><span class="id">Coba Gratis 14 Hari</span><span class="en">Try Free for 14 Days</span></a>
+        <a class="tombol garis" href="#harga"><span class="id">Lihat Harga</span><span class="en">See Pricing</span></a>
+      </div>
+      </div>
+      <div class="peraga">
+        <div class="tv">
+      <img class="id" src="/stayloka/static/landing/gambar/tv-sambutan-id.jpg" width="1280" height="720" alt="Layar TV kamar Stayloka di hotel contoh" loading="lazy">
+      <img class="en" src="/stayloka/static/landing/gambar/tv-sambutan-en.jpg" width="1280" height="720" alt="Stayloka room TV screen at a sample hotel" loading="lazy">
+        </div>
+        <div class="chip" style="--d:1.2s"><div class="ikon hijau"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></div><div><b><span class="id">Check-in dicatat</span><span class="en">Check-in recorded</span></b><span class="sub"><span class="id">Andi Wijaya · Kamar 102</span><span class="en">Andi Wijaya · Room 102</span></span></div></div>
+      </div>
+    </div>
+    <div class="slide" role="group" aria-roledescription="slide" aria-hidden="true">
+      <div>
+        <h2 class="ht id gerak" style="--d:.1s">Informasi lengkap, <em>tinggal pindai.</em></h2>
+        <h2 class="ht en gerak" style="--d:.1s">Full details, <em>one scan away.</em></h2>
+        <p class="id gerak" style="--d:.25s">Foto, penjelasan, dan kode QR untuk fasilitas, restoran, dan promo. Tamu memindai dari TV lalu melanjutkan di ponselnya.</p>
+        <p class="en gerak" style="--d:.25s">Photos, descriptions, and a QR code for amenities, dining, and promos. Guests scan from the TV and carry on with their phone.</p>
+        <div class="aksi gerak" style="--d:.4s">
+        <a class="tombol utama" data-wa="coba" href="#"><span class="id">Coba Gratis 14 Hari</span><span class="en">Try Free for 14 Days</span></a>
+        <a class="tombol garis" href="#harga"><span class="id">Lihat Harga</span><span class="en">See Pricing</span></a>
+      </div>
+      </div>
+      <div class="peraga">
+        <div class="tv">
+      <img class="id" src="/stayloka/static/landing/gambar/tv-detail-id.jpg" width="1280" height="720" alt="Layar informasi hotel dengan foto, penjelasan, dan kode QR" loading="lazy">
+      <img class="en" src="/stayloka/static/landing/gambar/tv-detail-en.jpg" width="1280" height="720" alt="Hotel information screen with photo, description, and QR code" loading="lazy">
+        </div>
+        <div class="chip qr" style="--d:1.2s"><img src="/stayloka/static/landing/gambar/qr-contoh.svg" width="108" height="108" alt="Kode QR contoh yang bisa dipindai"><div><b><span class="id">Pindai, coba sendiri</span><span class="en">Scan it yourself</span></b><span class="sub"><span class="id">Buka di ponsel tamu</span><span class="en">Opens on the guest's phone</span></span></div></div>
+      </div>
+    </div>
+    <div class="slide" role="group" aria-roledescription="slide" aria-hidden="true">
+      <div>
+        <h2 class="ht id gerak" style="--d:.1s">Pesan resepsionis, <em>langsung ke layar.</em></h2>
+        <h2 class="ht en gerak" style="--d:.1s">Front desk notes, <em>straight to the screen.</em></h2>
+        <p class="id gerak" style="--d:.25s">Kirim pesan pribadi ke satu kamar, atau pengumuman ke semua TV sekaligus. Tamu membacanya di layar, tanpa telepon kamar.</p>
+        <p class="en gerak" style="--d:.25s">Send a personal note to one room, or an announcement to every TV at once. Guests read it on screen, no room phone call needed.</p>
+        <div class="aksi gerak" style="--d:.4s">
+        <a class="tombol utama" data-wa="coba" href="#"><span class="id">Coba Gratis 14 Hari</span><span class="en">Try Free for 14 Days</span></a>
+        <a class="tombol garis" href="#harga"><span class="id">Lihat Harga</span><span class="en">See Pricing</span></a>
+      </div>
+      </div>
+      <div class="peraga">
+        <div class="tv">
+      <img class="id" src="/stayloka/static/landing/gambar/tv-pesan-id.jpg" width="1280" height="720" alt="Pesan dari resepsionis tampil di layar TV kamar" loading="lazy">
+      <img class="en" src="/stayloka/static/landing/gambar/tv-pesan-en.jpg" width="1280" height="720" alt="A front desk message shown on the room TV" loading="lazy">
+        </div>
+        <div class="chip atas-kanan kanan-bawah" style="--d:1.9s"><div class="ikon hijau"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.8"/><path d="M8.200 8.200a5.400 5.400 0 0 0 0 7.600M15.800 8.200a5.400 5.400 0 0 1 0 7.600M5.300 5.300a9.500 9.500 0 0 0 0 13.400M18.700 5.300a9.500 9.500 0 0 1 0 13.400"/></svg></div><div><b><span class="id">Ke semua TV</span><span class="en">To every TV</span></b><span class="sub"><span class="id">24 kamar terisi, sekali kirim</span><span class="en">24 occupied rooms, one send</span></span></div></div>
+        <div class="chip" style="--d:1.2s"><div class="ikon"><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-7-7-1Z"/></svg></div><div><b><span class="id">Terkirim ke Kamar 102</span><span class="en">Sent to Room 102</span></b><span class="sub"><span class="id">Tampil di TV tamu</span><span class="en">Shown on the guest's TV</span></span></div></div>
+      </div>
+    </div>
+    </div>
+    <div class="kendali">
+      <button type="button" class="panah" data-arah="-1" aria-label="Sebelumnya / Previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" class="titik aktif" aria-label="Slide 1" aria-current="true"><span class="batang"><i></i></span></button>
+      <button type="button" class="titik" aria-label="Slide 2"><span class="batang"><i></i></span></button>
+      <button type="button" class="titik" aria-label="Slide 3"><span class="batang"><i></i></span></button>
+      <button type="button" class="titik" aria-label="Slide 4"><span class="batang"><i></i></span></button>
+      <button type="button" class="titik" aria-label="Slide 5"><span class="batang"><i></i></span></button>
+      <button type="button" class="panah" data-arah="1" aria-label="Berikutnya / Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
   </header>
 </div>
@@ -334,6 +468,42 @@ footer .logo{color:#fff}
       document.querySelectorAll('[data-pilih]').forEach(function (x) { x.setAttribute('aria-pressed', x === t); });
     });
   });
+  // Slider: pergantian otomatis mengikuti garis kemajuan titik, berhenti saat disorot kursor
+  var slide = [].slice.call(document.querySelectorAll('.slide'));
+  var titik = [].slice.call(document.querySelectorAll('.titik'));
+  var kini = 0;
+  function tampil(i) {
+    kini = (i + slide.length) % slide.length;
+    slide.forEach(function (x) { x.classList.remove('aktif'); x.setAttribute('aria-hidden', 'true'); });
+    titik.forEach(function (x) { x.classList.remove('aktif'); x.removeAttribute('aria-current'); });
+    void document.body.offsetWidth; // paksa gambar ulang supaya gerak mulai dari awal
+    slide[kini].classList.add('aktif');
+    slide[kini].removeAttribute('aria-hidden');
+    titik[kini].classList.add('aktif');
+    titik[kini].setAttribute('aria-current', 'true');
+  }
+  titik.forEach(function (t, i) { t.addEventListener('click', function () { tampil(i); }); });
+  document.querySelectorAll('[data-arah]').forEach(function (t) {
+    t.addEventListener('click', function () { tampil(kini + Number(t.dataset.arah)); });
+  });
+  document.querySelector('.kendali').addEventListener('animationend', function (e) {
+    if (e.target.tagName === 'I') tampil(kini + 1);
+  });
+  var pembuka = document.querySelector('.pembuka');
+  pembuka.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft') tampil(kini - 1);
+    if (e.key === 'ArrowRight') tampil(kini + 1);
+  });
+  var awalX = null;
+  pembuka.addEventListener('touchstart', function (e) { awalX = e.touches[0].clientX; }, {passive: true});
+  pembuka.addEventListener('touchend', function (e) {
+    if (awalX === null) return;
+    var dx = e.changedTouches[0].clientX - awalX;
+    awalX = null;
+    if (Math.abs(dx) > 50) tampil(kini + (dx < 0 ? 1 : -1));
+  }, {passive: true});
+  tampil(0);
+
   var tersimpan = null;
   try { tersimpan = localStorage.getItem('stayloka_bahasa'); } catch (e) {}
   aturBahasa(tersimpan || ((navigator.language || 'id').slice(0, 2) === 'en' ? 'en' : 'id'));

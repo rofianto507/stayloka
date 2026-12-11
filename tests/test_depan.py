@@ -16,7 +16,10 @@ class TestHalamanDepan(HttpCase):
         for berkas in ('Regular', 'SemiBold', 'Bold', 'ExtraBold'):
             jawaban = self.url_open('/stayloka/static/landing/fonts/PlusJakartaSans-%s.ttf' % berkas)
             self.assertEqual(jawaban.status_code, 200, berkas)
-        for gambar in ('tv-id.jpg', 'tv-en.jpg', 'pratinjau.jpg'):
+        for gambar in (
+                'tv-id.jpg', 'tv-en.jpg', 'tv-layanan-id.jpg', 'tv-layanan-en.jpg',
+                'tv-sambutan-id.jpg', 'tv-sambutan-en.jpg', 'tv-detail-id.jpg', 'tv-detail-en.jpg', 'tv-pesan-id.jpg', 'tv-pesan-en.jpg',
+                'qr-contoh.svg', 'pratinjau.jpg'):
             jawaban = self.url_open('/stayloka/static/landing/gambar/%s' % gambar)
             self.assertEqual(jawaban.status_code, 200, gambar)
 
