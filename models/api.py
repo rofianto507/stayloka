@@ -147,7 +147,9 @@ class Api(models.AbstractModel):
         perintah.filtered(lambda p: p.status == 'antre').write(
             {'status': 'terkirim', 'waktu_kirim': fields.Datetime.now()})
         # permintaan: null bila kamar kosong, jadi TV tahu tombol Layanan Kamar tidak bisa dipakai
+        # bahasa_tamu: null bila kamar kosong; TV memakai bahasa bawaan properti
         return dict(hasil, perintah=perintah._data_api(),
+                    bahasa_tamu=tv.kamar_id.sudo().inap_aktif_id.bahasa_tamu or None,
                     permintaan=self.env['stayloka.permintaan']._data_tv(tv))
 
     @api.model

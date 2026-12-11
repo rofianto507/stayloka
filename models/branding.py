@@ -54,10 +54,15 @@ class Branding(models.Model):
     warna_aksen = fields.Char('Warna Aksen', required=True, default=WARNA_AKSEN)
     salam_sambutan = fields.Char('Salam Sambutan', required=True, default=SALAM_BAWAAN,
                                  help='Gunakan {nama_tamu} untuk menyebut nama tamu.')
+    salam_sambutan_en = fields.Char('Salam Sambutan (Inggris)',
+                                    help='Untuk tamu berbahasa Inggris. Bila kosong, salam biasa yang tampil.')
     teks_berjalan = fields.Char('Teks Berjalan',
                                 help='Pengumuman yang berjalan di Beranda TV, misalnya jam sarapan. '
                                      'Kosongkan bila tidak ada.')
-    bahasa = fields.Selection(BAHASA, string='Bahasa Tampilan', required=True, default='id')
+    teks_berjalan_en = fields.Char('Teks Berjalan (Inggris)',
+                                   help='Untuk tamu berbahasa Inggris. Bila kosong, teks berjalan biasa yang tampil.')
+    bahasa = fields.Selection(BAHASA, string='Bahasa Tampilan', required=True, default='id',
+                              help='Bahasa bawaan TV. Saat check-in bisa dipilih lain untuk tiap tamu.')
     zona_waktu = fields.Selection(ZONA_WAKTU, string='Zona Waktu', required=True, default='Asia/Jakarta')
     jam_checkout = fields.Float('Jam Check-out', required=True, default=12.0,
                                 help='Disebut dalam pengingat check-out di TV pada hari tamu pulang. '
@@ -115,10 +120,10 @@ class Branding(models.Model):
                 raise ValidationError('Latar video membutuhkan berkas video dan gambar latar '
                                       '(gambar dipakai sebagai cadangan).')
 
-    @api.constrains('teks_berjalan')
+    @api.constrains('teks_berjalan', 'teks_berjalan_en')
     def _check_teks_berjalan(self):
         for rec in self:
-            if len(rec.teks_berjalan or '') > PANJANG_TEKS_BERJALAN:
+            if max(len(rec.teks_berjalan or ''), len(rec.teks_berjalan_en or '')) > PANJANG_TEKS_BERJALAN:
                 raise ValidationError('Teks berjalan paling panjang %d karakter.' % PANJANG_TEKS_BERJALAN)
 
     @api.constrains('gambar_latar', 'slide_ids')
@@ -130,16 +135,17 @@ class Branding(models.Model):
             if rec.slide_ids and not rec.gambar_latar:
                 raise ValidationError('Isi gambar latar pertama sebelum menambah gambar tambahan.')
 
-    @api.constrains('salam_sambutan')
+    @api.constrains('salam_sambutan', 'salam_sambutan_en')
     def _check_salam(self):
         for rec in self:
-            try:
-                isian = {nama for _, nama, _, _ in Formatter().parse(rec.salam_sambutan or '') if nama is not None}
-            except ValueError:
-                isian = None
-            if isian is None or isian - ISIAN_SALAM:
-                raise ValidationError('Salam sambutan hanya boleh memakai isian {nama_tamu}. '
-                                      'Contoh: Selamat datang, {nama_tamu}')
+            for salam in (rec.salam_sambutan, rec.salam_sambutan_en):
+                try:
+                    isian = {nama for _, nama, _, _ in Formatter().parse(salam or '') if nama is not None}
+                except ValueError:
+                    isian = None
+                if isian is None or isian - ISIAN_SALAM:
+                    raise ValidationError('Salam sambutan hanya boleh memakai isian {nama_tamu}. '
+                                          'Contoh: Selamat datang, {nama_tamu}')
 
     @api.model_create_multi
     def create(self, vals_list):

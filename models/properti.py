@@ -380,6 +380,9 @@ class Properti(models.Model):
             self._media(g, 'gambar') for g in cari('stayloka.branding.gambar', ('branding_id', '=', b.id))]
         tanggal = lambda d: d.isoformat() if d else None
         layanan = cari('stayloka.layanan')
+        # Teks Inggris hanya dikirim bila diisi, supaya snapshot yang sudah terbit tidak dianggap berubah
+        inggris = lambda rec, **isian: {kunci: rec[nama].strip() for kunci, nama in isian.items()
+                                        if (rec[nama] or '').strip()}
         return {
             'skema': SKEMA,
             'properti': {'kode': p.kode, 'nama': p.name, 'jenis': p.jenis},
@@ -398,6 +401,7 @@ class Properti(models.Model):
                 # Hanya bila diisi, supaya properti tanpa alamat tidak dianggap berubah
                 **({'alamat': b.alamat_tv} if b.alamat_tv else {}),
                 **({'teks_berjalan': b.teks_berjalan.strip()} if (b.teks_berjalan or '').strip() else {}),
+                **inggris(b, salam_sambutan_en='salam_sambutan_en', teks_berjalan_en='teks_berjalan_en'),
                 **({'latar_slide': [self._media(b, 'gambar_latar'), *slide]} if slide else {}),
             },
             'kamar': [{'id': k.id, 'nomor': k.nomor, 'lantai': k.lantai or None, 'tipe': k.tipe_id.name or None}
@@ -407,11 +411,13 @@ class Properti(models.Model):
                        'logo': self._media(k, 'logo'),
                        **({'simpan_akun': False} if k.sumber == 'aplikasi' and not k.simpan_akun else {})}
                       for k in cari('stayloka.kanal')],
-            'kategori': [{'id': k.id, 'nama': k.name} for k in cari('stayloka.konten.kategori')],
+            'kategori': [{'id': k.id, 'nama': k.name, **inggris(k, nama_en='nama_en')}
+                         for k in cari('stayloka.konten.kategori')],
             'konten': [{'id': k.id, 'kategori_id': k.kategori_id.id, 'judul': k.judul, 'isi': k.isi or None,
                         'gambar': self._media(k, 'gambar'), 'tayang_mulai': tanggal(k.tayang_mulai),
                         'tayang_selesai': tanggal(k.tayang_selesai),
-                        **({'tautan': k.tautan} if k.tautan else {})}
+                        **({'tautan': k.tautan} if k.tautan else {}),
+                        **inggris(k, judul_en='judul_en', isi_en='isi_en')}
                        for k in cari('stayloka.konten', ('kategori_id.active', '=', True))],
             # Hanya bila ada: tanpa layanan aktif, TV tidak menampilkan tombol Layanan Kamar
             **({'layanan_kamar': [{'id': l.id, 'nama': l.name, 'nama_en': l.nama_en or None, 'ikon': l.ikon or 'lainnya'}

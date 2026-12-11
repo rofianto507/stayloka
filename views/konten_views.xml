@@ -9,6 +9,7 @@
                 <field name="sequence" widget="handle"/>
                 <field name="properti_id" groups="stayloka.group_pengelola" options="{'no_create': True}"/>
                 <field name="name"/>
+                <field name="nama_en"/>
                 <field name="jumlah_konten"/>
             </list>
         </field>
@@ -117,7 +118,20 @@
                             </div>
                         </group>
                     </group>
-                    <field name="isi" placeholder="Tulis informasi untuk tamu: jam buka, lokasi, harga, atau cara memesan."/>
+                    <notebook>
+                        <page string="Bahasa Indonesia" name="indonesia">
+                            <field name="isi" placeholder="Tulis informasi untuk tamu: jam buka, lokasi, harga, atau cara memesan."/>
+                        </page>
+                        <page string="English" name="inggris">
+                            <group>
+                                <field name="judul_en" placeholder="Breakfast at the Beachfront Restaurant"/>
+                            </group>
+                            <field name="isi_en" placeholder="Information for guests: opening hours, location, price, or how to order."/>
+                            <div class="text-muted small">
+                                Untuk tamu berbahasa Inggris. Yang dikosongkan akan tampil dalam bahasa Indonesia.
+                            </div>
+                        </page>
+                    </notebook>
                 </sheet>
             </form>
         </field>

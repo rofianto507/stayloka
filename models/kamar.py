@@ -98,7 +98,8 @@ class Kamar(models.Model):
             'view_mode': 'form',
             'views': [(self.env.ref('stayloka.view_stayloka_inap_checkin_form').id, 'form')],
             'target': 'new',
-            'context': {'default_kamar_id': self.id, 'default_properti_id': self.properti_id.id},
+            'context': {'default_kamar_id': self.id, 'default_properti_id': self.properti_id.id,
+                        'default_bahasa_tamu': self.env['stayloka.inap']._branding(self.properti_id).bahasa},
         }
 
     def action_kirim_pesan(self):

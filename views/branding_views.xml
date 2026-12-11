@@ -42,7 +42,9 @@
                             <field name="warna_utama" widget="color"/>
                             <field name="warna_aksen" widget="color"/>
                             <field name="salam_sambutan" placeholder="Selamat datang, {nama_tamu}"/>
+                            <field name="salam_sambutan_en" placeholder="Welcome, {nama_tamu}"/>
                             <field name="teks_berjalan" placeholder="Sarapan tersedia pukul 06.00 - 10.00"/>
+                            <field name="teks_berjalan_en" placeholder="Breakfast is served 06:00 - 10:00"/>
                             <field name="bahasa"/>
                             <field name="zona_waktu"/>
                             <field name="jam_checkout" widget="float_time"/>

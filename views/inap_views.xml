@@ -12,6 +12,7 @@
                     <!-- force_save: isian hanya-baca tidak dikirim saat disimpan, padahal kamarnya wajib -->
                     <field name="kamar_id" readonly="1" force_save="1"/>
                     <field name="nama_tamu" placeholder="Nama yang tampil di sambutan TV"/>
+                    <field name="bahasa_tamu" widget="radio" options="{'horizontal': true}" required="1"/>
                     <field name="tanggal_pulang"/>
                 </group>
                 <footer>
@@ -93,6 +94,7 @@
                         <group>
                             <field name="properti_id" groups="stayloka.group_pengelola" readonly="1"/>
                             <field name="kamar_id" readonly="1"/>
+                            <field name="bahasa_tamu" readonly="status != 'menginap'"/>
                             <field name="waktu_checkin"/>
                             <field name="create_uid" string="Check-in Oleh" readonly="1"/>
                             <field name="tanggal_pulang" readonly="status != 'menginap'"/>

@@ -4,8 +4,9 @@
 - Check-out: TV menerima perintah "hapus_tamu" dan harus melapor. Bila gagal, atau tidak melapor dalam
   BATAS_LAPOR_HAPUS, kamar ditandai "Perlu dicek" supaya staf memeriksa TV-nya.
 - Satu kamar hanya satu tamu menginap. Data pribadi yang tercatat hanya nama tamu.
-- Status hanya berubah lewat tombol. Sesudah check-in, yang bisa diubah langsung hanya nama tamu dan
-  tanggal pulang.
+- Bahasa tamu dipilih saat check-in (bawaan dari Branding); TV kamar mengikutinya sampai check-out.
+- Status hanya berubah lewat tombol. Sesudah check-in, yang bisa diubah langsung hanya nama tamu,
+  bahasa, dan tanggal pulang.
 - Bila tanggal pulang diisi, pada hari itu mulai JAM_PENGINGAT waktu hotel TV kamar menerima pengingat
   check-out (sekali per tanggal pulang) lewat "Pesan ke TV".
 """
@@ -16,6 +17,7 @@ import pytz
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
+from .branding import BAHASA
 from .properti import STATUS_BOLEH_TERBIT
 
 BATAS_LAPOR_HAPUS = timedelta(minutes=10)
@@ -33,7 +35,7 @@ STATUS_HAPUS_TV = [
     ('dicek', 'Sudah Dicek Staf'),
 ]
 KONTEKS_UBAH = 'stayloka_ubah_inap'
-BOLEH_DIUBAH = {'nama_tamu', 'tanggal_pulang'}
+BOLEH_DIUBAH = {'nama_tamu', 'tanggal_pulang', 'bahasa_tamu'}
 
 
 class Inap(models.Model):
@@ -45,6 +47,7 @@ class Inap(models.Model):
     kamar_id = fields.Many2one('stayloka.kamar', string='Kamar', required=True, index=True, ondelete='restrict',
                                domain="[('properti_id', '=', properti_id)]")
     nama_tamu = fields.Char('Nama Tamu', required=True)
+    bahasa_tamu = fields.Selection(BAHASA, string='Bahasa Tamu', help='Bahasa tampilan TV kamar selama tamu menginap.')
     waktu_checkin = fields.Datetime('Check-in', required=True, readonly=True, default=fields.Datetime.now)
     waktu_checkout = fields.Datetime('Check-out', readonly=True)
     tanggal_pulang = fields.Date('Tanggal Pulang', help='Boleh dikosongkan. Bila diisi, TV kamar mengingatkan '
@@ -133,7 +136,7 @@ class Inap(models.Model):
                 continue  # dicoba lagi bila TV sempat dipasang sebelum jam check-out
             pesan = self.env['stayloka.pesan'].sudo().create({
                 'properti_id': rec.properti_id.id, 'tujuan': 'kamar', 'kamar_id': rec.kamar_id.id,
-                'teks': TEKS_PENGINGAT.get(branding.bahasa, TEKS_PENGINGAT['id']) % divmod(menit, 60),
+                'teks': TEKS_PENGINGAT.get(rec.bahasa_tamu or branding.bahasa, TEKS_PENGINGAT['id']) % divmod(menit, 60),
             })
             # Lewat jam check-out pengingatnya basi: TV yang baru menyala tidak perlu menampilkannya
             batas = lokal.tzinfo.localize(datetime.combine(lokal.date(), time(*divmod(menit, 60))))
@@ -168,6 +171,8 @@ class Inap(models.Model):
             if not vals.get('nama_tamu'):
                 raise UserError('Isi nama tamu.')
             self._cek_tanggal_pulang(kamar.properti_id, vals.get('tanggal_pulang'))
+            if not vals.get('bahasa_tamu'):
+                vals['bahasa_tamu'] = self._branding(kamar.properti_id).bahasa or 'id'
         records = super().create(vals_list)
         for rec in records:
             tv = rec.kamar_id.sudo().tv_id
@@ -190,6 +195,8 @@ class Inap(models.Model):
             if not nama:
                 raise UserError('Isi nama tamu.')
             vals = dict(vals, nama_tamu=nama)
+        if 'bahasa_tamu' in vals and self.filtered(lambda r: r.status != 'menginap'):
+            raise UserError('Tamu yang sudah check-out tidak bisa diubah.')
         if 'tanggal_pulang' in vals:
             for rec in self:
                 if rec.status != 'menginap':

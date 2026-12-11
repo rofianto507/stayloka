@@ -1,6 +1,7 @@
 """Konten info hotel yang tampil di TV: fasilitas, restoran, promo, wisata, dan sejenisnya.
 
 Isi berupa teks biasa (bukan HTML) supaya aman dan mudah ditampilkan aplikasi TV.
+Nama kategori, judul, dan isi boleh punya versi Inggris; bila kosong, TV memakai teks Indonesianya.
 Masa tayang opsional; aplikasi TV menyaring berdasarkan tanggal.
 """
 import re
@@ -21,6 +22,7 @@ class KontenKategori(models.Model):
     _order = 'properti_id, sequence, name'
 
     name = fields.Char('Nama Kategori', required=True)
+    nama_en = fields.Char('Nama (Inggris)')
     sequence = fields.Integer('Urutan', default=10)
     active = fields.Boolean('Aktif', default=True)
     konten_ids = fields.One2many('stayloka.konten', 'kategori_id', string='Konten')
@@ -46,6 +48,8 @@ class Konten(models.Model):
     judul = fields.Char('Judul', required=True)
     gambar = fields.Image('Gambar', max_width=1280, max_height=720)
     isi = fields.Text('Isi')
+    judul_en = fields.Char('Judul (Inggris)')
+    isi_en = fields.Text('Isi (Inggris)')
     tautan = fields.Char('Tautan QR', help='Bila diisi, TV menampilkan kode QR ke alamat ini, misalnya '
                                           'WhatsApp resepsionis, menu restoran, atau peta lokasi.')
     sequence = fields.Integer('Urutan', default=10)

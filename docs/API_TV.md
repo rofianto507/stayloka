@@ -92,7 +92,7 @@ Badan (opsional):
 
 `versi_konten` adalah versi konfigurasi yang sedang ditampilkan TV (bilangan bulat ≥ 0, 0 = belum ada). Nilai ini terlihat di Odoo untuk memantau TV yang tertinggal.
 
-Jawaban: sama dengan `/status`. Bila `terpasang`, ada tambahan `perintah` dan `permintaan` (lihat `/permintaan`):
+Jawaban: sama dengan `/status`. Bila `terpasang`, ada tambahan `perintah`, `permintaan` (lihat `/permintaan`), dan `bahasa_tamu` (`id` / `en`; `null` bila kamar kosong, pakai `branding.bahasa`):
 
 ```json
 {"ok": true, "data": {
@@ -221,6 +221,7 @@ Isi `konfigurasi` (skema 1):
   - Aplikasi lama yang tidak mengenal `latar_jenis` tetap berjalan: ia hanya memakai `gambar_latar`. Penambahan ini tidak mengubah `skema`.
   - **Slide gambar:** `latar_slide` hanya ada bila `latar_jenis` = `gambar` dan gambarnya lebih dari satu. Isinya daftar `{sha1, url}` berurutan (2–5), dengan gambar pertama sama dengan `gambar_latar`. TV menampilkannya bergantian: tiap gambar 8 detik, berganti memudar 1 detik, sama untuk semua properti. Aplikasi lama cukup memakai `gambar_latar`.
 - `layanan_kamar` hanya ada bila properti punya layanan aktif; tanpa itu TV tidak menampilkan tombol Layanan Kamar. Urut tampil. Pakai `nama_en` bila `branding.bahasa` = `en` dan nilainya tidak `null`; selain itu `nama` (≤ 40 karakter). `ikon`: `handuk`, `bersih`, `minum`, `telepon`, `bantal`, `mandi`, `laundry`, `makan`, `kopi`, `perbaikan`, `taksi`, `lainnya`; kunci yang tidak dikenal aplikasi ditampilkan sebagai lonceng.
+- **Dua bahasa:** `branding.salam_sambutan_en`, `branding.teks_berjalan_en`, `kategori.nama_en`, `konten.judul_en`, `konten.isi_en` hanya ada bila diisi. Saat bahasa tampilan `en`, pakai versi `_en`; bila tidak ada, pakai teks biasa. Bahasa tampilan = `bahasa_tamu` dari `/detak`, atau `branding.bahasa` bila `null`; tamu boleh menggantinya di TV selama ia menginap.
 - `branding.teks_berjalan` (≤ 300 karakter) hanya ada bila diisi. TV menjalankannya di Beranda.
 - `konten.tautan` (alamat `http(s)`, ≤ 300 karakter) hanya ada bila diisi. TV menampilkannya sebagai kode QR di halaman detail.
 - `branding.alamat` (satu baris) hanya ada bila diisi. Tampil di bawah nama properti.
