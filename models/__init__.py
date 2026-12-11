@@ -5,6 +5,7 @@ from . import langganan
 from . import perpanjang
 from . import uji_coba
 from . import branding
+from . import cuaca
 from . import kamar
 from . import kanal
 from . import konten

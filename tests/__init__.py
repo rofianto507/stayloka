@@ -10,6 +10,7 @@ from . import test_front_desk_e
 from . import test_pesan
 from . import test_permintaan
 from . import test_dua_bahasa
+from . import test_cuaca
 from . import test_pengingat_checkout
 from . import test_api_f
 from . import test_dasbor_g

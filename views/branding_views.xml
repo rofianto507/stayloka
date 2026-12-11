@@ -53,6 +53,12 @@
                             <field name="wifi_nama"/>
                             <field name="wifi_sandi"/>
                         </group>
+                        <group string="Cuaca di TV">
+                            <field name="kode_wilayah" placeholder="35.09.19.1001"/>
+                            <field name="wilayah_cuaca" invisible="not wilayah_cuaca"/>
+                            <field name="cuaca_sekarang" invisible="not cuaca_sekarang"/>
+                            <field name="cuaca_diambil" invisible="not cuaca_diambil"/>
+                        </group>
                         <group string="Keamanan TV">
                             <field name="pin_tv"/>
                         </group>

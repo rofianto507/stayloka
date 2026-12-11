@@ -69,6 +69,17 @@
             <field name="interval_type">minutes</field>
         </record>
 
+        <!-- Prakiraan cuaca BMKG untuk TV; tiap properti diperbarui bila datanya sudah berumur 3 jam -->
+        <record id="cron_cuaca" model="ir.cron">
+            <field name="name">Stayloka: ambil prakiraan cuaca BMKG</field>
+            <field name="model_id" ref="model_stayloka_branding"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_cuaca()</field>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="interval_number">1</field>
+            <field name="interval_type">hours</field>
+        </record>
+
         <!-- Pendaftaran TV yang tidak pernah dipasang dan tidak terlihat lagi selama sehari -->
         <record id="cron_bersihkan_tv" model="ir.cron">
             <field name="name">Stayloka: hapus pendaftaran TV yang ditinggalkan</field>

@@ -92,7 +92,17 @@ Badan (opsional):
 
 `versi_konten` adalah versi konfigurasi yang sedang ditampilkan TV (bilangan bulat ≥ 0, 0 = belum ada). Nilai ini terlihat di Odoo untuk memantau TV yang tertinggal.
 
-Jawaban: sama dengan `/status`. Bila `terpasang`, ada tambahan `perintah`, `permintaan` (lihat `/permintaan`), dan `bahasa_tamu` (`id` / `en`; `null` bila kamar kosong, pakai `branding.bahasa`):
+Jawaban: sama dengan `/status`. Bila `terpasang`, ada tambahan `perintah`, `permintaan` (lihat `/permintaan`), `bahasa_tamu` (`id` / `en`; `null` bila kamar kosong, pakai `branding.bahasa`), dan `cuaca`.
+
+`cuaca` adalah prakiraan BMKG untuk jam ini, atau `null` (kode wilayah belum diisi atau data kedaluwarsa; TV tidak menampilkan cuaca):
+
+```json
+{"suhu": 26, "teks": "Berawan", "teks_en": "Mostly Cloudy", "ikon": "berawan", "malam": false}
+```
+
+`ikon`: `cerah`, `cerah_berawan`, `berawan`, `hujan`, `petir`, `kabut`; kunci yang tidak dikenal ditampilkan sebagai `berawan`. `malam` = di luar pukul 06.00–18.00 waktu properti. TV wajib mencantumkan **BMKG** sebagai sumber di dekatnya.
+
+Contoh jawaban:
 
 ```json
 {"ok": true, "data": {
