@@ -147,6 +147,48 @@ class TestPermintaan(FrontDeskDasar, TransactionCase):
         self._checkin()
         self.assertEqual(self._di_tv(), [])
 
+    # ── Chatter ────────────────────────────────────────────────────────────
+    def _catat(self):
+        """Perubahan status ditulis chatter menjelang commit."""
+        self.env.flush_all()
+        self.env.cr.precommit.run()
+
+    def _isi_chatter(self, permintaan):
+        return permintaan.sudo().message_ids.sorted('id')
+
+    def test_chatter_mencatat_setiap_langkah(self):
+        self._checkin()
+        permintaan = self._minta()
+        self._catat()
+        pertama = self._isi_chatter(permintaan)
+        self.assertEqual(len(pertama), 1)
+        self.assertIn('Diminta tamu dari TV kamar 101', str(pertama.body))
+        self.assertEqual(pertama.author_id, self.env.ref('base.partner_root'))
+
+        permintaan.with_user(self.staf_a).action_proses()
+        self._catat()
+        permintaan.with_user(self.owner_a).action_selesai()
+        self._catat()
+        langkah = self._isi_chatter(permintaan)[1:]
+        self.assertEqual([(m.author_id, m.tracking_value_ids.new_value_char) for m in langkah],
+                         [(self.staf_a.partner_id, 'Diproses'), (self.owner_a.partner_id, 'Selesai')])
+
+    def test_chatter_mencatat_batal_karena_checkout(self):
+        self._checkin()
+        permintaan = self._minta()
+        self._catat()
+        self.k101.with_user(self.staf_a).action_checkout()
+        self._catat()
+        self.assertTrue(any('check-out' in str(m.body) for m in self._isi_chatter(permintaan)))
+
+    def test_staf_bisa_berkomentar_pengelola_tidak(self):
+        self._checkin()
+        permintaan = self._minta()
+        permintaan.with_user(self.staf_a).message_post(body='Handuk diantar 10 menit lagi.')
+        for user in (self.pengelola, self.staf_b):
+            with self.assertRaises(AccessError):
+                permintaan.with_user(user).message_post(body='Tidak boleh')
+
     # ── Hak akses ──────────────────────────────────────────────────────────
     def test_hak_akses_permintaan(self):
         self._checkin()

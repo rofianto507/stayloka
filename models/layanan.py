@@ -6,6 +6,7 @@
   terbuka per layanan; menekan ulang tidak membuat permintaan baru.
 - Staf atau owner menandai Diproses lalu Selesai. Pengelola Stayloka hanya membaca.
 - Check-out membatalkan permintaan yang belum selesai.
+- Chatter mencatat kapan diminta dan setiap perubahan status.
 """
 from odoo import api, fields, models
 from odoo.exceptions import MissingError, UserError
@@ -107,7 +108,7 @@ class Layanan(models.Model):
 class Permintaan(models.Model):
     _name = 'stayloka.permintaan'
     _description = 'Permintaan Tamu'
-    _inherit = ['stayloka.data.properti']
+    _inherit = ['stayloka.data.properti', 'mail.thread']
     _order = 'id desc'
 
     # Nama layanan disalin saat diminta: mengubah daftar layanan tidak mengubah riwayat
@@ -120,7 +121,7 @@ class Permintaan(models.Model):
                               ondelete='restrict')
     nama_tamu = fields.Char('Nama Tamu', related='inap_id.nama_tamu')
     status = fields.Selection(STATUS_PERMINTAAN, string='Status', required=True, default='baru', readonly=True,
-                              index=True)
+                              index=True, tracking=True)
     diproses_oleh = fields.Many2one('res.users', string='Diproses Oleh', readonly=True, ondelete='set null')
     waktu_diproses = fields.Datetime('Mulai Diproses', readonly=True)
     selesai_oleh = fields.Many2one('res.users', string='Diselesaikan Oleh', readonly=True, ondelete='set null')
@@ -136,7 +137,8 @@ class Permintaan(models.Model):
             rec.display_name = '%s (kamar %s)' % (rec.name or '', rec.kamar_id.nomor or '-')
 
     def write(self, vals):
-        if not self.env.context.get(KONTEKS_UBAH):
+        # message_main_attachment_id: tulisan teknis chatter
+        if not self.env.context.get(KONTEKS_UBAH) and not set(vals) <= {'message_main_attachment_id'}:
             raise UserError('Permintaan tamu hanya bisa diubah lewat tombol Proses dan Selesai.')
         return super().write(vals)
 
@@ -158,8 +160,10 @@ class Permintaan(models.Model):
     @api.model
     def _batalkan_untuk(self, inap):
         """Tutup permintaan yang belum selesai milik tamu yang check-out."""
-        self.sudo().search([('inap_id', 'in', inap.ids), ('status', 'in', STATUS_BELUM_SELESAI)]).with_context(
-            **{KONTEKS_UBAH: True}).write({'status': 'batal'})
+        terbuka = self.sudo().search([('inap_id', 'in', inap.ids), ('status', 'in', STATUS_BELUM_SELESAI)])
+        terbuka.with_context(**{KONTEKS_UBAH: True}).write({'status': 'batal'})
+        for permintaan in terbuka:
+            permintaan._message_log(body='Dibatalkan karena tamu check-out.')
 
     # ── Dari TV (dipanggil API sesudah token diperiksa) ────────────────────
     @api.model
@@ -176,10 +180,13 @@ class Permintaan(models.Model):
                                   ('status', 'in', STATUS_BELUM_SELESAI)], limit=1)
         if ada:
             return ada
-        permintaan = self.sudo().create({
+        # Dibuat atas nama sistem: catatan bawaan akan menyebut pengguna publik
+        permintaan = self.sudo().with_context(mail_create_nolog=True, mail_create_nosubscribe=True).create({
             'properti_id': kamar.properti_id.id, 'kamar_id': kamar.id, 'inap_id': inap.id,
             'layanan_id': layanan.id, 'name': layanan.name,
         })
+        permintaan._message_log(body='Diminta tamu dari TV kamar %s.' % kamar.nomor,
+                                author_id=self.env.ref('base.partner_root').id)
         permintaan._beri_tahu_staf()
         return permintaan
 
