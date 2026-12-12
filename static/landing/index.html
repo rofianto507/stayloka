@@ -154,6 +154,12 @@ html[lang=id] .tv img.en,html[lang=en] .tv img.id{display:none}
 .tanya p{padding:0 22px 20px;color:var(--batu);font-size:15px}
 .tanya p a,.catatan .tautan{color:var(--bata);font-weight:700;text-decoration:underline}
 
+/* Muncul saat digulir (JS menambahkan kelas .siap pada html) */
+.siap .muncul{opacity:0;transform:translateY(34px) scale(.985);transition:opacity .8s cubic-bezier(.2,.7,.2,1) var(--d,0s),transform .8s cubic-bezier(.2,.7,.2,1) var(--d,0s)}
+.siap .muncul.dari-kiri{transform:translateX(-34px)}
+.siap .muncul.dari-kanan{transform:translateX(34px)}
+.siap .muncul.tampak{opacity:1;transform:none}
+
 /* Ajakan + kaki */
 .ajakan{position:relative;overflow:hidden;display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center;background:radial-gradient(640px 360px at 95% 0%,#2B3A78 0,transparent 65%),radial-gradient(420px 300px at 0% 110%,rgba(255,107,74,.28) 0,transparent 70%),var(--malam);color:#fff;border-radius:32px;padding:60px 56px}
 .ajakan>*{position:relative}
@@ -214,7 +220,7 @@ footer .logo{color:#fff}
   nav .masuk{padding:7px 14px}
   .bahasa button{padding:7px 10px}
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ajakan .tombol.utama{animation:none}.ajakan .peraga .tv{transform:rotate(-2deg)}.tombol,.slide,.gerak,.peraga .tv{transition:none!important}.gerak,.peraga .tv,.chip{opacity:1;transform:none}.slide:not(.aktif){opacity:0}.aktif .chip{animation:none}.titik.aktif .batang i{animation:none;transform:scaleX(1)}.chip .ikon svg{animation:none!important}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.siap .muncul{opacity:1!important;transform:none!important;transition:none!important}.ajakan .tombol.utama{animation:none}.ajakan .peraga .tv{transform:rotate(-2deg)}.tombol,.slide,.gerak,.peraga .tv{transition:none!important}.gerak,.peraga .tv,.chip{opacity:1;transform:none}.slide:not(.aktif){opacity:0}.aktif .chip{animation:none}.titik.aktif .batang i{animation:none;transform:scaleX(1)}.chip .ikon svg{animation:none!important}}
 </style>
 </head>
 <body data-periode="bulanan">
@@ -734,6 +740,47 @@ footer .logo{color:#fff}
     };
     window.addEventListener('scroll', periksa, {passive: true});
     periksa();
+  }
+
+  // Muncul saat digulir: judul, kartu, paket, FAQ, dan footer
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var grup = [
+      ['#fitur .wadah > h2, #fitur .pengantar, #cara .wadah > h2, #cara .pengantar, #harga .wadah > h2, #harga .pengantar, #faq .wadah > h2, #faq .pengantar', ''],
+      ['#fitur .kartu, #cara .kartu', 'kartu'],
+      ['.sakelar', ''],
+      ['.paket article', 'kartu'],
+      ['.catatan', ''],
+      ['.tanya', 'urut'],
+      ['.kaki > *, .kaki-bawah', 'kartu']
+    ];
+    var daftar = [];
+    grup.forEach(function (g) {
+      document.querySelectorAll(g[0]).forEach(function (el) {
+        var i = Array.prototype.indexOf.call(el.parentNode.children, el);
+        var tunda = g[1] === 'kartu' ? (i % 3) * 0.12 : (g[1] === 'urut' ? Math.min(i, 4) * 0.06 : 0);
+        el.style.setProperty('--d', tunda + 's');
+        el.classList.add('muncul');
+        if (g[1] === 'kartu' && g[0].indexOf('.kaki') < 0) el.classList.add(i % 3 === 0 ? 'dari-kiri' : (i % 3 === 2 ? 'dari-kanan' : 'dari-bawah'));
+        daftar.push(el);
+      });
+    });
+    document.documentElement.classList.add('siap');
+    var cekMuncul = function () {
+      var batas = window.innerHeight * 0.9;
+      daftar = daftar.filter(function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.top < batas && r.bottom > 0) {
+          el.classList.add('tampak');
+          setTimeout(function () { el.classList.remove('muncul', 'tampak', 'dari-kiri', 'dari-kanan', 'dari-bawah'); el.style.removeProperty('--d'); }, 1800);
+          return false;
+        }
+        return true;
+      });
+      if (!daftar.length) window.removeEventListener('scroll', cekMuncul);
+    };
+    window.addEventListener('scroll', cekMuncul, {passive: true});
+    window.addEventListener('resize', cekMuncul);
+    cekMuncul();
   }
 
   var tersimpan = null;
