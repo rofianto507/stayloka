@@ -122,10 +122,10 @@ html[lang=id] .tv img.en,html[lang=en] .tv img.id{display:none}
 .sakelar button{border:0;background:none;border-radius:999px;padding:10px 22px;font:700 15px Jakarta,sans-serif;color:var(--batu);cursor:pointer;display:flex;align-items:center;gap:8px}
 .sakelar button[aria-pressed=true]{background:var(--malam);color:#fff}
 .sakelar small{background:var(--pelita);color:var(--malam);border-radius:999px;padding:2px 9px;font-size:11px;font-weight:800}
-.paket{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:36px;align-items:stretch}
-.paket article{border:2px solid #E3E5EF;border-radius:24px;padding:30px;display:flex;flex-direction:column;container-type:inline-size}
+.paket{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:36px;align-items:stretch}
+.paket article{border:2px solid #E3E5EF;border-radius:24px;padding:26px;display:flex;flex-direction:column;container-type:inline-size}
 .paket article.unggulan{background:var(--malam);border-color:var(--malam);color:#fff;position:relative}
-.cap{position:absolute;top:-14px;left:30px;background:var(--sambut);color:var(--malam);font-size:12px;font-weight:800;border-radius:999px;padding:4px 14px}
+.cap{position:absolute;top:-14px;left:26px;background:var(--sambut);color:var(--malam);font-size:12px;font-weight:800;border-radius:999px;padding:4px 14px}
 .paket h3{font-size:24px;font-weight:800}
 .paket .untuk{color:var(--batu);font-size:14px}
 .unggulan .untuk,.unggulan .per,.unggulan .pertv{color:#C3C9E2}
@@ -192,6 +192,7 @@ footer .logo{color:#fff}
 .wa{position:fixed;right:20px;bottom:20px;width:58px;height:58px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:5}
 .wa svg{width:30px;height:30px;fill:#fff}
 
+@media (max-width:1100px) and (min-width:901px){.paket{grid-template-columns:repeat(2,1fr);gap:20px}.paket article{padding:30px}}
 @media (max-width:900px){
   .slide{grid-template-columns:1fr;gap:30px;min-height:0}
   .pembuka{padding-top:24px;padding-bottom:40px}
@@ -474,8 +475,29 @@ footer .logo{color:#fff}
 
     <div class="paket">
       <article>
+        <h3>Mulai</h3>
+        <div class="untuk"><span class="id">Untuk penginapan kecil</span><span class="en">For small guesthouses</span></div>
+        <div class="bulanan">
+          <div class="nominal">Rp 300.000 <span class="per"><span class="id">/ bulan</span><span class="en">/ month</span></span></div>
+          <div class="pertv"><span class="id">Rp 60.000 per TV per bulan</span><span class="en">Rp 60.000 per TV per month</span></div>
+        </div>
+        <div class="tahunan">
+          <div class="nominal">Rp 3.000.000 <span class="per"><span class="id">/ tahun</span><span class="en">/ year</span></span></div>
+          <div class="pertv"><span class="id">Rp 50.000 per TV per bulan</span><span class="en">Rp 50.000 per TV per month</span></div>
+        </div>
+        <div class="hemat tahunan"><span class="id">Hemat Rp 600.000 per tahun</span><span class="en">Save Rp 600.000 a year</span></div>
+        <ul>
+          <li><span class="id">Sampai 5 TV</span><span class="en">Up to 5 TVs</span></li>
+          <li><span class="id">Konten, kanal, dan brand sendiri</span><span class="en">Your own content, channels, and branding</span></li>
+          <li><span class="id">Sambutan tamu dan layanan kamar</span><span class="en">Guest welcome and room service</span></li>
+          <li><span class="id">Dua bahasa dan cuaca</span><span class="en">Two languages and weather</span></li>
+        </ul>
+        <a class="tombol" data-wa="Mulai" href="#"><span class="id">Pilih Mulai</span><span class="en">Choose Mulai</span></a>
+      </article>
+
+      <article>
         <h3>Villa</h3>
-        <div class="untuk"><span class="id">Untuk properti kecil</span><span class="en">For small properties</span></div>
+        <div class="untuk"><span class="id">Untuk villa dan homestay</span><span class="en">For villas and homestays</span></div>
         <div class="bulanan">
           <div class="nominal">Rp 600.000 <span class="per"><span class="id">/ bulan</span><span class="en">/ month</span></span></div>
           <div class="pertv"><span class="id">Rp 60.000 per TV per bulan</span><span class="en">Rp 60.000 per TV per month</span></div>
@@ -576,7 +598,7 @@ footer .logo{color:#fff}
       </details>
       <details class="tanya">
         <summary><span class="id">Bagaimana kalau jumlah TV saya bertambah?</span><span class="en">What if I add more TVs?</span></summary>
-        <p><span class="id">Tiap paket punya batas TV: Villa sampai 10, Hotel sampai 50, Premium sampai 200. Bila kamar bertambah, hubungi kami lewat WhatsApp untuk pindah paket.</span><span class="en">Each plan has a TV limit: Villa up to 10, Hotel up to 50, Premium up to 200. If you add rooms, contact us on WhatsApp to switch plans.</span></p>
+        <p><span class="id">Tiap paket punya batas TV: Mulai sampai 5, Villa sampai 10, Hotel sampai 50, Premium sampai 200. Bila kamar bertambah, hubungi kami lewat WhatsApp untuk pindah paket.</span><span class="en">Each plan has a TV limit: Mulai up to 5, Villa up to 10, Hotel up to 50, Premium up to 200. If you add rooms, contact us on WhatsApp to switch plans.</span></p>
       </details>
       <details class="tanya">
         <summary><span class="id">Bagaimana cara mencoba gratis?</span><span class="en">How do I try it for free?</span></summary>

@@ -32,6 +32,13 @@ class TestHalamanDepan(HttpCase):
         self.assertIn('href="#faq"', jawaban.text)
         self.assertGreaterEqual(jawaban.text.count('class="tanya"'), 8)
 
+    def test_landing_memuat_empat_paket(self):
+        jawaban = self.url_open('/')
+        for nama in ('Mulai', 'Villa', 'Hotel', 'Premium'):
+            self.assertIn('<h3>%s</h3>' % nama, jawaban.text)
+        self.assertIn('data-wa="Mulai"', jawaban.text)
+        self.assertIn('Rp 300.000', jawaban.text)
+
     def test_berkas_yang_dipakai_halaman_tersedia(self):
         for berkas in ('Regular', 'SemiBold', 'Bold', 'ExtraBold'):
             jawaban = self.url_open('/stayloka/static/landing/fonts/PlusJakartaSans-%s.ttf' % berkas)
