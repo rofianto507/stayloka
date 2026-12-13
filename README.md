@@ -1,3 +1,5 @@
+![Stayloka: CMS TV kamar untuk hotel, villa, dan penginapan](docs/banner.png)
+
 # Stayloka
 
 CMS TV kamar untuk hotel, villa, dan penginapan, sebagai modul **Odoo 19**.
