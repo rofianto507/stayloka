@@ -33,6 +33,30 @@ Android TV yang mengikuti konten yang diterbitkan.
 | Halaman depan | Landing page di `/` (untuk pengunjung yang belum login), `/privasi`, dan `/ketentuan`. |
 | Data demo | 3 paket, 7 properti dengan semua status, kamar, akun, kanal, konten, TV, dan tamu. |
 
+## Tampilan CMS
+
+Data di bawah adalah data demo (nama properti, tamu, dan isi teks hanyalah contoh rekaan).
+
+**Dasbor pengelola** (semua mitra) dan **dasbor owner** (satu properti):
+
+![Dasbor pengelola](docs/screenshots/cms-dasbor-pengelola.png)
+
+![Dasbor owner](docs/screenshots/cms-dasbor-owner.png)
+
+**Status Kamar** untuk front desk (check-in, check-out, kirim pesan, perlu dicek):
+
+![Status Kamar](docs/screenshots/cms-status-kamar.png)
+
+**Konten** dan **Kanal TV** yang diterbitkan ke TV kamar:
+
+![Konten](docs/screenshots/cms-konten.jpg)
+
+![Kanal TV](docs/screenshots/cms-kanal.png)
+
+Hasilnya di TV kamar dapat dilihat di repo aplikasi: https://github.com/rofianto507/staylokaTv
+
+Foto pada tangkapan layar Konten berlisensi bebas (CC0 atau CC BY 2.0); pencipta dan sumbernya ada di [docs/screenshots/SUMBER.md](docs/screenshots/SUMBER.md).
+
 ## Peran
 
 Setiap akun punya tepat satu peran.
